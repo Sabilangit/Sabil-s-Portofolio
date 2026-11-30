@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sabil Ahmad – Mobile &amp; Web Developer</title>
+  <meta name="description" content="Sabil Ahmad, Information Technology student at UIN Antasari Banjarmasin. Building real-world Flutter mobile apps and Node.js web apps that people actually use.">
+  <meta property="og:title" content="Sabil Ahmad – Mobile &amp; Web Developer">
+  <meta property="og:description" content="Flutter &amp; Node.js developer from Banjarmasin. Building apps that actually get used.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sabilangit.github.io">
+  <meta property="og:image" content="https://sabilangit.github.io/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0c1526">
+  <meta name="page-type" content="service">
+  <meta name="site-kind" content="service">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Fonts: DM Serif Display (editorial display) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Schema.org Person -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Sabil Ahmad",
+    "url": "https://sabilangit.github.io",
+    "sameAs": [
+      "https://github.com/Sabilangit",
+      "https://www.linkedin.com/in/sabil-ahmad-9a8113451"
+    ],
+    "jobTitle": "Mobile & Web Developer",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Banjarmasin",
+      "addressRegion": "South Kalimantan",
+      "addressCountry": "ID"
+    }
+  }
+  </script>
+
+  <!-- Theme: prevent flash -->
+  <script>
+    (function(){
+      try{
+        var s=localStorage.getItem('theme');
+        var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));
+      }catch(e){}
+    })();
+  </script>
+
+  <style>
+/* Portofolio Sabil Ahmad: bahasa desain sama dengan landing KontribusiQ
+   (Bricolage Grotesque + Inter, ink #0c1526, biru #1f5eff, pill kaca, ledger). */
+:root{--bg:#f4f7fc;--fg:#0c1526;--sf:#fff;--line:#d3ddee;--mut:#5b6a85;--ac:#1f5eff;--bl:#1f5eff;--bl2:#6b97ff;--dk:#0c1526;--glass:rgba(255,255,255,.72);--d:"Bricolage Grotesque",system-ui,sans-serif;--r:16px;--pill:999px;--chip:8px;--ease:cubic-bezier(.16,1,.3,1);color-scheme:light}
+[data-theme=dark]{--bg:#0a1120;--fg:#e9efff;--sf:#111b30;--line:#22324f;--mut:#9db1d4;--ac:#6b97ff;--dk:#060b16;--glass:rgba(17,27,48,.72);color-scheme:dark}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}a,button{touch-action:manipulation}
+h1,h2,h3{text-wrap:balance}section[id]{scroll-margin-top:5.5rem}main{overflow-x:clip}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:var(--chip)}
+.wrap{width:min(1240px,100% - 3rem);margin-inline:auto}
+.skip{position:fixed;left:-9999px;top:1rem;z-index:500;background:var(--fg);color:var(--bg);padding:.75rem 1.2rem;border-radius:var(--chip);font-weight:600}.skip:focus-visible{left:1rem}
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--bl);transform-origin:left;transform:scaleX(0);z-index:80}
+#cnt{position:fixed;right:1rem;bottom:.9rem;z-index:70;font:700 .78rem var(--d);font-variant-numeric:tabular-nums;padding:.28rem .65rem;border-radius:var(--pill);background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line);pointer-events:none;transition:color .3s,background-color .3s}
+#cnt.dk{color:#dbe6ff;background:rgba(12,21,38,.84);border-color:rgba(255,255,255,.22)}
+
+/* header pill */
+.topbar{--hc:var(--fg);--hl:var(--line);position:fixed;top:14px;left:50%;z-index:60;transform:translateX(-50%);width:min(1140px,calc(100% - 1.6rem));border-radius:var(--pill);background:var(--glass);backdrop-filter:blur(20px) saturate(190%);border:1px solid var(--hl);color:var(--hc);box-shadow:0 14px 34px -14px rgba(12,21,38,.32);animation:hdin .9s var(--ease) both;transition:width .5s var(--ease),background-color .4s,color .4s,border-color .4s}
+.topbar.scrolled{width:min(980px,calc(100% - 2rem))}
+.topbar.dk{--hc:#fff;--hl:rgba(255,255,255,.26);--glass:rgba(12,21,38,.88)}
+@keyframes hdin{from{transform:translate(-50%,-140%);opacity:0}}
+.topbar-inner.wrap{width:100%;display:flex;align-items:center;gap:1rem;padding:.4rem .5rem .4rem 1.1rem}
+.brand{display:flex;align-items:center;gap:.6rem;font:800 1.1rem var(--d);letter-spacing:-.03em;flex:none}
+.brand-mark{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--bl);color:#fff;font-size:.78rem;letter-spacing:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}.brand:hover .brand-mark{transform:rotate(-12deg) scale(1.12)}
+.nav-links{margin-left:auto;display:flex;gap:.2rem;font-size:.9rem;font-weight:500}
+.nav-links a{padding:.5rem .9rem;border-radius:var(--pill);transition:background-color .3s}
+.nav-links a:hover,.nav-links a[aria-current=true]{background:rgba(31,94,255,.13)}.topbar.dk .nav-links a:hover,.topbar.dk .nav-links a[aria-current=true]{background:rgba(255,255,255,.16)}
+.nav-actions{display:flex;align-items:center;gap:.5rem;flex:none}
+.lang-toggle{display:flex;padding:2px;border:1px solid var(--hl);border-radius:var(--pill)}
+.lang-btn{border:0;background:none;color:inherit;font:700 .75rem Inter,sans-serif;padding:.4rem .75rem;border-radius:var(--pill);cursor:pointer;transition:background-color .25s,color .25s}
+.lang-btn[aria-pressed=true]{background:var(--bl);color:#fff}
+.theme-btn,.hamburger{width:40px;height:40px;display:grid;place-items:center;border-radius:var(--pill);border:1px solid var(--hl);background:none;color:inherit;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.5,.5,1),background-color .25s}
+.theme-btn:hover,.hamburger:hover{transform:translateY(-2px);background:rgba(31,94,255,.12)}.theme-btn:active,.hamburger:active{transform:scale(.93)}
+[data-theme=light] .sun-icon,[data-theme=dark] .moon-icon{display:none}.hamburger{display:none}
+.mobile-menu{position:fixed;inset:0;z-index:55;padding:6.5rem 1.5rem 2rem;background:var(--bg);display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .35s,transform .45s var(--ease),visibility .35s}
+.mobile-menu.open{opacity:1;visibility:visible;transform:none}
+.mobile-nav-link{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 0;border-bottom:1px solid var(--line);font:800 2rem var(--d);letter-spacing:-.04em}.mobile-nav-link svg{color:var(--ac)}
+
+/* tombol */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.72rem 1.35rem;border-radius:var(--pill);font:600 .9rem Inter,sans-serif;border:1.5px solid var(--fg);color:var(--fg);background:none;cursor:pointer;transition:transform .3s cubic-bezier(.3,1.5,.5,1),background-color .3s,color .3s,border-color .3s}
+.btn:hover{background:var(--fg);color:var(--bg)}.btn:active{transform:scale(.94)}
+.btn-primary{background:var(--bl);border-color:var(--bl);color:#fff}.btn-primary:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:rpl .6s ease-out forwards;pointer-events:none}.btn:not(.btn-primary) .rp{background:rgba(31,94,255,.22)}@keyframes rpl{to{transform:scale(1);opacity:0}}
+
+/* hero */
+.hero{min-height:100svh;display:flex;align-items:flex-end;padding:clamp(7rem,12vh,9rem) 0 clamp(3.5rem,7vh,5rem);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-12vw;top:8vh;width:46vw;aspect-ratio:1;border:1.5px solid var(--line);border-radius:50%;box-shadow:0 0 0 7vw rgba(31,94,255,.04),0 0 0 14vw rgba(31,94,255,.03)}
+.hero-layout{position:relative;z-index:1;display:grid;gap:clamp(2rem,6vh,4rem)}
+.hero-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.8rem;font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.hero-available{display:inline-flex;align-items:center;gap:.55rem;color:var(--fg)}
+.avail-dot{width:9px;height:9px;border-radius:50%;background:#12a150;box-shadow:0 0 0 0 rgba(18,161,80,.5);animation:pu 2s infinite}@keyframes pu{70%{box-shadow:0 0 0 9px rgba(18,161,80,0)}}
+.hero-split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);gap:3rem;align-items:end}
+.hero-headline{font:800 clamp(2.3rem,6.2vw,5.6rem)/.92 var(--d);letter-spacing:-.05em;text-transform:uppercase}
+.hero-headline em,.contact-headline em{font-style:normal}.hero-headline em{color:var(--ac)}
+.hero-desc{margin-top:1.8rem;font-size:1.15rem;color:var(--mut);max-width:34rem}
+.hero-cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.6rem}
+.hero-enter{animation:up 1s var(--ease) both}.hero-enter-1{animation-delay:.12s}.hero-enter-2{animation-delay:.24s}.hero-enter-3{animation-delay:.36s}@keyframes up{from{opacity:0;transform:translateY(28px)}}
+
+/* plat (preview hero + mockup proyek) */
+.hero-preview,.mockup{border:1.5px solid var(--ac);border-radius:var(--r);padding:1.2rem;background-color:var(--sf);background-image:linear-gradient(rgba(31,94,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(31,94,255,.07) 1px,transparent 1px);background-size:34px 34px;box-shadow:0 28px 50px -32px rgba(12,21,38,.4)}
+.hero-preview{transform:perspective(1100px) rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg));transition:transform .25s ease-out}
+.hero-preview-head,.mockup-topbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:1rem}
+.mockup-title{font:800 .95rem var(--d);letter-spacing:-.01em;text-transform:uppercase;color:var(--ac)}
+.mockup-dots{display:flex;gap:4px}.mockup-dots span{width:8px;height:8px;border-radius:50%;border:1px solid var(--ac)}
+.status-chip{font:600 .72rem Inter,sans-serif;padding:.22rem .6rem;border-radius:var(--chip);white-space:nowrap}
+.chip-done{background:rgba(18,161,80,.14);color:var(--fg)}.chip-wip{background:rgba(31,94,255,.14);color:var(--fg)}
+.mockup-grid,.mockup-aac-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.mockup-tile,.mockup-aac-card{border:1px solid var(--line);border-radius:12px;padding:.7rem;background:var(--bg)}
+.mockup-tile strong{display:block;font:800 1.05rem var(--d);letter-spacing:-.02em}.mockup-tile small{color:var(--mut);font-size:.72rem}
+.mockup-aac-card{display:grid;gap:.1rem;justify-items:start}.mockup-aac-icon{color:var(--ac)}.mockup-aac-label{font:800 1rem var(--d)}.mockup-aac-phrase{font-size:.75rem;color:var(--mut)}
+.mockup-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--line);font-size:.8rem;color:var(--mut)}.mockup-row svg{color:var(--ac)}
+.hero-preview-foot{display:flex;justify-content:space-between;gap:.6rem;margin-top:.9rem;font-size:.78rem;color:var(--mut)}
+.hero-preview-link{display:inline-flex;align-items:center;gap:.3rem;color:var(--ac);font-weight:600}
+.prog-row{margin-bottom:.85rem}.prog-label{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600}.prog-label span:last-child{color:var(--ac);font-variant-numeric:tabular-nums}
+.prog-track{height:6px;margin-top:.35rem;border-radius:var(--pill);background:var(--line);overflow:hidden}.prog-fill{height:100%;border-radius:var(--pill);background:var(--ac);transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}.rv.in .prog-fill{animation:grow 1.3s var(--ease) .3s both}
+
+/* section umum */
+.section{padding:clamp(5rem,10vw,9rem) 0}.section-head{margin-bottom:clamp(2.5rem,5vw,4rem)}
+.label{font:600 .8rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);margin-bottom:1.1rem}
+.section-title{font:800 clamp(2.2rem,5.5vw,4.8rem)/.95 var(--d);letter-spacing:-.045em;max-width:16ch}
+.section-sub{margin-top:1.2rem;font-size:1.1rem;color:var(--mut);max-width:34rem}
+
+/* proyek: ledger */
+.projects-list{border-top:1.5px solid var(--fg)}
+.project-item{display:grid;grid-template-columns:72px minmax(0,1.2fr) minmax(0,1fr);gap:2rem;align-items:start;padding:2.6rem 0;border-bottom:1px solid var(--line);transition:background-color .4s}.project-item:hover{background:var(--sf)}
+.proj-index{font:800 2.6rem/1 var(--d);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px var(--ac)}
+.proj-name-row{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-bottom:1rem}
+.proj-name{font:800 clamp(1.8rem,3.4vw,3rem)/1 var(--d);letter-spacing:-.04em;transition:color .3s,transform .35s var(--ease)}.project-item:hover .proj-name{color:var(--ac);transform:translateX(.5rem)}
+.proj-desc{color:var(--mut);max-width:38rem}.proj-role{margin:.9rem 0;font-size:.9rem;font-weight:500}.proj-role span:first-child{color:var(--ac);font-weight:700}
+.tech-tags{display:flex;flex-wrap:wrap;gap:.4rem}.tech-tag{font:600 .75rem Inter,sans-serif;padding:.3rem .7rem;border:1px solid var(--line);border-radius:var(--chip);background:var(--sf)}
+.proj-links{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.3rem}
+
+/* proses: band gelap */
+.section-dark{background:var(--dk);color:#fff}.section-dark .label{color:var(--bl2)}
+.process-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5rem}
+.process-step{border-top:1px solid #2a3a58;padding-top:1.2rem}
+.process-num{display:block;margin-bottom:1rem;font:800 clamp(3.5rem,6vw,5.5rem)/.9 var(--d);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px var(--bl2);transition:color .4s}.process-step:hover .process-num{color:var(--bl2)}
+.process-title{font:800 1.5rem/1.1 var(--d);letter-spacing:-.03em}.process-desc{margin-top:.5rem;font-size:.95rem;color:#9db1d4}
+
+/* keahlian */
+.skills-layout{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem}
+.skill-group{border-top:1.5px solid var(--fg);padding-top:1rem}
+.skill-group-label{margin-bottom:.6rem;font:600 .8rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}
+.skill-item{display:flex;align-items:center;gap:.7rem;padding:.75rem 0;border-bottom:1px solid var(--line);font-weight:600;font-size:1.05rem;transition:transform .35s var(--ease),color .3s}.skill-item:hover{transform:translateX(.5rem);color:var(--ac)}
+.skill-dot{width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none}
+
+/* tentang */
+.section-alt{background:var(--sf)}
+.about-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(2rem,6vw,5rem);align-items:start}
+.about-para{margin-bottom:1.3rem;font-size:1.05rem;color:var(--mut);max-width:38rem}.about-para strong{color:var(--fg)}
+.about-pull{margin:1.8rem 0;padding-left:1.2rem;border-left:3px solid var(--ac);font:500 clamp(1.5rem,2.8vw,2.3rem)/1.2 var(--d);letter-spacing:-.03em}
+.about-cta-row{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}
+.about-sidebar{display:grid;gap:2rem}.info-block{border-top:1.5px solid var(--fg)}
+.info-block-title{padding:.9rem 0 .3rem;font:600 .8rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}
+.info-row{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--line)}.info-key{color:var(--mut);font-size:.85rem}.info-val{font-weight:600;font-size:.95rem;text-align:right}
+
+/* kontak: band biru seperti CTA KontribusiQ */
+#contact{background:var(--bl);color:#fff;position:relative;overflow:hidden}
+#contact::before{content:"SA";position:absolute;right:-2vw;top:50%;transform:translateY(-50%);font:800 min(40vw,38rem)/.7 var(--d);letter-spacing:-.08em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.28);pointer-events:none}
+.contact-layout{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:3rem;align-items:end}
+.contact-headline{font:800 clamp(2.4rem,7.5vw,7rem)/.9 var(--d);letter-spacing:-.05em;text-transform:uppercase;max-width:12ch}.contact-headline em{color:transparent;-webkit-text-stroke:2px #fff}
+.contact-desc{margin:1.6rem 0 2rem;max-width:30rem;font-size:1.15rem;color:#dbe6ff}
+#contact .btn{border-color:#fff;color:#fff}#contact .btn-primary{background:#fff;color:var(--bl)}#contact .btn:hover{background:var(--dk);border-color:var(--dk);color:#fff}
+.contact-links{border-top:1px solid rgba(255,255,255,.45)}
+.contact-link{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.1rem .2rem;border-bottom:1px solid rgba(255,255,255,.3);font-size:.9rem;color:#dbe6ff;transition:background-color .3s,padding .35s var(--ease)}.contact-link:hover{background:rgba(255,255,255,.12);padding-left:.8rem}
+.contact-link-label{display:flex;align-items:center;gap:.8rem;min-width:0;overflow-wrap:anywhere}.contact-link-platform{font:800 1.1rem var(--d);letter-spacing:-.02em;color:#fff}
+footer{background:var(--dk);color:#9db1d4;padding:1.8rem 0 3.4rem;font-size:.85rem}
+.footer-inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}.footer-links{display:flex;gap:1.2rem}.footer-links a:hover{color:#fff}
+
+.js .rv{opacity:0;transform:translateY(30px);transition:opacity .9s,transform .9s var(--ease)}.js .rv.in{opacity:1;transform:none}
+
+@media(max-width:1024px){.hero-split{grid-template-columns:1fr}.hero-preview{max-width:30rem}.project-item{grid-template-columns:56px minmax(0,1fr)}.proj-visual{grid-column:2}.process-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.nav-links{display:none}.nav-actions{margin-left:auto}.hamburger{display:grid}.skills-layout,.about-layout,.contact-layout{grid-template-columns:1fr}#contact::before{opacity:.5}}
+@media(max-width:700px){.wrap{width:min(1240px,100% - 2rem)}.project-item{grid-template-columns:1fr;gap:1.2rem;padding:2rem 0}.proj-visual{grid-column:auto}.proj-index{font-size:2rem}.process-grid{grid-template-columns:1fr}.footer-inner{flex-direction:column}#cnt{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.js .rv{opacity:1;transform:none}}
+
+
+/* ===== v3: pembatas bentuk antar section ===== */
+:root{--tint:#e8efff}[data-theme=dark]{--tint:#0f1a30}
+#projects{background:var(--sf)}.section-alt{background:var(--tint)}
+.project-item:hover{background:var(--bg)}.tech-tag{background:var(--bg)}
+.shape{display:block;height:clamp(48px,8vw,120px);margin:-1px 0;line-height:0;background:var(--from)}
+.shape svg{display:block;width:100%;height:calc(100% + 2px);fill:var(--to)}
+
+/* hero lebih bersih */
+.hero{align-items:center;padding-bottom:clamp(3rem,6vh,4.5rem)}
+.hero-layout{gap:clamp(2.5rem,8vh,5rem)}
+.hero-split{grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr);gap:clamp(2rem,5vw,4.5rem);align-items:end}
+.hero-headline{font-size:clamp(2rem,4.6vw,4.1rem);line-height:.98;max-width:15ch}
+.hero-desc{font-size:1.05rem;max-width:30rem;margin-top:1.4rem}
+.hero-led{border-top:1.5px solid var(--fg)}
+.led-title{padding:.9rem 0 .4rem;font:600 .78rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}
+.led-row{display:grid;grid-template-columns:2rem 1fr auto;gap:.8rem;align-items:baseline;padding:1rem 0;border-bottom:1px solid var(--line);transition:transform .35s var(--ease),color .3s}
+.led-row:hover{transform:translateX(.5rem);color:var(--ac)}
+.led-n{font-size:.8rem;color:var(--mut);font-variant-numeric:tabular-nums}
+.led-name{font:800 1.4rem/1.1 var(--d);letter-spacing:-.03em}
+.led-st{font-size:.8rem;font-weight:600;color:var(--ac)}
+@media(max-width:1024px){.hero-split{grid-template-columns:1fr}.hero-led{max-width:30rem}}
+
+/* hero typography v2 + rail sosial */
+.hero-eyebrow{display:flex;align-items:center;gap:.8rem;margin-bottom:1.4rem;font:600 .8rem Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.hero-eyebrow::before{content:"";width:34px;height:1.5px;background:var(--ac)}.hero-eyebrow span{color:var(--ac)}
+.hero-headline{text-transform:none;font-weight:800;font-size:clamp(2.4rem,5.2vw,4.7rem);line-height:1.02;letter-spacing:-.045em;max-width:17ch}
+.hero-headline em{background:linear-gradient(transparent 82%,rgba(31,94,255,.22) 82%);padding-bottom:.02em}
+.hero-desc{font-size:1.05rem;line-height:1.7;max-width:31rem;margin-top:1.6rem}
+.hero-cta{margin-top:2rem}
+.hero-social{display:flex;gap:.55rem;margin-top:1.6rem}
+.rail-a{width:42px;height:42px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:50%;background:var(--sf);color:var(--fg);transition:transform .3s cubic-bezier(.3,1.5,.5,1),background-color .3s,color .3s,border-color .3s}
+.rail-a:hover{background:var(--bl);border-color:var(--bl);color:#fff;transform:translateY(-3px)}
+.hero-rail{display:none;position:absolute;left:clamp(.8rem,1.8vw,1.8rem);top:7.5rem;bottom:0;z-index:2;flex-direction:column;align-items:center;gap:.7rem}
+.rail-line{flex:1;width:1.5px;margin-top:.5rem;background:linear-gradient(var(--fg),transparent)}
+@media(min-width:1320px){.hero-rail{display:flex}.hero-social{display:none}}
+
+/* foto bulat + daftar proyek tanpa garis */
+.hero-eyebrow{gap:.9rem;margin-bottom:1.6rem;text-transform:none;letter-spacing:0;font-size:1rem;color:var(--fg)}
+.hero-eyebrow::before{display:none}
+.hero-avatar{position:relative;width:48px;height:48px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--bl);color:#fff;font:800 .85rem var(--d);box-shadow:0 0 0 3px var(--bg),0 0 0 4.5px var(--ac)}
+.hero-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-who{display:grid;line-height:1.25}.hero-who strong{font:800 1.05rem var(--d);letter-spacing:-.02em}.hero-who small{font-size:.85rem;color:var(--mut);font-weight:500}
+.hero-led{border-top:0;display:grid;gap:.7rem}
+.led-title{padding:0 0 .2rem}
+.led-row{padding:.95rem 1.1rem;background:var(--sf);border:1px solid var(--line);border-radius:16px;align-items:center;box-shadow:0 14px 30px -24px rgba(12,21,38,.45);transition:transform .35s var(--ease),border-color .3s,box-shadow .35s}
+.led-row:hover{transform:translateY(-3px);border-color:var(--ac);color:inherit;box-shadow:0 22px 36px -22px rgba(31,94,255,.5)}
+.led-n{width:2rem;height:2rem;display:grid;place-items:center;border-radius:50%;background:rgba(31,94,255,.12);color:var(--ac);font-weight:700}
+.led-st{padding:.22rem .65rem;border-radius:var(--pill);background:rgba(31,94,255,.12)}
+
+/* slot foto proyek */
+.shot{position:relative;aspect-ratio:4/3;border:1.5px solid var(--ac);border-radius:var(--r);overflow:hidden;background-color:var(--sf);background-image:linear-gradient(rgba(31,94,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(31,94,255,.07) 1px,transparent 1px);background-size:34px 34px;box-shadow:0 28px 50px -32px rgba(12,21,38,.4)}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot-ph{position:absolute;inset:0;display:grid;place-items:center;font:600 .85rem Inter,sans-serif;color:var(--mut)}
+
+/* proyek: geser horizontal */
+.proj-nav{display:flex;align-items:center;justify-content:flex-end;gap:.6rem;margin:-1.2rem 0 1.2rem}
+.proj-count{margin-right:.4rem;font:800 1rem var(--d);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--mut)}
+.proj-btn{width:46px;height:46px;display:grid;place-items:center;border:1.5px solid var(--fg);border-radius:50%;background:none;color:var(--fg);cursor:pointer;transition:transform .3s cubic-bezier(.3,1.5,.5,1),background-color .3s,color .3s,border-color .3s,opacity .3s}
+.proj-btn:hover:not(:disabled){background:var(--bl);border-color:var(--bl);color:#fff;transform:translateY(-2px)}.proj-btn:disabled{opacity:.3;cursor:default}
+.projects-list{display:flex;gap:1.2rem;overflow-x:auto;scroll-snap-type:x mandatory;border-top:0;padding:.4rem 0 1.6rem;scrollbar-width:none;overscroll-behavior-x:contain}
+.projects-list::-webkit-scrollbar{display:none}
+.projects-list:focus-visible{outline-offset:6px}
+.project-item{flex:0 0 min(90%,980px);scroll-snap-align:start;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem 2.2rem;padding:clamp(1.4rem,3vw,2.4rem);background:var(--bg);border:1px solid var(--line);border-radius:28px;align-items:center}
+.js .projects-list .project-item.rv{opacity:1;transform:none}
+.proj-index{grid-column:1/-1;font-size:1.8rem}
+.proj-visual{grid-column:auto}
+@media(max-width:860px){.project-item{grid-template-columns:1fr;flex-basis:88%}.proj-visual{grid-column:auto}.proj-nav{margin-top:-.6rem}}
+@media(max-width:700px){.project-item{padding:1.3rem;border-radius:22px}.proj-index{font-size:1.5rem}}
+
+/* satu kartu per layar, kartu berikutnya tidak kelihatan */
+.project-item,.project-item{flex-basis:100%}
+@media(max-width:860px){.project-item{flex-basis:100%}}
+
+/* tech stack: bento tile + ikon gaya dock */
+.skills-rows{counter-reset:sk;display:grid;grid-template-columns:repeat(12,1fr);gap:1rem;border:0}
+.skill-row{counter-increment:sk;position:relative;overflow:hidden;display:block;grid-column:span 6;min-height:17rem;padding:1.8rem 1.8rem 2rem;border-radius:28px;border:1px solid transparent;transition:transform .4s var(--ease)}
+.skill-row:nth-child(1){background:var(--dk);color:#fff}
+.skill-row:nth-child(2){background:var(--bl);color:#fff}
+.skill-row:nth-child(3){background:var(--sf);color:var(--fg);border-color:var(--line)}
+.skill-row:nth-child(4){background:var(--tint);color:var(--fg)}
+.skill-row .skill-group-label{position:static;margin:0;font:800 clamp(1.6rem,2.6vw,2.4rem)/1.05 var(--d);letter-spacing:-.04em;text-transform:none;color:inherit;max-width:70%}
+.skill-row .skill-group-label::before{content:none}
+.skill-row .skill-group-label::after{content:counter(sk,decimal-leading-zero);position:absolute;top:.7rem;right:1.4rem;font:800 clamp(4rem,8vw,6.5rem)/1 var(--d);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px currentColor;opacity:.3}
+.marq-track{display:flex;flex-wrap:wrap;gap:1.3rem 1rem;margin-top:2.2rem;border:0}
+.tech{display:grid;justify-items:center;gap:.55rem;width:76px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;color:inherit;font:600 .78rem/1.2 Inter,sans-serif;letter-spacing:0;text-align:center;white-space:normal;transition:none}
+.tech:hover{background:none;color:inherit;transform:none}
+.tech img,.tech svg{width:56px;height:56px;padding:12px;border-radius:16px;background:#fff;object-fit:contain;filter:none;opacity:1;box-shadow:0 12px 22px -12px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.tech svg{padding:14px}
+.tech:hover img,.tech:hover svg{transform:translateY(-6px) rotate(-4deg);filter:none}
+[data-theme=dark] .tech.mono img,[data-theme=dark] .tech.mono:hover img{filter:none}
+@media(min-width:1025px){.skill-row:nth-child(1),.skill-row:nth-child(4){grid-column:span 7}.skill-row:nth-child(2),.skill-row:nth-child(3){grid-column:span 5}}
+@media(max-width:860px){.skills-rows{grid-template-columns:1fr}.skill-row,.skill-row:nth-child(n){grid-column:auto;min-height:0;padding:1.5rem 1.3rem 1.7rem}.skill-row .skill-group-label::after{right:1.1rem;top:.5rem}.skill-row .skill-group-label{max-width:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div><div id="cnt" aria-hidden="true">0 %</div>
+
+  <!-- =====================================================================
+       NAVIGATION
+  ===================================================================== -->
+  <header class="topbar" id="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#top" class="brand" aria-label="Sabil Ahmad – Home">
+        <span class="brand-mark" aria-hidden="true">SA</span>
+        <span>Sabil Ahmad</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#projects" data-en="Projects" data-id="Proyek">Projects</a>
+        <a href="#about" data-en="About" data-id="Tentang">About</a>
+        <a href="#skills" data-en="Skills" data-id="Keahlian">Skills</a>
+        <a href="#contact" data-en="Contact" data-id="Kontak">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang-btn="id" aria-pressed="false">ID</button>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme">
+          <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button type="button" class="hamburger" id="mobile-menu-trigger" aria-label="Open menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile menu overlay -->
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-label="Navigation menu" aria-modal="true">
+    <a href="#projects" class="mobile-nav-link" data-en="Projects" data-id="Proyek">
+      Projects
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#about" class="mobile-nav-link" data-en="About" data-id="Tentang">
+      About
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#skills" class="mobile-nav-link" data-en="Skills" data-id="Keahlian">
+      Skills
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#contact" class="mobile-nav-link" data-en="Contact" data-id="Kontak">
+      Contact
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  <main id="main">
+    <!-- =====================================================================
+         HERO
+    ===================================================================== -->
+    <section id="top" class="hero" aria-label="Introduction">
+      <nav class="hero-rail" aria-label="Social links"><a class="rail-a" href="https://github.com/Sabilangit" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a><a class="rail-a" href="https://www.linkedin.com/in/sabil-ahmad-9a8113451" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a><a class="rail-a js-mail" href="#contact" aria-label="Email" title="Email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a><span class="rail-line" aria-hidden="true"></span></nav>
+      <div class="wrap hero-layout">
+        <!-- Top bar: status + location -->
+        <div class="hero-top hero-enter">
+          <span class="hero-available">
+            <span class="avail-dot" aria-hidden="true"></span>
+            <span data-en="Available for projects" data-id="Terbuka untuk proyek">Available for projects</span>
+          </span>
+          <span class="hero-location" data-en="Banjarmasin, South Kalimantan" data-id="Banjarmasin, Kalimantan Selatan">
+            Banjarmasin, South Kalimantan
+          </span>
+        </div>
+
+        <div class="hero-split">
+          <div class="hero-copy">
+            <div class="hero-eyebrow hero-enter hero-enter-1">
+            <span class="hero-avatar"><span aria-hidden="true">SA</span><img src="assets/foto.jpg" alt="Foto Sabil Ahmad" width="48" height="48" onerror="this.remove()"></span>
+            <span class="hero-who"><strong>Sabil Ahmad</strong><small>Mobile &amp; Web Developer</small></span>
+          </div>
+          <h1 class="hero-headline hero-enter hero-enter-1" data-en="Building Flutter &amp; Node.js <em>apps people rely on.</em>" data-id="Membangun aplikasi Flutter &amp; Node.js yang <em>dipakai langsung.</em>">
+              Building Flutter &amp; Node.js <em>apps people rely on.</em>
+            </h1>
+
+            <p class="hero-desc hero-enter hero-enter-2" data-en="IT student at UIN Antasari Banjarmasin. Two Android apps shipped to a client, one web app in the works." data-id="Mahasiswa TI UIN Antasari Banjarmasin. Dua aplikasi Android sudah diserahkan ke klien, satu aplikasi web sedang dikembangkan.">IT student at UIN Antasari Banjarmasin. Two Android apps shipped to a client, one web app in the works.</p>
+
+            <div class="hero-cta hero-enter hero-enter-3">
+              <a href="#projects" class="btn btn-primary" data-en="See my work" data-id="Lihat proyek">See my work</a>
+              <a href="#contact" class="btn btn-outline" data-en="Get in touch" data-id="Hubungi saya">Get in touch</a>
+            </div>
+          <div class="hero-social hero-enter hero-enter-3"><a class="rail-a" href="https://github.com/Sabilangit" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg></a><a class="rail-a" href="https://www.linkedin.com/in/sabil-ahmad-9a8113451" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a><a class="rail-a js-mail" href="#contact" aria-label="Email" title="Email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a></div>
+          </div>
+
+          <aside class="hero-led hero-enter hero-enter-2" aria-label="Selected projects">
+          <p class="led-title" data-en="Selected work" data-id="Proyek pilihan">Selected work</p>
+          <a class="led-row" href="#projects"><span class="led-n">01</span><span class="led-name">MUSA</span><span class="led-st" data-en="Shipped" data-id="Diserahkan">Shipped</span></a>
+          <a class="led-row" href="#projects"><span class="led-n">02</span><span class="led-name">KOMPAK</span><span class="led-st" data-en="Shipped" data-id="Diserahkan">Shipped</span></a>
+          <a class="led-row" href="#projects"><span class="led-n">03</span><span class="led-name">KontribusiQ</span><span class="led-st" data-en="In progress" data-id="Dalam pengerjaan">In progress</span></a>
+        </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         PROJECTS — EDITORIAL LIST
+    ===================================================================== -->
+    <div class="shape" aria-hidden="true" style="--from:var(--bg);--to:var(--sf)"><svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0,60 C240,110 480,10 720,50 C960,90 1200,20 1440,55 L1440,100 L0,100Z"/></svg></div>
+    <section id="projects" class="section" aria-label="Projects">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="label" data-en="Selected work" data-id="Proyek pilihan">Selected work</p>
+          <h2 class="section-title" data-en="Built for real problems." data-id="Dibangun untuk masalah nyata.">Built for real problems.</h2>
+          <p class="section-sub" data-en="Two Android apps shipped to a client. One web app in active development." data-id="Dua aplikasi Android diserahkan ke klien. Satu web app aktif dikembangkan.">
+            Two Android apps shipped to a client. One web app in active development.
+          </p>
+        </div>
+
+        <div class="proj-nav">
+        <span class="proj-count" aria-live="polite">01 / 03</span>
+        <button type="button" class="proj-btn" id="proj-prev" aria-label="Previous project"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <button type="button" class="proj-btn" id="proj-next" aria-label="Next project"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="projects-list">
+          <!-- PROJECT 01: MUSA -->
+          <article class="project-item">
+            <!-- Index column (desktop) -->
+            <p class="proj-index" aria-hidden="true">01</p>
+
+            <!-- Info column -->
+            <div class="proj-info">
+              <div class="proj-name-row">
+                <h3 class="proj-name">MUSA</h3>
+                <span class="status-chip chip-done" data-en="Shipped to client" data-id="Diserahkan ke klien">Shipped to client</span>
+              </div>
+
+              <p class="proj-desc" data-en="Android app that helps children with special needs learn Rupiah denominations, using clear visual cards and audio cues." data-id="Aplikasi Android untuk membantu anak berkebutuhan khusus mengenali pecahan Rupiah lewat kartu visual dan panduan audio.">Android app that helps children with special needs learn Rupiah denominations, using clear visual cards and audio cues.</p>
+
+              <p class="proj-role">
+                <span data-en="Role: " data-id="Peran: ">Role: </span>
+                <span data-en="Implementation, UI design, audio integration" data-id="Implementasi, desain UI, integrasi audio">Implementation, UI design, audio integration</span>
+              </p>
+
+              <div class="tech-tags">
+                <span class="tech-tag">Flutter</span>
+                <span class="tech-tag">Dart</span>
+                <span class="tech-tag">Material 3</span>
+                <span class="tech-tag">audioplayers</span>
+                <span class="tech-tag">Android</span>
+              </div>
+
+              <div class="proj-links">
+                <a href="https://github.com/Sabilangit/MUSA" target="_blank" rel="noopener noreferrer" class="btn btn-primary" aria-label="MUSA source code on GitHub">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                  <span data-en="GitHub" data-id="GitHub">GitHub</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Visual mockup -->
+            <div class="proj-visual">
+          <figure class="shot">
+            <span class="shot-ph">assets/musa.webp</span>
+            <img src="assets/musa.webp" alt="MUSA app screenshot" width="1200" height="900" loading="lazy" onerror="this.remove()">
+          </figure>
+        </div>
+      </article>
+
+          <!-- PROJECT 02: KOMPAK -->
+          <article class="project-item">
+            <p class="proj-index" aria-hidden="true">02</p>
+
+            <div class="proj-info">
+              <div class="proj-name-row">
+                <h3 class="proj-name">KOMPAK</h3>
+                <span class="status-chip chip-done" data-en="Shipped to client" data-id="Diserahkan ke klien">Shipped to client</span>
+              </div>
+
+              <p class="proj-desc" data-en="Android app that helps children express everyday needs through illustrated cards and recorded voice. Works offline." data-id="Aplikasi Android untuk membantu anak menyampaikan kebutuhan sehari-hari lewat kartu bergambar dan rekaman suara. Bisa dipakai offline.">Android app that helps children express everyday needs through illustrated cards and recorded voice. Works offline.</p>
+
+              <p class="proj-role">
+                <span data-en="Role: " data-id="Peran: ">Role: </span>
+                <span data-en="Full implementation, UI design, audio &amp; camera integration" data-id="Implementasi penuh, desain UI, integrasi audio &amp; kamera">Full implementation, UI design, audio &amp; camera integration</span>
+              </p>
+
+              <div class="tech-tags">
+                <span class="tech-tag">Flutter</span>
+                <span class="tech-tag">SQLite</span>
+                <span class="tech-tag">sqflite</span>
+                <span class="tech-tag">record</span>
+                <span class="tech-tag">image_cropper</span>
+              </div>
+
+              <div class="proj-links">
+                <a href="https://github.com/Sabilangit/Kompak" target="_blank" rel="noopener noreferrer" class="btn btn-primary" aria-label="KOMPAK source code on GitHub">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                  <span data-en="GitHub" data-id="GitHub">GitHub</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="proj-visual">
+          <figure class="shot">
+            <span class="shot-ph">assets/kompak.webp</span>
+            <img src="assets/kompak.webp" alt="KOMPAK app screenshot" width="1200" height="900" loading="lazy" onerror="this.remove()">
+          </figure>
+        </div>
+      </article>
+
+          <!-- PROJECT 03: KontribusiQ -->
+          <article class="project-item">
+            <p class="proj-index" aria-hidden="true">03</p>
+
+            <div class="proj-info">
+              <div class="proj-name-row">
+                <h3 class="proj-name">KontribusiQ</h3>
+                <span class="status-chip chip-wip" data-en="In Progress" data-id="Dalam Pengerjaan">In Progress</span>
+              </div>
+
+              <p class="proj-desc" data-en="Group assignment web app that tracks each member&rsquo;s progress and peer reviews, so no one carries the team alone." data-id="Aplikasi web tugas kelompok yang mencatat progres dan penilaian antaranggota, supaya tidak ada yang bekerja sendirian.">Group assignment web app that tracks each member's progress and peer reviews, so no one carries the team alone.</p>
+
+              <p class="proj-role">
+                <span data-en="Role: " data-id="Peran: ">Role: </span>
+                <span data-en="Sole developer (Express, Firestore, Cloudinary, Docker)" data-id="Developer tunggal (Express, Firestore, Cloudinary, Docker)">Sole developer (Express, Firestore, Cloudinary, Docker)</span>
+              </p>
+
+              <div class="tech-tags">
+                <span class="tech-tag">HTML</span>
+          <span class="tech-tag">CSS</span>
+          <span class="tech-tag">JavaScript</span>
+          <span class="tech-tag">Express.js</span>
+                <span class="tech-tag">Cloud Firestore</span>
+                <span class="tech-tag">Cloudinary</span>
+                <span class="tech-tag">bcrypt</span>
+                <span class="tech-tag">Docker</span>
+              </div>
+
+              <div class="proj-links">
+                <a href="https://kontribusi-q.vercel.app" target="_blank" rel="noopener noreferrer" class="btn btn-primary" aria-label="KontribusiQ live demo">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  <span data-en="Live Demo (WIP)" data-id="Demo (Dalam Pengerjaan)">Live Demo (WIP)</span>
+                </a>
+                <a href="https://github.com/Sabilangit/KontribusiQ" target="_blank" rel="noopener noreferrer" class="btn btn-outline" aria-label="KontribusiQ source on GitHub">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                  <span data-en="GitHub" data-id="GitHub">GitHub</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="proj-visual">
+          <figure class="shot">
+            <span class="shot-ph">assets/kontribusiq.webp</span>
+            <img src="assets/kontribusiq.webp" alt="KontribusiQ app screenshot" width="1200" height="900" loading="lazy" onerror="this.remove()">
+          </figure>
+        </div>
+      </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         HOW I WORK — dark editorial band
+    ===================================================================== -->
+    <div class="shape" aria-hidden="true" style="--from:var(--sf);--to:var(--dk)"><svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0,100 Q720,-50 1440,100Z"/></svg></div>
+    <section id="process" class="section section-dark" aria-label="Process">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="label" data-en="Engineering process" data-id="Proses kerja">Engineering process</p>
+          <h2 class="section-title" data-en="From problem to shipped app." data-id="Dari masalah ke aplikasi jadi.">From problem to shipped app.</h2>
+        </div>
+
+        <div class="process-grid">
+          <div class="process-step">
+            <span class="process-num" aria-hidden="true">1</span>
+            <div class="process-content">
+              <h3 class="process-title" data-en="Understand" data-id="Pahami">Understand</h3>
+              <p class="process-desc" data-en="Clarify who uses the app, what blocks them, and what needs to be built." data-id="Pahami siapa penggunanya, apa kendalanya, dan apa yang perlu dibuat.">Clarify who uses the app, what blocks them, and what needs to be built.</p>
+            </div>
+          </div>
+          <div class="process-step">
+            <span class="process-num" aria-hidden="true">2</span>
+            <div class="process-content">
+              <h3 class="process-title" data-en="Design" data-id="Rancang">Design</h3>
+              <p class="process-desc" data-en="Map clear screens, data models, and accessible interactions before writing code." data-id="Susun alur layar, struktur data, dan interaksi yang mudah dipakai sebelum mulai ngoding.">Map clear screens, data models, and accessible interactions before writing code.</p>
+            </div>
+          </div>
+          <div class="process-step">
+            <span class="process-num" aria-hidden="true">3</span>
+            <div class="process-content">
+              <h3 class="process-title" data-en="Build" data-id="Bangun">Build</h3>
+              <p class="process-desc" data-en="Implement clean Flutter interfaces or Node.js backends in small, verifiable steps." data-id="Bangun UI Flutter atau backend Node.js secara bertahap dan rapi.">Implement clean Flutter interfaces or Node.js backends in small, verifiable steps.</p>
+            </div>
+          </div>
+          <div class="process-step">
+            <span class="process-num" aria-hidden="true">4</span>
+            <div class="process-content">
+              <h3 class="process-title" data-en="Test" data-id="Uji">Test</h3>
+              <p class="process-desc" data-en="Check edge cases, offline behavior, security rules, and automated tests." data-id="Cek edge case, mode offline, aturan keamanan, dan automated tests.">Check edge cases, offline behavior, security rules, and automated tests.</p>
+            </div>
+          </div>
+          <div class="process-step">
+            <span class="process-num" aria-hidden="true">5</span>
+            <div class="process-content">
+              <h3 class="process-title" data-en="Ship" data-id="Rilis">Ship</h3>
+              <p class="process-desc" data-en="Hand over working software, document how it runs, and iterate on feedback." data-id="Serahkan aplikasi yang siap pakai, rapikan dokumentasi, dan perbaiki dari masukan.">Hand over working software, document how it runs, and iterate on feedback.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SKILLS & TECH STACK
+    ===================================================================== -->
+    <div class="shape" aria-hidden="true" style="--from:var(--dk);--to:var(--bg)"><svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0,45 C180,100 360,100 540,60 S900,0 1080,40 S1350,85 1440,50 L1440,100 L0,100Z"/></svg></div>
+    <section id="skills" class="section" aria-label="Skills">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="label" data-en="Tech stack" data-id="Teknologi">Tech stack</p>
+          <h2 class="section-title" data-en="Tools I ship with." data-id="Alat yang saya pakai berkarya.">Tools I ship with.</h2>
+        </div>
+
+        <div class="skills-rows">
+        <div class="skill-row">
+          <p class="skill-group-label" data-en="Mobile" data-id="Mobile">Mobile</p>
+          <div class="marq" style="--t:26s"><div class="marq-track"><div class="tech"><img src="https://cdn.simpleicons.org/flutter" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>Flutter</span></div><div class="tech"><img src="https://cdn.simpleicons.org/dart" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>Dart</span></div><div class="tech"><img src="https://cdn.simpleicons.org/materialdesign" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>Material Design 3</span></div><div class="tech"><img src="https://cdn.simpleicons.org/sqlite" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>SQLite</span></div><div class="tech"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1f5eff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>audioplayers</span></div></div></div>
+        </div>
+                <div class="skill-row">
+          <p class="skill-group-label" data-en="Frontend" data-id="Frontend">Frontend</p>
+          <div class="marq"><div class="marq-track"><div class="tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>HTML</span></div><div class="tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>CSS</span></div><div class="tech"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>JavaScript</span></div></div></div>
+        </div>
+        <div class="skill-row">
+          <p class="skill-group-label" data-en="Backend" data-id="Backend">Backend</p>
+          <div class="marq" style="--t:30s"><div class="marq-track"><div class="tech"><img src="https://cdn.simpleicons.org/nodedotjs" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>Node.js</span></div><div class="tech mono"><img src="https://cdn.simpleicons.org/express" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>Express.js</span></div><div class="tech"><img src="https://cdn.simpleicons.org/firebase" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>Cloud Firestore</span></div><div class="tech"><img src="https://cdn.simpleicons.org/docker" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>Docker</span></div><div class="tech"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1f5eff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>bcrypt</span></div></div></div>
+        </div>
+        <div class="skill-row">
+          <p class="skill-group-label" data-en="Tools &amp; Workflow" data-id="Alat &amp; Alur Kerja">Tools &amp; Workflow</p>
+          <div class="marq" style="--t:28s"><div class="marq-track"><div class="tech"><img src="https://cdn.simpleicons.org/git" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>Git</span></div><div class="tech mono"><img src="https://cdn.simpleicons.org/github" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>GitHub</span></div><div class="tech"><img src="https://cdn.simpleicons.org/cloudinary" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>Cloudinary</span></div><div class="tech mono"><img src="https://cdn.simpleicons.org/vercel" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>Vercel</span></div><div class="tech"><img src="https://cdn.simpleicons.org/firebase" alt="" width="30" height="30" loading="lazy" onerror="this.remove()"><span>Firebase</span></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+    <!-- =====================================================================
+         ABOUT
+    ===================================================================== -->
+    <div class="shape" aria-hidden="true" style="--from:var(--bg);--to:var(--tint)"><svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0,75 L1440,10 L1440,100 L0,100Z"/></svg></div>
+    <section id="about" class="section section-alt" aria-label="About">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="label" data-en="About me" data-id="Tentang aku">About me</p>
+          <h2 class="section-title" data-en="Student by day, builder by habit." data-id="Mahasiswa di siang hari, builder di waktu luang.">Student by day, builder by habit.</h2>
+        </div>
+
+        <div class="about-layout">
+          <div class="about-text">
+            <p class="about-para" data-en="I&rsquo;m <strong>Sabil Ahmad</strong>, an IT student at UIN Antasari Banjarmasin who likes turning ideas into apps people actually use." data-id="Saya <strong>Sabil Ahmad</strong>, mahasiswa TI di UIN Antasari Banjarmasin yang suka mengubah ide jadi aplikasi yang benar-benar dipakai.">I&rsquo;m <strong>Sabil Ahmad</strong>, an IT student at UIN Antasari Banjarmasin who likes turning ideas into apps people actually use.</p>
+
+            <blockquote class="about-pull" data-en="Two of my apps are already with a real client, built for children with special needs." data-id="Dua aplikasi saya sudah diserahkan ke klien, dibuat untuk anak berkebutuhan khusus.">Two of my apps are already with a real client, built for children with special needs.</blockquote>
+
+            <p class="about-para" data-en="Flutter on mobile, Node.js on the web. Accessibility matters to me, so MUSA and KOMPAK were built around it from day one." data-id="Flutter untuk mobile, Node.js untuk web. Aksesibilitas penting buat saya, jadi MUSA dan KOMPAK dirancang dengan itu sejak awal.">Flutter on mobile, Node.js on the web. Accessibility matters to me, so MUSA and KOMPAK were built around it from day one.</p>
+
+            <div class="about-cta-row">
+              <a href="#contact" class="btn btn-primary" data-en="Get in touch" data-id="Hubungi saya">Get in touch</a>
+              <a href="https://github.com/Sabilangit" target="_blank" rel="noopener" class="btn btn-outline" data-en="GitHub profile" data-id="Profil GitHub">GitHub profile</a>
+            </div>
+          </div>
+
+          <div class="about-sidebar">
+            <div class="info-block">
+              <p class="info-block-title" data-en="Quick facts" data-id="Info singkat">Quick facts</p>
+              <div class="info-row">
+                <span class="info-key" data-en="University" data-id="Universitas">University</span>
+                <span class="info-val">UIN Antasari Banjarmasin</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key" data-en="Major &amp; Semester" data-id="Jurusan &amp; Semester">Major &amp; Semester</span>
+                <span class="info-val" data-en="Information Technology, Semester 3" data-id="Teknologi Informasi, Semester 3">Information Technology, Semester 3</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key" data-en="Location" data-id="Lokasi">Location</span>
+                <span class="info-val" data-en="Banjarmasin, South Kalimantan" data-id="Banjarmasin, Kalimantan Selatan">Banjarmasin, South Kalimantan</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key" data-en="Primary stack" data-id="Stack utama">Primary stack</span>
+                <span class="info-val">Flutter + Node.js</span>
+              </div>
+            </div>
+
+            <div class="info-block">
+              <p class="info-block-title" data-en="Right now" data-id="Saat ini">Right now</p>
+              <div class="info-row">
+                <span class="info-key" data-en="Building" data-id="Mengembangkan">Building</span>
+                <span class="info-val" data-en="KontribusiQ (Node.js web app)" data-id="KontribusiQ (aplikasi web Node.js)">KontribusiQ (Node.js web app)</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key" data-en="Learning" data-id="Belajar">Learning</span>
+                <span class="info-val" data-en="Backend security patterns &amp; testing" data-id="Pola keamanan backend &amp; pengujian">Backend security patterns &amp; testing</span>
+              </div>
+            </div>
+
+            <div class="info-block">
+              <p class="info-block-title" data-en="Values" data-id="Nilai">Values</p>
+              <div class="info-row">
+                <span class="info-key">01</span>
+                <span class="info-val" data-en="User impact above all" data-id="Dampak pengguna di atas segalanya">User impact above all</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">02</span>
+                <span class="info-val" data-en="Readable, testable code" data-id="Kode yang mudah dibaca dan diuji">Readable, testable code</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key">03</span>
+                <span class="info-val" data-en="Accessibility by default" data-id="Aksesibilitas sebagai standar">Accessibility by default</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CONTACT
+    ===================================================================== -->
+    <div class="shape" aria-hidden="true" style="--from:var(--tint);--to:var(--bl)"><svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0,55 C300,5 500,105 800,55 S1200,5 1440,60 L1440,100 L0,100Z"/></svg></div>
+    <section id="contact" class="section" aria-label="Contact">
+      <div class="wrap">
+        <div class="contact-layout">
+          <div>
+            <h2 class="contact-headline" data-en="Let&rsquo;s build something <em>useful.</em>" data-id="Ayo bangun sesuatu yang <em>berguna.</em>">
+              Let's build something <em>useful.</em>
+            </h2>
+            <p class="contact-desc" data-en="Open to freelance mobile and web projects, internships, and technical collaborations." data-id="Terbuka untuk proyek freelance mobile dan web, magang, dan kolaborasi teknis.">
+              Open to freelance mobile and web projects, internships, and technical collaborations.
+            </p>
+            <div class="contact-cta-row">
+              <a href="#contact" id="email-link" class="btn btn-primary" data-en="Send email" data-id="Kirim email">Send email</a>
+            </div>
+          </div>
+
+          <div class="contact-links">
+            <a href="#contact" id="email-link-2" class="contact-link" aria-label="Send email to Sabil Ahmad">
+              <span class="contact-link-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span>
+                  <span class="contact-link-platform" data-en="Email" data-id="Email">Email</span><br>
+                  <span id="email-display">Email via mail client</span>
+                </span>
+              </span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+
+            <a href="https://www.linkedin.com/in/sabil-ahmad-9a8113451" target="_blank" rel="noopener noreferrer" class="contact-link" aria-label="Sabil Ahmad on LinkedIn">
+              <span class="contact-link-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                <span>
+                  <span class="contact-link-platform">LinkedIn</span><br>
+                  sabil-ahmad-9a8113451
+                </span>
+              </span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+
+            <a href="https://github.com/Sabilangit" target="_blank" rel="noopener noreferrer" class="contact-link" aria-label="Sabil Ahmad on GitHub">
+              <span class="contact-link-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                <span>
+                  <span class="contact-link-platform">GitHub</span><br>
+                  github.com/Sabilangit
+                </span>
+              </span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER
+  ===================================================================== -->
+  <div class="shape" aria-hidden="true" style="--from:var(--bl);--to:var(--dk)"><svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M0,100 Q720,-40 1440,100Z"/></svg></div>
+  <footer>
+    <div class="wrap footer-inner">
+      <span class="footer-copy">
+        &copy; 2026 Sabil Ahmad &middot; <span data-en="Banjarmasin, Indonesia" data-id="Banjarmasin, Indonesia">Banjarmasin, Indonesia</span>
+      </span>
+      <div class="footer-links">
+        <a href="https://github.com/Sabilangit" target="_blank" rel="noopener" data-en="GitHub" data-id="GitHub">GitHub</a>
+        <a href="https://www.linkedin.com/in/sabil-ahmad-9a8113451" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="#top" data-en="Back to top" data-id="Kembali ke atas">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT
+  ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ===== A. LANGUAGE SWITCHER ===== */
+      function setLang(lang) {
+        var l = (lang === 'id') ? 'id' : 'en';
+        document.documentElement.lang = l;
+
+        document.querySelectorAll('[data-en]').forEach(function (el) {
+          var val = l === 'id' ? el.dataset.id : el.dataset.en;
+          if (val === undefined) return;
+          // Handle HTML content (headlines with <em>)
+          if (val.indexOf('<') !== -1) {
+            el.innerHTML = val;
+          } else {
+            el.textContent = val;
+          }
+        });
+
+        document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.langBtn === l));
+        });
+
+        try { localStorage.setItem('lang', l); } catch (e) {}
+      }
+
+      document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () { setLang(btn.dataset.langBtn); });
+      });
+
+      var savedLang = null;
+      try { savedLang = localStorage.getItem('lang'); } catch (e) {}
+      setLang(savedLang || 'en');
+
+      /* ===== B. THEME TOGGLE ===== */
+      var themeBtn = document.getElementById('theme-toggle');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var cur = document.documentElement.getAttribute('data-theme');
+          var next = cur === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          themeBtn.setAttribute('aria-label', next === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+          try { localStorage.setItem('theme', next); } catch (e) {}
+        });
+      }
+
+      /* ===== C. TOPBAR SCROLL BEHAVIOUR ===== */
+      var topbar = document.getElementById('topbar');
+      if (topbar) {
+        var scrolled = false;
+        function onScroll() {
+          var should = window.scrollY > 20;
+          if (should !== scrolled) {
+            scrolled = should;
+            topbar.classList.toggle('scrolled', scrolled);
+          }
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      }
+
+      /* ===== D. MOBILE MENU ===== */
+      var menuTrigger = document.getElementById('mobile-menu-trigger');
+      var mobileMenu = document.getElementById('mobile-menu');
+      var menuOpen = false;
+
+      function openMenu() {
+        menuOpen = true;
+        mobileMenu.classList.add('open');
+        menuTrigger.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeMenu() {
+        menuOpen = false;
+        mobileMenu.classList.remove('open');
+        menuTrigger.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      }
+
+      if (menuTrigger && mobileMenu) {
+        menuTrigger.addEventListener('click', function () {
+          menuOpen ? closeMenu() : openMenu();
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', closeMenu);
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && menuOpen) closeMenu();
+        });
+      }
+
+      /* ===== E. EMAIL OBFUSCATION ===== */
+      var emailCodes = [115,97,98,105,108,97,104,109,97,100,100,100,64,103,109,97,105,108,46,99,111,109];
+      var emailAddr = String.fromCharCode.apply(null, emailCodes);
+
+      function wireEmail(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.setAttribute('href', 'mailto:' + emailAddr);
+        el.setAttribute('title', emailAddr);
+      }
+      wireEmail('email-link');
+      wireEmail('email-link-2');
+
+      var emailDisplay = document.getElementById('email-display');
+      if (emailDisplay) emailDisplay.textContent = emailAddr;
+
+      /* ===== F. ACTIVE NAV HIGHLIGHTING ===== */
+      var sections = document.querySelectorAll('section[id], footer[id]');
+      var navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+
+      if ('IntersectionObserver' in window && navLinks.length) {
+        var active = '';
+        var navObs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) active = entry.target.id;
+          });
+          navLinks.forEach(function (link) {
+            var target = link.getAttribute('href').slice(1);
+            link.setAttribute('aria-current', String(target === active));
+          });
+        }, { rootMargin: '-40% 0px -50% 0px' });
+
+        sections.forEach(function (s) { navObs.observe(s); });
+      }
+    })();
+  </script>
+<script>
+(function () {
+  'use strict';
+  var d = document, r = d.documentElement;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  r.classList.add('js');
+
+  var bar = d.getElementById('bar'), cnt = d.getElementById('cnt'), tb = d.getElementById('topbar');
+  var dark = [].slice.call(d.querySelectorAll('.section-dark,#contact,footer'));
+  function under(y) {
+    return dark.some(function (e) { var b = e.getBoundingClientRect(); return b.top <= y && b.bottom >= y; });
+  }
+  function onScroll() {
+    var h = r.scrollHeight - innerHeight, p = h > 0 ? Math.min(1, scrollY / h) : 0;
+    bar.style.transform = 'scaleX(' + p + ')';
+    cnt.textContent = Math.round(p * 100) + ' %';
+    if (tb) tb.classList.toggle('dk', under(36));
+    cnt.classList.toggle('dk', under(innerHeight - 24));
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  var els = [].slice.call(d.querySelectorAll('.section-head,.project-item,.process-step,.skill-group,.about-text,.info-block,.contact-layout>*'));
+  els.forEach(function (e) {
+    e.classList.add('rv');
+    if (e.matches('.process-step,.skill-group,.info-block')) {
+      e.style.transitionDelay = ([].indexOf.call(e.parentNode.children, e) * 90) + 'ms';
+    }
+  });
+  if (rm || !('IntersectionObserver' in window)) {
+    els.forEach(function (e) { e.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (list) {
+      list.forEach(function (x) {
+        if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (e) { io.observe(e); });
+  }
+
+  var pv = d.querySelector('.hero-preview'), hero = d.getElementById('top');
+  if (pv && hero && !rm && matchMedia('(hover: hover)').matches) {
+    hero.addEventListener('pointermove', function (e) {
+      var b = hero.getBoundingClientRect();
+      pv.style.setProperty('--rx', (((e.clientX - b.left) / b.width - 0.5) * 8).toFixed(2) + 'deg');
+      pv.style.setProperty('--ry', (-((e.clientY - b.top) / b.height - 0.5) * 8).toFixed(2) + 'deg');
+    });
+    hero.addEventListener('pointerleave', function () {
+      pv.style.removeProperty('--rx'); pv.style.removeProperty('--ry');
+    });
+  }
+
+  d.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.btn');
+    if (!b || rm) return;
+    var s = b.getBoundingClientRect(), z = Math.max(s.width, s.height) * 2, p = d.createElement('span');
+    p.className = 'rp';
+    p.style.cssText = 'width:' + z + 'px;height:' + z + 'px;left:' + (e.clientX - s.left - z / 2) + 'px;top:' + (e.clientY - s.top - z / 2) + 'px';
+    b.appendChild(p);
+    setTimeout(function () { p.remove(); }, 650);
+  });
+})();
+
+</script>
+<script>(function(){var e=document.getElementById("email-link");if(!e)return;document.querySelectorAll(".js-mail").forEach(function(a){a.href=e.href;});})();</script>
+<script>(function(){var l=document.querySelector(".projects-list");if(!l)return;var it=[].slice.call(l.children),p=document.getElementById("proj-prev"),n=document.getElementById("proj-next"),c=document.querySelector(".proj-count");
+l.tabIndex=0;l.setAttribute("role","region");l.setAttribute("aria-label","Projects");
+function step(){return it[0].offsetWidth+(parseFloat(getComputedStyle(l).columnGap)||0);}
+function up(){var i=Math.round(l.scrollLeft/step());if(l.scrollLeft+l.clientWidth>=l.scrollWidth-4)i=it.length-1;c.textContent=("0"+(i+1)).slice(-2)+" / "+("0"+it.length).slice(-2);p.disabled=l.scrollLeft<=4;n.disabled=l.scrollLeft+l.clientWidth>=l.scrollWidth-4;}
+p.addEventListener("click",function(){l.scrollBy({left:-step(),behavior:"smooth"});});
+n.addEventListener("click",function(){l.scrollBy({left:step(),behavior:"smooth"});});
+l.addEventListener("scroll",function(){requestAnimationFrame(up);},{passive:true});addEventListener("resize",up);up();})();</script>
+</body>
+</html>
