@@ -48,7 +48,7 @@
 			<div class="hero-headline-col hero-reveal">
 				<p class="hero-kicker">
 					<span class="kicker-line" aria-hidden="true"></span>
-					<span>Sabil Ahmad · Flutter &amp; Node.js</span>
+					<span>Sabil Ahmad · Software Developer</span>
 				</p>
 				<h1 id="hero-title">
 					{t('Software made', 'Perangkat lunak')}
@@ -59,8 +59,8 @@
 			<div class="hero-action-col hero-reveal">
 				<p class="hero-summary">
 					{t(
-						'Accessible Android apps and focused Node.js web tools.',
-						'Aplikasi Android aksesibel dan web Node.js yang terfokus.'
+						'Building practical web and mobile applications for everyday use.',
+						'Membangun aplikasi web dan mobile praktis untuk penggunaan sehari-hari.'
 					)}
 				</p>
 

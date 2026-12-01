@@ -31,6 +31,30 @@ export type Project = {
 export const projects: Project[] = [
 	{
 		index: '01',
+		name: 'KontribusiQ',
+		status: 'In progress',
+		kind: { en: 'Web app · In active development', id: 'Aplikasi web · Sedang dikembangkan' },
+		description: {
+			en: 'A group assignment web app that tracks member progress and peer reviews, so no one carries the team alone.',
+			id: 'Aplikasi web tugas kelompok yang mencatat progres anggota dan penilaian sejawat, agar tidak ada yang menanggung tim sendirian.'
+		},
+		role: { en: 'Sole developer', id: 'Pengembang tunggal' },
+		tags: ['HTML', 'CSS', 'JavaScript', 'Express', 'Firestore', 'Cloudinary', 'Docker'],
+		source: 'https://github.com/Sabilangit/KontribusiQ',
+		demo: 'https://kontribusi-q.vercel.app',
+		image: {
+			src: 'projects/kontribusiq-showcase.jpg',
+			alt: {
+				en: 'KontribusiQ web app showcase featuring weighted 40/20/40 contribution reports and PDF/Excel export',
+				id: 'Tampilan aplikasi web KontribusiQ menampilkan laporan kontribusi 40/20/40 berbobot serta ekspor PDF dan Excel'
+			},
+			width: 1024,
+			height: 576
+		},
+		layout: 'full'
+	},
+	{
+		index: '02',
 		name: 'MUSA',
 		status: 'Shipped',
 		kind: { en: 'Android app · Shipped to client', id: 'Aplikasi Android · Diserahkan ke klien' },
@@ -53,7 +77,7 @@ export const projects: Project[] = [
 		layout: 'wide'
 	},
 	{
-		index: '02',
+		index: '03',
 		name: 'KOMPAK',
 		status: 'Shipped',
 		kind: { en: 'Offline Android app · Shipped to client', id: 'Aplikasi Android offline · Diserahkan ke klien' },
@@ -74,30 +98,6 @@ export const projects: Project[] = [
 			height: 576
 		},
 		layout: 'offset'
-	},
-	{
-		index: '03',
-		name: 'KontribusiQ',
-		status: 'In progress',
-		kind: { en: 'Web app · In active development', id: 'Aplikasi web · Sedang dikembangkan' },
-		description: {
-			en: 'A group assignment web app that tracks member progress and peer reviews, so no one carries the team alone.',
-			id: 'Aplikasi web tugas kelompok yang mencatat progres anggota dan penilaian sejawat, agar tidak ada yang menanggung tim sendirian.'
-		},
-		role: { en: 'Sole developer', id: 'Pengembang tunggal' },
-		tags: ['HTML', 'CSS', 'JavaScript', 'Express', 'Firestore', 'Cloudinary', 'Docker'],
-		source: 'https://github.com/Sabilangit/KontribusiQ',
-		demo: 'https://kontribusi-q.vercel.app',
-		image: {
-			src: 'projects/kontribusiq-showcase.jpg',
-			alt: {
-				en: 'KontribusiQ web app showcase featuring weighted 40/20/40 contribution reports and PDF/Excel export',
-				id: 'Tampilan aplikasi web KontribusiQ menampilkan laporan kontribusi 40/20/40 berbobot serta ekspor PDF dan Excel'
-			},
-			width: 1024,
-			height: 576
-		},
-		layout: 'full'
 	}
 ];
 

@@ -33,7 +33,7 @@
 		name: 'Sabil Ahmad',
 		url: 'https://sabilangit.github.io',
 		sameAs: [contact.github, contact.linkedin],
-		jobTitle: 'Mobile & Web Developer',
+		jobTitle: 'Software Developer',
 		address: {
 			'@type': 'PostalAddress',
 			addressLocality: 'Banjarmasin',
@@ -166,19 +166,19 @@
 					</p>
 					<p class="about-copy">
 						{t(
-							'I build mobile and web applications that turn clear ideas into practical, accessible software. My work spans Flutter interfaces, offline-first features for children with special needs, and Node.js services — with attention to readable code and calm, reliable interaction.',
-							'Saya membangun aplikasi mobile dan web yang mengubah ide jelas menjadi perangkat lunak praktis dan aksesibel. Pekerjaan saya mencakup antarmuka Flutter, fitur offline untuk anak berkebutuhan khusus, dan layanan Node.js — dengan perhatian pada kode terbaca dan interaksi yang andal.'
+							'I build web and mobile applications that turn clear ideas into practical, accessible software. My projects range from offline-ready mobile apps to full-stack web tools — focusing on clean structure, usability, and dependable everyday interaction.',
+							'Saya membangun aplikasi web dan mobile yang mengubah ide jelas menjadi perangkat lunak praktis dan mudah digunakan. Proyek saya mencakup aplikasi mobile offline hingga aplikasi web full-stack — dengan fokus pada struktur yang rapi, kemudahan pakai, dan interaksi yang andal.'
 						)}
 					</p>
 
 					<ul class="about-metrics" aria-label={t('Portfolio highlights', 'Ringkasan karya')}>
 						<li>
 							<strong>02</strong>
-							<span>{t('Shipped Android client apps', 'Aplikasi Android ke klien')}</span>
+							<span>{t('Shipped mobile client apps', 'Aplikasi mobile ke klien')}</span>
 						</li>
 						<li>
 							<strong>01</strong>
-							<span>{t('Live Node.js web app (WIP)', 'Aplikasi web Node.js aktif')}</span>
+							<span>{t('Active full-stack web app', 'Aplikasi web full-stack aktif')}</span>
 						</li>
 						<li>
 							<strong>05</strong>
@@ -198,8 +198,8 @@
 							<dd>{t('IT · UIN Antasari', 'TI · UIN Antasari')}</dd>
 						</div>
 						<div class="fact">
-							<dt>{t('Primary stack', 'Stack utama')}</dt>
-							<dd>Flutter + Node.js</dd>
+							<dt>{t('Focus', 'Fokus')}</dt>
+							<dd>{t('Web & Mobile Dev', 'Web & Mobile Dev')}</dd>
 						</div>
 						<div class="fact">
 							<dt>{t('Right now', 'Saat ini')}</dt>
@@ -208,7 +208,7 @@
 					</dl>
 					<div class="facts-foot">
 						<span class="facts-foot-label">{t('Learning', 'Sedang dipelajari')}</span>
-						<span class="facts-foot-val">{t('Backend security patterns & automated testing', 'Pola keamanan backend & pengujian otomatis')}</span>
+						<span class="facts-foot-val">{t('Software architecture & automated testing', 'Arsitektur perangkat lunak & pengujian otomatis')}</span>
 					</div>
 				</div>
 			</div>
@@ -231,21 +231,17 @@
 				</div>
 				<p class="toolkit-lead">
 					{t(
-						'Every technology listed here is backed by shipped client apps or active production code.',
-						'Setiap teknologi di bawah ini digunakan langsung di aplikasi klien yang dirilis atau kode yang aktif dikembangkan.'
+						'Tools and technologies I have used directly across shipped client apps and active projects.',
+						'Alat dan teknologi yang saya gunakan langsung di proyek klien maupun pengembangan aktif.'
 					)}
 				</p>
 			</div>
 
 			<div class="toolkit-bento reveal">
 				{#each toolkit as group, idx}
-					{@const isPrimary = idx === 0 || idx === 2}
-					<article class="tool-card" class:tool-primary={isPrimary}>
+					<article class="tool-card">
 						<div class="tool-card-top">
 							<span class="tool-index">{String(idx + 1).padStart(2, '0')}</span>
-							{#if isPrimary}
-								<span class="tool-badge">{t('Primary pillar', 'Pilar utama')}</span>
-							{/if}
 						</div>
 
 						<div class="tool-head">
@@ -727,7 +723,7 @@
 	}
 
 	.tool-card {
-		grid-column: span 5;
+		grid-column: span 6;
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
@@ -736,10 +732,6 @@
 		border-radius: var(--radius-lg);
 		background: var(--color-surface);
 		transition: border-color var(--duration), transform var(--duration) var(--ease-out), box-shadow var(--duration);
-	}
-
-	.tool-card.tool-primary {
-		grid-column: span 7;
 	}
 
 	@media (hover: hover) {
@@ -761,16 +753,6 @@
 		color: var(--color-text-muted);
 		font: 500 0.68rem var(--font-mono);
 		letter-spacing: 0.06em;
-	}
-
-	.tool-badge {
-		padding: 0.22rem 0.58rem;
-		border-radius: 999px;
-		background: var(--color-accent-tint);
-		color: var(--color-accent);
-		font: 500 0.62rem var(--font-mono);
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
 	}
 
 	.tool-head h3 {
@@ -1252,8 +1234,7 @@
 			justify-self: start;
 		}
 
-		.tool-card,
-		.tool-card.tool-primary {
+		.tool-card {
 			grid-column: span 6;
 		}
 
@@ -1288,8 +1269,7 @@
 	}
 
 	@media (max-width: 720px) {
-		.tool-card,
-		.tool-card.tool-primary {
+		.tool-card {
 			grid-column: span 12;
 		}
 	}
