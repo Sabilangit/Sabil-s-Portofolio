@@ -1,6 +1,6 @@
 # Sabil Ahmad — Portofolio
 
-Website portofolio pribadi sebagai full-stack developer dari Banjarmasin, Indonesia. Berisi project, keahlian, dan cara menghubungi saya.
+Website portofolio pribadi sebagai full-stack developer dari Banjarbaru, Indonesia. Berisi project, keahlian, dan cara menghubungi saya.
 
 🔗 **Live:** [sabilangit.github.io/Sabil-s-Portofolio](https://sabilangit.github.io/Sabil-s-Portofolio/)
 
