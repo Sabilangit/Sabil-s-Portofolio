@@ -1,22 +1,15 @@
 <script lang="ts">
-	import { ExternalLink, GitBranch } from '@lucide/svelte';
+	import { ExternalLink } from '@lucide/svelte';
 	import { asset } from '$app/paths';
-	import { projects, type Project } from '#lib/data';
+	import BrandIcon from '#lib/components/BrandIcon.svelte';
+	import { projects } from '#lib/data';
 	import { ui, t } from '#lib/ui.svelte';
-
-	let kqFrame = $state(0);
-	let musaAlt = $state(false);
 
 	const spotlight = $derived(projects.find((p) => p.name === 'KontribusiQ') ?? projects[2]);
 	const mobileProjects = $derived(projects.filter((p) => p.name !== 'KontribusiQ'));
 
 	function loc(obj: { en: string; id: string }) {
 		return ui.lang === 'id' ? obj.id : obj.en;
-	}
-
-	function activeGallery(project: Project) {
-		if (!project.gallery?.length) return project.image;
-		return project.gallery[kqFrame] ?? project.gallery[0];
 	}
 </script>
 
@@ -44,50 +37,21 @@
 				<div class="spotlight-media">
 					<figure class="spotlight-stage">
 						<div class="spotlight-viewport">
-							{#if spotlight.gallery?.length}
-								{#each spotlight.gallery as frame, idx}
-									<img
-										class="spotlight-img"
-										class:is-active={kqFrame === idx}
-										class:is-contain={idx === 2}
-										src={asset(frame.src)}
-										alt={loc(frame.alt)}
-										width={frame.width}
-										height={frame.height}
-										loading="lazy"
-										decoding="async"
-									/>
-								{/each}
-							{:else}
-								<img
-									class="spotlight-img is-active"
-									src={asset(spotlight.image.src)}
-									alt={loc(spotlight.image.alt)}
-									width={spotlight.image.width}
-									height={spotlight.image.height}
-									loading="lazy"
-									decoding="async"
-								/>
-							{/if}
+							<img
+								class="spotlight-img"
+								src={asset(spotlight.image.src)}
+								alt={loc(spotlight.image.alt)}
+								width={spotlight.image.width}
+								height={spotlight.image.height}
+								loading="lazy"
+								decoding="async"
+							/>
 						</div>
 					</figure>
 
 					<div class="media-bar">
-						<span class="media-caption">{loc(activeGallery(spotlight).alt)}</span>
-						{#if spotlight.gallery?.length}
-							<div class="media-tabs" role="group" aria-label={t('Switch KontribusiQ preview', 'Ganti tampilan KontribusiQ')}>
-								{#each spotlight.gallery as frame, idx}
-									<button
-										type="button"
-										class="media-tab"
-										aria-pressed={kqFrame === idx}
-										onclick={() => (kqFrame = idx)}
-									>
-										{frame.label ? loc(frame.label) : `0${idx + 1}`}
-									</button>
-								{/each}
-							</div>
-						{/if}
+						<span class="media-caption">{t('Web app showcase', 'Tampilan aplikasi web')}</span>
+						<span class="media-meta">40 / 20 / 40 · PDF &amp; Excel</span>
 					</div>
 				</div>
 
@@ -127,7 +91,7 @@
 						{/if}
 						<a class="btn btn-secondary" href={spotlight.source} target="_blank" rel="noopener noreferrer">
 							<span>{t('View source', 'Lihat kode')}</span>
-							<GitBranch size={14} aria-hidden="true" />
+							<BrandIcon name="github" size={14} />
 						</a>
 					</div>
 				</div>
@@ -140,71 +104,31 @@
 				{@const isMusa = project.name === 'MUSA'}
 				<article class="project-card reveal" id={`project-${project.index}`}>
 					<div class="card-media">
-						<figure class="card-stage" class:stage-kompak={project.name === 'KOMPAK'}>
+						<figure class="card-stage">
 							<div class="card-viewport">
-								{#if isMusa && project.detail}
-									<img
-										class="card-img"
-										class:is-hidden={musaAlt}
-										src={asset(project.image.src)}
-										alt={loc(project.image.alt)}
-										width={project.image.width}
-										height={project.image.height}
-										loading="lazy"
-										decoding="async"
-									/>
-									<img
-										class="card-img card-img-alt"
-										class:is-visible={musaAlt}
-										src={asset(project.detail.src)}
-										alt={loc(project.detail.alt)}
-										width={project.detail.width}
-										height={project.detail.height}
-										loading="lazy"
-										decoding="async"
-									/>
-								{:else}
-									<img
-										class="card-img"
-										src={asset(project.image.src)}
-										alt={loc(project.image.alt)}
-										width={project.image.width}
-										height={project.image.height}
-										loading="lazy"
-										decoding="async"
-									/>
-								{/if}
+								<img
+									class="card-img"
+									src={asset(project.image.src)}
+									alt={loc(project.image.alt)}
+									width={project.image.width}
+									height={project.image.height}
+									loading="lazy"
+									decoding="async"
+								/>
 							</div>
 						</figure>
 
 						<div class="media-bar">
 							<span class="media-caption">
 								{isMusa
-									? t('Original app artwork', 'Aset asli aplikasi')
-									: t('Offline AAC app identity', 'Identitas aplikasi offline')}
+									? t('Android app showcase', 'Tampilan aplikasi Android')
+									: t('Offline AAC showcase', 'Tampilan aplikasi offline')}
 							</span>
-							{#if isMusa && project.detail}
-								<div class="media-tabs" role="group" aria-label={t('Switch MUSA artwork', 'Ganti aset MUSA')}>
-									<button
-										type="button"
-										class="media-tab"
-										aria-pressed={!musaAlt}
-										onclick={() => (musaAlt = false)}
-									>
-										{t('Character', 'Karakter')}
-									</button>
-									<button
-										type="button"
-										class="media-tab"
-										aria-pressed={musaAlt}
-										onclick={() => (musaAlt = true)}
-									>
-										{t('Wordmark', 'Wordmark')}
-									</button>
-								</div>
-							{:else}
-								<span class="media-meta">SQLite · Audio · Camera</span>
-							{/if}
+							<span class="media-meta">
+								{isMusa
+									? t('9 denominations · Audio', '9 nominal Rupiah · Audio')
+									: t('8 categories · PIN Parent Area', '8 kategori · Area Orang Tua PIN')}
+							</span>
 						</div>
 					</div>
 
@@ -227,7 +151,7 @@
 						<div class="card-actions">
 							<a class="btn btn-secondary" href={project.source} target="_blank" rel="noopener noreferrer">
 								<span>{t('View source on GitHub', 'Lihat kode di GitHub')}</span>
-								<GitBranch size={14} aria-hidden="true" />
+								<BrandIcon name="github" size={14} />
 							</a>
 						</div>
 					</div>
@@ -239,8 +163,36 @@
 
 <style>
 	.projects-section {
-		padding-block: clamp(5rem, 8.5vw, 7.5rem);
-		background: var(--color-bg);
+		position: relative;
+		isolation: isolate;
+		overflow: clip;
+		padding-block: clamp(4.5rem, 8vw, 7rem) clamp(5rem, 8.5vw, 7.5rem);
+		background: transparent;
+	}
+
+	.projects-section::before {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		inset: 0 -10% auto -10%;
+		height: 480px;
+		background: radial-gradient(
+			ellipse 62% 68% at 86% 48%,
+			rgba(220, 231, 255, 0.48) 0%,
+			rgba(220, 231, 255, 0.14) 48%,
+			transparent 76%
+		);
+		-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 100%);
+		mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 100%);
+		pointer-events: none;
+	}
+
+	:global([data-theme='dark']) .projects-section::before {
+		background: radial-gradient(
+			ellipse 62% 68% at 86% 48%,
+			rgba(29, 78, 216, 0.14) 0%,
+			transparent 74%
+		);
 	}
 
 	.projects-head {
@@ -326,7 +278,7 @@
 	}
 
 	.spotlight-stage {
-		padding: clamp(1rem, 2.2vw, 1.6rem);
+		padding: clamp(0.9rem, 2vw, 1.4rem);
 		flex: 1;
 		display: flex;
 		align-items: center;
@@ -335,7 +287,7 @@
 	.spotlight-viewport {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 16 / 10;
+		aspect-ratio: 16 / 9;
 		overflow: hidden;
 		border: 1px solid var(--color-border);
 		border-radius: 12px;
@@ -344,30 +296,16 @@
 	}
 
 	.spotlight-img {
-		position: absolute;
-		inset: 0;
+		display: block;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		object-position: top center;
-		opacity: 0;
-		pointer-events: none;
-		transition: opacity 380ms var(--ease-out), transform 600ms var(--ease-out);
-	}
-
-	.spotlight-img.is-active {
-		opacity: 1;
-		pointer-events: auto;
-	}
-
-	.spotlight-img.is-contain {
-		object-fit: contain;
 		object-position: center;
-		background: #0A1328;
+		transition: transform 540ms var(--ease-out);
 	}
 
 	@media (hover: hover) {
-		.spotlight:hover .spotlight-img.is-active {
+		.spotlight:hover .spotlight-img {
 			transform: scale(1.018);
 		}
 	}
@@ -431,34 +369,6 @@
 		text-transform: uppercase;
 	}
 
-	.media-tabs {
-		display: inline-flex;
-		flex-wrap: wrap;
-		gap: 0.3rem;
-	}
-
-	.media-tab {
-		padding: 0.28rem 0.62rem;
-		border: 1px solid var(--color-border);
-		border-radius: 999px;
-		background: var(--color-bg);
-		color: var(--color-text-muted);
-		font: 500 0.62rem var(--font-mono);
-		cursor: pointer;
-		transition: background-color var(--duration), border-color var(--duration), color var(--duration);
-	}
-
-	.media-tab:hover {
-		border-color: var(--color-accent);
-		color: var(--color-accent);
-	}
-
-	.media-tab[aria-pressed='true'] {
-		border-color: var(--color-accent);
-		background: var(--color-accent);
-		color: #FFFFFF;
-	}
-
 	/* Paired Android Cards (MUSA & KOMPAK) */
 	.mobile-pair {
 		display: grid;
@@ -493,51 +403,32 @@
 	}
 
 	.card-stage {
-		padding: clamp(0.95rem, 2vw, 1.35rem);
+		padding: clamp(0.85rem, 1.8vw, 1.25rem);
 	}
 
 	.card-viewport {
 		position: relative;
 		width: 100%;
-		aspect-ratio: 16 / 10;
+		aspect-ratio: 16 / 9;
 		overflow: hidden;
 		border: 1px solid var(--color-border);
 		border-radius: 12px;
-		background: #FFFFFF;
-	}
-
-	.stage-kompak .card-viewport {
-		background: #FCF7EE;
+		background: var(--color-surface);
+		box-shadow: 0 12px 26px -22px rgba(11, 18, 33, 0.4);
 	}
 
 	.card-img {
-		position: absolute;
-		inset: 0.6rem;
-		width: calc(100% - 1.2rem);
-		height: calc(100% - 1.2rem);
-		object-fit: contain;
-		transition: opacity 360ms var(--ease-out), transform 480ms var(--ease-out);
-	}
-
-	.card-img.is-hidden {
-		opacity: 0;
-		transform: scale(0.97);
-	}
-
-	.card-img-alt {
-		opacity: 0;
-		transform: scale(1.03);
-	}
-
-	.card-img-alt.is-visible {
-		opacity: 1;
-		transform: scale(1);
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center;
+		transition: transform 520ms var(--ease-out);
 	}
 
 	@media (hover: hover) {
-		.project-card:hover .card-img:not(.is-hidden):not(.card-img-alt),
-		.project-card:hover .card-img-alt.is-visible {
-			transform: scale(1.03);
+		.project-card:hover .card-img {
+			transform: scale(1.018);
 		}
 	}
 

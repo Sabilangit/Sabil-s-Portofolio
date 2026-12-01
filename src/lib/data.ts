@@ -42,16 +42,13 @@ export const projects: Project[] = [
 		tags: ['Flutter', 'Dart', 'Material 3', 'audioplayers', 'Android'],
 		source: 'https://github.com/Sabilangit/MUSA',
 		image: {
-			src: 'projects/musa-character.webp',
-			alt: { en: 'MUSA character illustration holding Rupiah banknotes, from the app assets', id: 'Ilustrasi karakter MUSA memegang uang Rupiah, dari aset aplikasi' },
-			width: 938,
-			height: 469
-		},
-		detail: {
-			src: 'projects/musa-wordmark.webp',
-			alt: { en: 'MUSA wordmark — Media Uang yang Bersuara', id: 'Wordmark MUSA — Media Uang yang Bersuara' },
-			width: 900,
-			height: 450
+			src: 'projects/musa-showcase.jpg',
+			alt: {
+				en: 'MUSA app showcase featuring the Rp5.000 voice-assisted transaction screen and three learning modes',
+				id: 'Tampilan aplikasi MUSA menampilkan layar transaksi suara Rp5.000 dan tiga mode belajar'
+			},
+			width: 1024,
+			height: 576
 		},
 		layout: 'wide'
 	},
@@ -68,10 +65,13 @@ export const projects: Project[] = [
 		tags: ['Flutter', 'SQLite', 'sqflite', 'record', 'image_cropper'],
 		source: 'https://github.com/Sabilangit/Kompak',
 		image: {
-			src: 'projects/kompak-icon.webp',
-			alt: { en: 'KOMPAK app icon: a pink speech bubble with a heart', id: 'Ikon aplikasi KOMPAK: gelembung bicara merah muda dengan hati' },
-			width: 1000,
-			height: 1000
+			src: 'projects/kompak-showcase.jpg',
+			alt: {
+				en: 'KOMPAK app showcase featuring illustrated daily need cards and parent-recorded voice communication',
+				id: 'Tampilan aplikasi KOMPAK menampilkan kartu kebutuhan harian bergambar dan komunikasi suara rekaman orang tua'
+			},
+			width: 1024,
+			height: 576
 		},
 		layout: 'offset'
 	},
@@ -89,42 +89,14 @@ export const projects: Project[] = [
 		source: 'https://github.com/Sabilangit/KontribusiQ',
 		demo: 'https://kontribusi-q.vercel.app',
 		image: {
-			src: 'projects/kontribusiq-landing.webp',
-			alt: { en: 'Screenshot of the KontribusiQ live landing interface', id: 'Tangkapan layar antarmuka utama demo live KontribusiQ' },
-			label: { en: 'Live interface', id: 'Antarmuka live' },
-			width: 1440,
-			height: 900
-		},
-		detail: {
-			src: 'projects/kontribusiq-og.webp',
-			alt: { en: 'KontribusiQ share card: weighted tasks, progress and peer review scoring', id: 'Kartu KontribusiQ: tugas berbobot, progres, dan skor penilaian rekan' },
-			label: { en: 'Scoring overview', id: 'Ringkasan skor' },
-			width: 1200,
-			height: 630
-		},
-		gallery: [
-			{
-				src: 'projects/kontribusiq-landing.webp',
-				alt: { en: 'Screenshot of the KontribusiQ live landing interface', id: 'Tangkapan layar antarmuka utama demo live KontribusiQ' },
-				label: { en: '01 Live UI', id: '01 Antarmuka' },
-				width: 1440,
-				height: 900
+			src: 'projects/kontribusiq-showcase.jpg',
+			alt: {
+				en: 'KontribusiQ web app showcase featuring weighted 40/20/40 contribution reports and PDF/Excel export',
+				id: 'Tampilan aplikasi web KontribusiQ menampilkan laporan kontribusi 40/20/40 berbobot serta ekspor PDF dan Excel'
 			},
-			{
-				src: 'projects/kontribusiq-live.webp',
-				alt: { en: 'Screenshot of the KontribusiQ live demo 3D intro scene', id: 'Tangkapan layar adegan pembuka 3D demo live KontribusiQ' },
-				label: { en: '02 3D Intro', id: '02 Pembuka 3D' },
-				width: 1440,
-				height: 900
-			},
-			{
-				src: 'projects/kontribusiq-og.webp',
-				alt: { en: 'KontribusiQ share card: weighted tasks, progress and peer review scoring', id: 'Kartu KontribusiQ: tugas berbobot, progres, dan skor penilaian rekan' },
-				label: { en: '03 Score Model', id: '03 Model Skor' },
-				width: 1200,
-				height: 630
-			}
-		],
+			width: 1024,
+			height: 576
+		},
 		layout: 'full'
 	}
 ];

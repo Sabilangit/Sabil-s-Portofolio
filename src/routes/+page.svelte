@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Mail, GitBranch, ExternalLink, Check, Copy, ArrowUpRight, ArrowUp } from '@lucide/svelte';
+	import { Check, Copy, ArrowUpRight, ArrowUp } from '@lucide/svelte';
 	import Header from '#lib/components/Header.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import ProjectRail from '#lib/components/ProjectRail.svelte';
+	import BrandIcon from '#lib/components/BrandIcon.svelte';
 	import { projects, toolkit, processSteps, contact } from '#lib/data';
 	import { ui, t } from '#lib/ui.svelte';
 
@@ -215,7 +216,6 @@
 	</section>
 
 	<!-- SELECTED WORKS: KontribusiQ Spotlight + MUSA & KOMPAK Paired Android Cards -->
-	<div class="section-divider" aria-hidden="true"></div>
 	<ProjectRail />
 
 	<!-- TOOLKIT: Asymmetric Mineral-Mist Bento Grid -->
@@ -285,6 +285,8 @@
 
 	<!-- UNIFIED ABYSSAL DEEP NAVY CLOSING CHAPTER (Process + Contact + Colophon Footer) -->
 	<div class="closing-chapter" id="closing-chapter">
+		<div class="closing-dissolve" aria-hidden="true"></div>
+		<div class="closing-aura" aria-hidden="true"></div>
 		<div class="closing-glow" aria-hidden="true"></div>
 
 		<!-- Process -->
@@ -364,26 +366,26 @@
 				</div>
 
 				<div class="contact-dir">
-					<a class="contact-row" href={`mailto:${contact.email}`}>
+					<a class="contact-row" href={`mailto:${contact.email}`} aria-label={t('Send email', 'Kirim email')}>
 						<span class="contact-row-meta">
-							<small>01 / Email</small>
+							<small>01</small>
 							<span>{contact.email}</span>
 						</span>
-						<Mail size={17} aria-hidden="true" />
+						<span class="contact-row-icon" aria-hidden="true"><BrandIcon name="mail" size={18} /></span>
 					</a>
-					<a class="contact-row" href={contact.linkedin} target="_blank" rel="noopener noreferrer">
+					<a class="contact-row" href={contact.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
 						<span class="contact-row-meta">
-							<small>02 / LinkedIn</small>
+							<small>02</small>
 							<span>sabil-ahmad-9a8113451</span>
 						</span>
-						<ExternalLink size={17} aria-hidden="true" />
+						<span class="contact-row-icon" aria-hidden="true"><BrandIcon name="linkedin" size={18} /></span>
 					</a>
-					<a class="contact-row" href={contact.github} target="_blank" rel="noopener noreferrer">
+					<a class="contact-row" href={contact.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
 						<span class="contact-row-meta">
-							<small>03 / GitHub</small>
+							<small>03</small>
 							<span>github.com/Sabilangit</span>
 						</span>
-						<GitBranch size={17} aria-hidden="true" />
+						<span class="contact-row-icon" aria-hidden="true"><BrandIcon name="github" size={18} /></span>
 					</a>
 				</div>
 			</div>
@@ -397,10 +399,36 @@
 					<span>© 2026 Sabil Ahmad · Banjarmasin, Indonesia</span>
 				</div>
 				<nav class="footer-links" aria-label={t('Footer links', 'Tautan footer')}>
-					<a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-					<a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-					<a class="footer-top" href="#top">
-						<span>{t('Back to top', 'Kembali ke atas')}</span>
+					<a
+						class="footer-icon"
+						href={contact.github}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="GitHub"
+						title="GitHub"
+					>
+						<BrandIcon name="github" size={16} />
+					</a>
+					<a
+						class="footer-icon"
+						href={contact.linkedin}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="LinkedIn"
+						title="LinkedIn"
+					>
+						<BrandIcon name="linkedin" size={16} />
+					</a>
+					<a
+						class="footer-icon"
+						href={`mailto:${contact.email}`}
+						aria-label={t('Send email', 'Kirim email')}
+						title={contact.email}
+					>
+						<BrandIcon name="mail" size={16} />
+					</a>
+					<a class="footer-top" href="#top" aria-label={t('Back to top', 'Kembali ke atas')}>
+						<span>{t('Top', 'Atas')}</span>
 						<ArrowUp size={14} aria-hidden="true" />
 					</a>
 				</nav>
@@ -412,13 +440,6 @@
 <style>
 	.section {
 		padding-block: clamp(5rem, 8.5vw, 7.5rem);
-	}
-
-	.section-divider {
-		width: min(var(--container), calc(100% - 3rem));
-		height: 1px;
-		margin-inline: auto;
-		background: var(--color-border);
 	}
 
 	.section-heading {
@@ -476,8 +497,41 @@
 	}
 
 	/* ==========================================================
-	   ABOUT
+	   ABOUT (Ambient light continuation from Hero horizon)
 	   ========================================================== */
+	.about-section {
+		position: relative;
+		isolation: isolate;
+		overflow: clip;
+		padding-top: clamp(3rem, 5.5vw, 5rem);
+		padding-bottom: clamp(4.5rem, 8vw, 7rem);
+	}
+
+	.about-section::before {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		inset: 0 -10% auto -10%;
+		height: 440px;
+		background: radial-gradient(
+			ellipse 74% 68% at 28% 42%,
+			rgba(29, 78, 216, 0.065) 0%,
+			rgba(220, 231, 255, 0.22) 45%,
+			transparent 76%
+		);
+		-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 100%);
+		mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 100%);
+		pointer-events: none;
+	}
+
+	:global([data-theme='dark']) .about-section::before {
+		background: radial-gradient(
+			ellipse 74% 68% at 28% 42%,
+			rgba(37, 99, 235, 0.14) 0%,
+			transparent 72%
+		);
+	}
+
 	.about-section .section-heading {
 		margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
 	}
@@ -607,11 +661,47 @@
 	}
 
 	/* ==========================================================
-	   TOOLKIT (Asymmetric Mineral-Mist Bento)
+	   TOOLKIT (Gradual Mineral-Mist Blend — zero hard border cut)
 	   ========================================================== */
 	.toolkit-section {
-		background: var(--color-bg-secondary);
-		border-top: 1px solid var(--color-border);
+		position: relative;
+		isolation: isolate;
+		overflow: clip;
+		padding-top: clamp(6rem, 10vw, 8.5rem);
+		padding-bottom: clamp(5.5rem, 9vw, 8rem);
+		background: linear-gradient(
+			180deg,
+			var(--color-bg) 0%,
+			color-mix(in srgb, var(--color-bg) 72%, var(--color-bg-secondary)) 64px,
+			color-mix(in srgb, var(--color-bg) 28%, var(--color-bg-secondary)) 152px,
+			var(--color-bg-secondary) 240px,
+			var(--color-bg-secondary) 100%
+		);
+	}
+
+	.toolkit-section::before {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		inset: 0 -10% auto -10%;
+		height: 400px;
+		background: radial-gradient(
+			ellipse 70% 66% at 20% 56%,
+			rgba(29, 78, 216, 0.06) 0%,
+			rgba(220, 231, 255, 0.18) 46%,
+			transparent 74%
+		);
+		-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 44%, #000 100%);
+		mask-image: linear-gradient(180deg, transparent 0%, #000 44%, #000 100%);
+		pointer-events: none;
+	}
+
+	:global([data-theme='dark']) .toolkit-section::before {
+		background: radial-gradient(
+			ellipse 70% 66% at 20% 56%,
+			rgba(29, 78, 216, 0.12) 0%,
+			transparent 72%
+		);
 	}
 
 	.toolkit-head {
@@ -751,6 +841,7 @@
 	   UNIFIED ABYSSAL DEEP NAVY CLOSING CHAPTER
 	   ========================================================== */
 	.closing-chapter {
+		--closing-dissolve-h: clamp(128px, 14vw, 210px);
 		position: relative;
 		overflow: hidden;
 		isolation: isolate;
@@ -758,13 +849,61 @@
 		color: #F7F9FC;
 	}
 
+	/* Twilight horizon dissolve from Mineral Mist down into Abyssal Navy */
+	.closing-dissolve {
+		position: absolute;
+		z-index: 0;
+		inset: 0 0 auto;
+		height: var(--closing-dissolve-h);
+		background: linear-gradient(
+			180deg,
+			var(--color-bg-secondary) 0%,
+			color-mix(in srgb, var(--color-bg-secondary) 86%, var(--color-navy)) 18%,
+			color-mix(in srgb, var(--color-bg-secondary) 60%, var(--color-navy)) 38%,
+			color-mix(in srgb, var(--color-bg-secondary) 32%, var(--color-navy)) 58%,
+			color-mix(in srgb, var(--color-bg-secondary) 12%, var(--color-navy)) 78%,
+			color-mix(in srgb, var(--color-bg-secondary) 3%, var(--color-navy)) 91%,
+			var(--color-navy) 100%
+		);
+		pointer-events: none;
+	}
+
+	/* Subtle coastal indigo ambient light rising beneath the twilight seam */
+	.closing-aura {
+		position: absolute;
+		z-index: 0;
+		inset: var(--closing-dissolve-h) -10% auto -10%;
+		height: 460px;
+		background: radial-gradient(
+			ellipse 76% 68% at 74% 46%,
+			rgba(29, 78, 216, 0.24) 0%,
+			rgba(29, 78, 216, 0.08) 48%,
+			transparent 74%
+		);
+		-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 44%, #000 100%);
+		mask-image: linear-gradient(180deg, transparent 0%, #000 44%, #000 100%);
+		pointer-events: none;
+	}
+
 	.closing-glow {
 		position: absolute;
-		z-index: -1;
+		z-index: 0;
 		inset: auto -10% -18% -10%;
-		height: 52%;
-		background: radial-gradient(ellipse 68% 65% at 24% 100%, rgba(29, 78, 216, 0.34) 0%, rgba(29, 78, 216, 0.1) 48%, transparent 74%);
+		height: 54%;
+		background: radial-gradient(ellipse 70% 68% at 24% 100%, rgba(29, 78, 216, 0.36) 0%, rgba(29, 78, 216, 0.11) 48%, transparent 74%);
 		pointer-events: none;
+	}
+
+	.process-section,
+	.contact-section,
+	.site-footer,
+	.horizon-rule {
+		position: relative;
+		z-index: 1;
+	}
+
+	.process-section {
+		padding-top: calc(var(--closing-dissolve-h) + clamp(3rem, 5vw, 4.5rem));
 	}
 
 	.process-head {
@@ -831,7 +970,7 @@
 		width: min(var(--container), calc(100% - 3rem));
 		height: 1px;
 		margin-inline: auto;
-		background: linear-gradient(90deg, rgba(247, 249, 252, 0.08) 0%, rgba(96, 165, 250, 0.45) 50%, rgba(247, 249, 252, 0.08) 100%);
+		background: linear-gradient(90deg, transparent 0%, rgba(96, 165, 250, 0.28) 50%, transparent 100%);
 	}
 
 	/* Contact Finale */
@@ -993,9 +1132,29 @@
 		overflow-wrap: anywhere;
 	}
 
+	.contact-row-icon {
+		width: 40px;
+		height: 40px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		border: 1px solid rgba(247, 249, 252, 0.16);
+		background: rgba(255, 255, 255, 0.04);
+		color: rgba(247, 249, 252, 0.86);
+		flex-shrink: 0;
+		transition: background-color var(--duration), border-color var(--duration), color var(--duration), transform var(--duration) var(--ease-out);
+	}
+
+	.contact-row:hover .contact-row-icon {
+		border-color: rgba(147, 197, 253, 0.55);
+		background: rgba(147, 197, 253, 0.14);
+		color: #FFFFFF;
+		transform: translateY(-1px);
+	}
+
 	/* Architectural Colophon Footer */
 	.site-footer {
-		border-top: 1px solid rgba(247, 249, 252, 0.14);
+		border-top: 1px solid rgba(247, 249, 252, 0.12);
 	}
 
 	.footer-inner {
@@ -1031,19 +1190,51 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 1.25rem;
+		gap: 0.5rem;
 	}
 
-	.footer-links a {
-		min-height: 40px;
+	.footer-icon {
+		width: 44px;
+		height: 44px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		border: 1px solid rgba(247, 249, 252, 0.16);
+		background: rgba(255, 255, 255, 0.04);
+		color: rgba(247, 249, 252, 0.8);
+		transition: color var(--duration), border-color var(--duration), background-color var(--duration), transform var(--duration) var(--ease-out);
+	}
+
+	.footer-icon:hover {
+		color: #FFFFFF;
+		border-color: rgba(147, 197, 253, 0.55);
+		background: rgba(255, 255, 255, 0.12);
+		transform: translateY(-1px);
+	}
+
+	.footer-icon:focus-visible,
+	.footer-top:focus-visible {
+		outline: 2px solid #93C5FD;
+		outline-offset: 2px;
+	}
+
+	.footer-top {
+		min-height: 44px;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		transition: color var(--duration);
+		margin-left: 0.35rem;
+		padding: 0 0.95rem;
+		border-radius: 999px;
+		border: 1px solid rgba(247, 249, 252, 0.16);
+		color: rgba(247, 249, 252, 0.82);
+		transition: color var(--duration), border-color var(--duration), background-color var(--duration);
 	}
 
-	.footer-links a:hover {
+	.footer-top:hover {
 		color: #FFFFFF;
+		border-color: rgba(147, 197, 253, 0.55);
+		background: rgba(255, 255, 255, 0.1);
 	}
 
 	/* ==========================================================
@@ -1085,7 +1276,6 @@
 	}
 
 	@media (max-width: 860px) {
-		.section-divider,
 		.horizon-rule {
 			width: min(var(--container), calc(100% - 2rem));
 		}
@@ -1107,6 +1297,19 @@
 	@media (max-width: 600px) {
 		.section {
 			padding-block: 4rem;
+		}
+
+		.about-section {
+			padding-top: 2.75rem;
+		}
+
+		.toolkit-section {
+			padding-top: 5rem;
+			padding-bottom: 4.5rem;
+		}
+
+		.process-section {
+			padding-top: calc(var(--closing-dissolve-h) + 3rem);
 		}
 
 		.about-metrics {

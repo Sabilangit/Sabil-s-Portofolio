@@ -59,11 +59,11 @@
 			let onDarkBand = false;
 			if (heroEl) {
 				const r = heroEl.getBoundingClientRect();
-				if (r.top <= probeY && r.bottom >= probeY) onDarkBand = true;
+				if (r.top <= probeY && r.bottom - 95 >= probeY) onDarkBand = true;
 			}
 			if (closingEl) {
 				const r = closingEl.getBoundingClientRect();
-				if (r.top <= probeY && r.bottom >= probeY) onDarkBand = true;
+				if (r.top + 115 <= probeY && r.bottom >= probeY) onDarkBand = true;
 			}
 			overDark = onDarkBand;
 		}
