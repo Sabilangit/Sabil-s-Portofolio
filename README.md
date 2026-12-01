@@ -1,56 +1,78 @@
-# sv
+# Sabil Ahmad — Portofolio
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Website portofolio pribadi sebagai full-stack developer dari Banjarmasin, Indonesia. Berisi project, keahlian, dan cara menghubungi saya.
 
-## Creating a project
+🔗 **Live:** [sabilangit.github.io/Sabil-s-Portofolio](https://sabilangit.github.io/Sabil-s-Portofolio/)
 
-If you're seeing this, you've probably already done this step. Congrats!
+---
 
-```sh
-# create a new project
-npx sv create my-app
-```
+## Tentang
 
-To recreate this project with the same configuration:
+Saya Sabil, mahasiswa Teknologi Informasi dari UIN Antasari Banjarmasin yang mengerjakan aplikasi mobile dan web. Website ini adalah tempat saya menampilkan karya dan proses belajar saya.
 
-```sh
-# recreate this project
-npx sv@1.7.1 create --template minimal --types ts --no-install Portofolio-svelte-temp
-```
+## Project yang Ditampilkan
 
-## Adding features
+| Project | Jenis | Deskripsi |
+| --- | --- | --- |
+| [MUSA](https://github.com/Sabilangit/MUSA) | Aplikasi mobile (Flutter) | Aplikasi mobile yang dibuat untuk sebuah kelompok mahasiswa di Banjarbaru. |
+| [KOMPAK](https://github.com/Sabilangit/Kompak) | Aplikasi mobile | Aplikasi mobile yang dibuat untuk kelompok mahasiswa yang sama. |
+| [KontribusiQ](https://github.com/Sabilangit/KontribusiQ) | Web app | Aplikasi manajemen tugas kelompok yang membantu mencegah free-rider. *(masih dalam pengembangan)* |
 
-Add features to your project with `sv add`:
+## Tech Stack
 
-```sh
-npx sv add
-```
+- **Framework:** [SvelteKit](https://svelte.dev/docs/kit) (Svelte)
+- **Bahasa:** TypeScript
+- **Build tool:** [Vite](https://vite.dev/)
+- **Deploy:** GitHub Pages (via GitHub Actions)
 
-For example, to add Tailwind CSS:
+## Menjalankan Secara Lokal
 
-```sh
-npx sv add tailwindcss
-```
+Pastikan Node.js sudah terpasang.
 
-## Developing
+```bash
+# clone repo
+git clone https://github.com/Sabilangit/Sabil-s-Portofolio.git
+cd Sabil-s-Portofolio
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+# install dependensi
+npm install
 
-```sh
+# jalankan development server
 npm run dev
 
-# or start the server and open the app in a new browser tab
+# atau langsung buka di browser
 npm run dev -- --open
 ```
 
-## Building
+## Build
 
-To create a production version of your app:
-
-```sh
+```bash
+# build versi production
 npm run build
+
+# preview hasil build
+npm run preview
 ```
 
-You can preview the production build with `npm run preview`.
+## Struktur Folder
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+```
+.
+├── .github/workflows   # workflow deploy GitHub Pages
+├── .vscode             # pengaturan editor
+├── src                 # source code (komponen & halaman)
+├── static              # aset statis (gambar, ikon, dll.)
+├── index.html
+├── vite.config.ts
+└── package.json
+```
+
+## Kontak
+
+- 📧 Email: [sabilahmaddd@gmail.com](mailto:sabilahmaddd@gmail.com)
+- 💼 LinkedIn: [linkedin.com/in/sabil-ahmad-9a8113451](https://linkedin.com/in/sabil-ahmad-9a8113451)
+- 🐙 GitHub: [@Sabilangit](https://github.com/Sabilangit)
+
+---
+
+© 2026 Sabil Ahmad
