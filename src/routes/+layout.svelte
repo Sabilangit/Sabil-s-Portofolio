@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
+	import { asset } from '$app/paths';
 	import '../styles/tokens.css';
 	import '../styles/global.css';
 	import '../styles/typography.css';
@@ -9,7 +10,7 @@
 
 <svelte:head>
 	<title>Sabil Ahmad — Mobile &amp; Web Developer</title>
-	<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+	<link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
 	<meta name="description" content="Sabil Ahmad, Information Technology student at UIN Antasari Banjarmasin, building Flutter mobile apps and Node.js web apps." />
 	<meta property="og:title" content="Sabil Ahmad — Mobile &amp; Web Developer" />
 	<meta property="og:description" content="Flutter and Node.js developer from Banjarmasin, Indonesia." />
