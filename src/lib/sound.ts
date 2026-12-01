@@ -29,7 +29,7 @@ export function unlockAudio(): boolean {
 }
 
 /**
- * Beat 2: Soft tactile snap when < > brackets align into clarity.
+ * Act 2: Soft tactile marimba-like click when < > aligns into structure.
  */
 export function playSnapSound() {
 	const ctx = getContext();
@@ -40,21 +40,21 @@ export function playSnapSound() {
 	const gain = ctx.createGain();
 
 	osc.type = 'sine';
-	osc.frequency.setValueAtTime(340, now);
-	osc.frequency.exponentialRampToValueAtTime(523.25, now + 0.065); // soft lift to C5
+	osc.frequency.setValueAtTime(360, now);
+	osc.frequency.exponentialRampToValueAtTime(523.25, now + 0.07); // C5
 
 	gain.gain.setValueAtTime(0.0001, now);
-	gain.gain.exponentialRampToValueAtTime(0.065, now + 0.012);
-	gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+	gain.gain.exponentialRampToValueAtTime(0.055, now + 0.014);
+	gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
 
 	osc.connect(gain);
 	gain.connect(ctx.destination);
 	osc.start(now);
-	osc.stop(now + 0.11);
+	osc.stop(now + 0.14);
 }
 
 /**
- * Beat 3: Warm two-note coastal bell chime when < ^ ^ > smiles and emits voice waves.
+ * Act 3: Warm glassy 3-note coastal chord when < ^ ^ > smiles and emits ripples.
  */
 export function playVoiceChime() {
 	const ctx = getContext();
@@ -62,8 +62,9 @@ export function playVoiceChime() {
 
 	const now = ctx.currentTime;
 	const notes = [
-		{ freq: 659.25, delay: 0, peak: 0.055, dur: 0.28 }, // E5
-		{ freq: 987.77, delay: 0.075, peak: 0.05, dur: 0.36 } // B5 (open fifth — calm & airy)
+		{ freq: 523.25, delay: 0.0, peak: 0.042, dur: 0.42 }, // C5
+		{ freq: 783.99, delay: 0.085, peak: 0.048, dur: 0.52 }, // G5
+		{ freq: 987.77, delay: 0.17, peak: 0.04, dur: 0.65 } // B5 (open major-7th shimmer)
 	];
 
 	for (const n of notes) {
@@ -80,12 +81,12 @@ export function playVoiceChime() {
 		overtone.frequency.setValueAtTime(n.freq * 2, start);
 
 		gain.gain.setValueAtTime(0.0001, start);
-		gain.gain.exponentialRampToValueAtTime(n.peak, start + 0.016);
+		gain.gain.exponentialRampToValueAtTime(n.peak, start + 0.022);
 		gain.gain.exponentialRampToValueAtTime(0.0001, start + n.dur);
 
 		overGain.gain.setValueAtTime(0.0001, start);
-		overGain.gain.exponentialRampToValueAtTime(n.peak * 0.2, start + 0.012);
-		overGain.gain.exponentialRampToValueAtTime(0.0001, start + n.dur * 0.65);
+		overGain.gain.exponentialRampToValueAtTime(n.peak * 0.18, start + 0.018);
+		overGain.gain.exponentialRampToValueAtTime(0.0001, start + n.dur * 0.6);
 
 		osc.connect(gain);
 		overtone.connect(overGain);
@@ -94,7 +95,7 @@ export function playVoiceChime() {
 
 		osc.start(start);
 		overtone.start(start);
-		osc.stop(start + n.dur + 0.02);
-		overtone.stop(start + n.dur + 0.02);
+		osc.stop(start + n.dur + 0.03);
+		overtone.stop(start + n.dur + 0.03);
 	}
 }
