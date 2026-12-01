@@ -11,16 +11,21 @@ html {
 
 body {
 	margin: 0;
-	min-width: 280px;
+	min-width: 300px;
 	overflow-x: clip;
-	background: var(--color-soft-white);
-	color: var(--color-deep-navy);
-	line-height: 1.58;
+	background: var(--color-bg);
+	color: var(--color-text);
+	line-height: 1.6;
 	transition: background-color var(--duration) var(--ease-out), color var(--duration) var(--ease-out);
 }
 
 body.menu-open {
 	overflow: hidden;
+}
+
+::selection {
+	background: var(--color-accent-tint);
+	color: var(--color-text);
 }
 
 a {
@@ -45,21 +50,25 @@ h3,
 p,
 figure,
 dl,
-dd {
+dd,
+ul,
+ol {
 	margin: 0;
+	padding: 0;
+}
+
+ul,
+ol {
+	list-style: none;
 }
 
 section[id] {
-	scroll-margin-top: 5.5rem;
+	scroll-margin-top: 5.75rem;
 }
 
 :focus-visible {
-	outline: 2.5px solid var(--color-ocean-blue);
+	outline: 2.5px solid var(--color-accent);
 	outline-offset: 3px;
-}
-
-[data-theme='dark'] :focus-visible {
-	outline-color: var(--color-sky-blue);
 }
 
 .wrap {
@@ -72,10 +81,10 @@ section[id] {
 	z-index: 1000;
 	left: 1rem;
 	top: 1rem;
-	padding: 0.75rem 1rem;
-	border-radius: 10px;
-	background: var(--color-deep-navy);
-	color: var(--color-soft-white);
+	padding: 0.72rem 1rem;
+	border-radius: var(--radius-sm);
+	background: var(--color-navy);
+	color: #F7F9FC;
 	font-size: 0.85rem;
 	font-weight: 600;
 	opacity: 0;
@@ -92,7 +101,7 @@ section[id] {
 	transform: translateY(0);
 }
 
-/* Smooth progressive reveal — never traps elements invisible */
+/* Reliable progressive reveal */
 .will-reveal {
 	opacity: 0;
 	transform: translateY(18px);

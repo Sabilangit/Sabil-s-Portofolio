@@ -16,7 +16,7 @@ h3 {
 
 .editorial {
 	font-family: var(--font-editorial);
-	font-weight: 500;
+	font-weight: 400;
 	font-style: italic;
-	color: var(--color-ocean-blue);
+	color: var(--color-accent);
 }

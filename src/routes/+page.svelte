@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Mail, GitBranch, ExternalLink, Check, Copy } from '@lucide/svelte';
+	import { Mail, GitBranch, ExternalLink, Check, Copy, ArrowUpRight, ArrowUp } from '@lucide/svelte';
 	import Header from '#lib/components/Header.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import ProjectRail from '#lib/components/ProjectRail.svelte';
@@ -9,6 +9,7 @@
 
 	let copied = $state(false);
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
+	let witaTime = $state('');
 
 	function loc(obj: { en: string; id: string }) {
 		return ui.lang === 'id' ? obj.id : obj.en;
@@ -45,6 +46,19 @@
 		let alive = true;
 		let revealObserver: IntersectionObserver | undefined;
 		let checkVisible: (() => void) | undefined;
+
+		// Live Banjarmasin (WITA / UTC+8) clock for Contact status note
+		const fmt = new Intl.DateTimeFormat('en-GB', {
+			timeZone: 'Asia/Makassar',
+			hour: '2-digit',
+			minute: '2-digit',
+			hour12: false
+		});
+		const updateTime = () => {
+			witaTime = fmt.format(new Date());
+		};
+		updateTime();
+		const timeInterval = setInterval(updateTime, 30_000);
 
 		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -97,8 +111,8 @@
 					gsap.from('.hero-reveal', {
 						y: 16,
 						opacity: 0,
-						duration: 0.7,
-						stagger: 0.075,
+						duration: 0.72,
+						stagger: 0.09,
 						ease: 'power3.out',
 						clearProps: 'transform,opacity'
 					});
@@ -108,6 +122,7 @@
 
 		return () => {
 			alive = false;
+			clearInterval(timeInterval);
 			clearTimeout(copyTimer);
 			revealObserver?.disconnect();
 			if (checkVisible) {
@@ -129,6 +144,7 @@
 <main id="main">
 	<Hero />
 
+	<!-- ABOUT: Clean narrative + restrained inline highlights + crisp 2x2 facts ledger -->
 	<section class="section about-section" id="about" aria-labelledby="about-title">
 		<div class="wrap">
 			<div class="section-heading reveal">
@@ -140,7 +156,7 @@
 			</div>
 
 			<div class="about-grid reveal">
-				<div>
+				<div class="about-narrative">
 					<p class="about-lead">
 						{t(
 							'I’m Sabil Ahmad, an IT student who likes making useful things ',
@@ -149,184 +165,274 @@
 					</p>
 					<p class="about-copy">
 						{t(
-							'I build mobile and web applications that turn clear ideas into practical, accessible software. My work spans Flutter interfaces, offline-first features, and Node.js services; I care about readable code and clear interaction.',
-							'Saya membangun aplikasi mobile dan web yang mengubah ide jelas menjadi perangkat lunak praktis dan aksesibel. Pekerjaan saya mencakup antarmuka Flutter, fitur offline, dan layanan web Node.js; saya peduli pada kode terbaca dan interaksi yang jelas.'
+							'I build mobile and web applications that turn clear ideas into practical, accessible software. My work spans Flutter interfaces, offline-first features for children with special needs, and Node.js services — with attention to readable code and calm, reliable interaction.',
+							'Saya membangun aplikasi mobile dan web yang mengubah ide jelas menjadi perangkat lunak praktis dan aksesibel. Pekerjaan saya mencakup antarmuka Flutter, fitur offline untuk anak berkebutuhan khusus, dan layanan Node.js — dengan perhatian pada kode terbaca dan interaksi yang andal.'
 						)}
 					</p>
-					<div class="about-stats" aria-label={t('Portfolio overview', 'Ringkasan portofolio')}>
-						<a class="about-stat stat-projects" href="#projects">
-							<strong>{String(projects.length).padStart(2, '0')}</strong>
-							<span>{t('Selected projects', 'Proyek pilihan')}</span>
-						</a>
-						<a class="about-stat stat-process" href="#process">
-							<strong>{String(processSteps.length).padStart(2, '0')}</strong>
-							<span>{t('Process steps', 'Tahap proses')}</span>
-						</a>
-					</div>
+
+					<ul class="about-metrics" aria-label={t('Portfolio highlights', 'Ringkasan karya')}>
+						<li>
+							<strong>02</strong>
+							<span>{t('Shipped Android client apps', 'Aplikasi Android ke klien')}</span>
+						</li>
+						<li>
+							<strong>01</strong>
+							<span>{t('Live Node.js web app (WIP)', 'Aplikasi web Node.js aktif')}</span>
+						</li>
+						<li>
+							<strong>05</strong>
+							<span>{t('Repeatable build stages', 'Tahap pengerjaan terukur')}</span>
+						</li>
+					</ul>
 				</div>
 
-				<dl class="about-facts">
-					<div class="fact">
-						<dt>{t('Based', 'Domisili')}</dt>
-						<dd>Banjarmasin</dd>
+				<div class="facts-card">
+					<dl class="about-facts">
+						<div class="fact">
+							<dt>{t('Based', 'Domisili')}</dt>
+							<dd>Banjarmasin, ID</dd>
+						</div>
+						<div class="fact">
+							<dt>{t('Study', 'Studi')}</dt>
+							<dd>{t('IT · UIN Antasari', 'TI · UIN Antasari')}</dd>
+						</div>
+						<div class="fact">
+							<dt>{t('Primary stack', 'Stack utama')}</dt>
+							<dd>Flutter + Node.js</dd>
+						</div>
+						<div class="fact">
+							<dt>{t('Right now', 'Saat ini')}</dt>
+							<dd>KontribusiQ</dd>
+						</div>
+					</dl>
+					<div class="facts-foot">
+						<span class="facts-foot-label">{t('Learning', 'Sedang dipelajari')}</span>
+						<span class="facts-foot-val">{t('Backend security patterns & automated testing', 'Pola keamanan backend & pengujian otomatis')}</span>
 					</div>
-					<div class="fact">
-						<dt>{t('Study', 'Studi')}</dt>
-						<dd>{t('Information Technology', 'Teknologi Informasi')}</dd>
-					</div>
-					<div class="fact">
-						<dt>{t('Primary stack', 'Stack utama')}</dt>
-						<dd>Flutter + Node.js</dd>
-					</div>
-					<div class="fact">
-						<dt>{t('Now', 'Saat ini')}</dt>
-						<dd>KontribusiQ</dd>
-					</div>
-				</dl>
+				</div>
 			</div>
 		</div>
 	</section>
 
+	<!-- SELECTED WORKS: KontribusiQ Spotlight + MUSA & KOMPAK Paired Android Cards -->
+	<div class="section-divider" aria-hidden="true"></div>
+	<ProjectRail />
+
+	<!-- TOOLKIT: Asymmetric Mineral-Mist Bento Grid -->
 	<section class="section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
 		<div class="wrap">
-			<div class="section-heading reveal">
-				<p class="eyebrow">{t('Toolkit', 'Alat')}</p>
-				<h2 class="section-title" id="toolkit-title">
-					{t('A practical stack,', 'Stack praktis,')}
-					<em>{t('nothing invented.', 'tanpa dibuat-buat.')}</em>
-				</h2>
+			<div class="toolkit-head reveal">
+				<div class="section-heading">
+					<p class="eyebrow">{t('Toolkit', 'Alat')}</p>
+					<h2 class="section-title" id="toolkit-title">
+						{t('A practical stack,', 'Stack praktis,')}
+						<em>{t('nothing invented.', 'tanpa dibuat-buat.')}</em>
+					</h2>
+				</div>
+				<p class="toolkit-lead">
+					{t(
+						'Every technology listed here is backed by shipped client apps or active production code.',
+						'Setiap teknologi di bawah ini digunakan langsung di aplikasi klien yang dirilis atau kode yang aktif dikembangkan.'
+					)}
+				</p>
 			</div>
 
-			<div class="toolkit reveal">
-				{#each toolkit as group, groupIndex}
-					<article class="tool-row">
+			<div class="toolkit-bento reveal">
+				{#each toolkit as group, idx}
+					{@const isPrimary = idx === 0 || idx === 2}
+					<article class="tool-card" class:tool-primary={isPrimary}>
+						<div class="tool-card-top">
+							<span class="tool-index">{String(idx + 1).padStart(2, '0')}</span>
+							{#if isPrimary}
+								<span class="tool-badge">{t('Primary pillar', 'Pilar utama')}</span>
+							{/if}
+						</div>
+
 						<div class="tool-head">
 							<h3>{loc(group.label)}</h3>
 							<p class="tool-note">{loc(group.note)}</p>
 						</div>
+
 						<div class="tool-list">
 							{#each group.items as item}<span class="tool">{item}</span>{/each}
 						</div>
-						<span class="tool-index">{String(groupIndex + 1).padStart(2, '0')}</span>
-					</article>
-				{/each}
-			</div>
-		</div>
-	</section>
 
-	<ProjectRail />
-
-	<section class="section process-section" id="process" aria-labelledby="process-title">
-		<div class="wrap">
-			<div class="section-heading reveal">
-				<p class="eyebrow">{t('Process', 'Proses')}</p>
-				<h2 class="section-title" id="process-title">
-					{t('How work', 'Cara pekerjaan')}
-					<em>{t('moves forward.', 'bergerak maju.')}</em>
-				</h2>
-			</div>
-
-			<div class="process-grid reveal">
-				{#each processSteps as step, index}
-					{@const pair = ui.lang === 'id' ? step.id : step.en}
-					<article class="process-step">
-						<span class="process-number">{String(index + 1).padStart(2, '0')}</span>
-						<h3>{pair[0]}</h3>
-						<p>{pair[1]}</p>
-					</article>
-				{/each}
-			</div>
-		</div>
-	</section>
-
-	<section class="section contact" id="contact" aria-labelledby="contact-title">
-		<div class="wrap">
-			<div class="contact-panel reveal">
-				<p class="contact-status">
-					<span aria-hidden="true"></span>
-					{t('Available for projects', 'Terbuka untuk proyek')}
-				</p>
-				<div class="contact-sigil" aria-hidden="true">SA</div>
-				<h2 id="contact-title">
-					{t('Let’s make it', 'Mari membuatnya')}
-					<em>{t('work.', 'berfungsi.')}</em>
-				</h2>
-				<p class="contact-copy">
-					{t(
-						'Open to freelance mobile and web projects, internships, and technical collaborations.',
-						'Terbuka untuk proyek freelance mobile dan web, magang, serta kolaborasi teknis.'
-					)}
-				</p>
-				<div class="contact-actions">
-					<a class="button contact-primary" id="email-button" href={`mailto:${contact.email}`}>
-						<span>{t('Send email', 'Kirim email')}</span>
-						<Mail size={15} aria-hidden="true" />
-					</a>
-					<button type="button" class="button contact-secondary" onclick={copyEmail}>
-						{#if copied}
-							<span>{t('Email copied', 'Email disalin')}</span>
-							<Check size={15} aria-hidden="true" />
+						{#if group.usedIn.length > 0}
+							<div class="tool-used">
+								<span class="tool-used-label">{t('Applied in', 'Dipakai di')}</span>
+								<span class="tool-used-links">
+									{#each group.usedIn as projName, pIdx}
+										{@const target = projects.find((p) => p.name === projName)}
+										{#if target}
+											<a href={`#project-${target.index}`}>{projName}</a>{#if pIdx < group.usedIn.length - 1},&nbsp;{/if}
+										{:else}
+											{projName}
+										{/if}
+									{/each}
+								</span>
+							</div>
 						{:else}
-							<span>{t('Copy email', 'Salin email')}</span>
-							<Copy size={14} aria-hidden="true" />
+							<div class="tool-used">
+								<span class="tool-used-label">{t('Scope', 'Cakupan')}</span>
+								<span class="tool-used-links">{t('Across all projects', 'Di semua proyek')}</span>
+							</div>
 						{/if}
-					</button>
-					<a class="button contact-secondary" href="#projects">
-						<span>{t('Explore selected work', 'Jelajahi proyek')}</span>
-						<ExternalLink size={14} aria-hidden="true" />
+					</article>
+				{/each}
+			</div>
+		</div>
+	</section>
+
+	<!-- UNIFIED ABYSSAL DEEP NAVY CLOSING CHAPTER (Process + Contact + Colophon Footer) -->
+	<div class="closing-chapter" id="closing-chapter">
+		<div class="closing-glow" aria-hidden="true"></div>
+
+		<!-- Process -->
+		<section class="section process-section" id="process" aria-labelledby="process-title">
+			<div class="wrap">
+				<div class="process-head reveal">
+					<div class="section-heading">
+						<p class="eyebrow eyebrow-light">{t('Process', 'Proses')}</p>
+						<h2 class="section-title section-title-light" id="process-title">
+							{t('How work', 'Cara pekerjaan')}
+							<em>{t('moves forward.', 'bergerak maju.')}</em>
+						</h2>
+					</div>
+					<p class="process-lead">
+						{t(
+							'A disciplined path from clarifying a real user blocker to shipping verifiable software.',
+							'Alur terukur dari memperjelas hambatan pengguna hingga merilis perangkat lunak yang dapat diverifikasi.'
+						)}
+					</p>
+				</div>
+
+				<ol class="process-grid reveal">
+					{#each processSteps as step, index}
+						{@const pair = ui.lang === 'id' ? step.id : step.en}
+						<li class="process-step">
+							<span class="process-number">{String(index + 1).padStart(2, '0')}</span>
+							<h3>{pair[0]}</h3>
+							<p>{pair[1]}</p>
+						</li>
+					{/each}
+				</ol>
+			</div>
+		</section>
+
+		<div class="horizon-rule" aria-hidden="true"></div>
+
+		<!-- Contact Finale -->
+		<section class="section contact-section" id="contact" aria-labelledby="contact-title">
+			<div class="wrap contact-grid reveal">
+				<div class="contact-main">
+					<p class="contact-status">
+						<span class="status-pulse" aria-hidden="true"></span>
+						<span>{t('Available for projects', 'Terbuka untuk proyek')}</span>
+						<span class="status-sep" aria-hidden="true">·</span>
+						<span class="status-time">
+							Banjarmasin {#if witaTime}{witaTime} WITA{:else}WITA (UTC+8){/if}
+						</span>
+					</p>
+
+					<h2 id="contact-title" class="contact-title">
+						{t('Let’s make it', 'Mari membuatnya')}
+						<em>{t('work.', 'berfungsi.')}</em>
+					</h2>
+
+					<p class="contact-copy">
+						{t(
+							'Open to freelance mobile and web projects, internships, and technical collaborations. Send a brief or just say hello.',
+							'Terbuka untuk proyek freelance mobile dan web, magang, serta kolaborasi teknis. Kirim ringkasan proyek atau sekadar menyapa.'
+						)}
+					</p>
+
+					<div class="contact-actions">
+						<a class="contact-btn contact-btn-primary" id="email-button" href={`mailto:${contact.email}`}>
+							<span>{t('Send email', 'Kirim email')}</span>
+							<ArrowUpRight size={16} aria-hidden="true" />
+						</a>
+						<button type="button" class="contact-btn contact-btn-secondary" onclick={copyEmail}>
+							{#if copied}
+								<Check size={15} aria-hidden="true" />
+								<span>{t('Email copied', 'Email disalin')}</span>
+							{:else}
+								<Copy size={15} aria-hidden="true" />
+								<span>{t('Copy email', 'Salin email')}</span>
+							{/if}
+						</button>
+					</div>
+				</div>
+
+				<div class="contact-dir">
+					<a class="contact-row" href={`mailto:${contact.email}`}>
+						<span class="contact-row-meta">
+							<small>01 / Email</small>
+							<span>{contact.email}</span>
+						</span>
+						<Mail size={17} aria-hidden="true" />
+					</a>
+					<a class="contact-row" href={contact.linkedin} target="_blank" rel="noopener noreferrer">
+						<span class="contact-row-meta">
+							<small>02 / LinkedIn</small>
+							<span>sabil-ahmad-9a8113451</span>
+						</span>
+						<ExternalLink size={17} aria-hidden="true" />
+					</a>
+					<a class="contact-row" href={contact.github} target="_blank" rel="noopener noreferrer">
+						<span class="contact-row-meta">
+							<small>03 / GitHub</small>
+							<span>github.com/Sabilangit</span>
+						</span>
+						<GitBranch size={17} aria-hidden="true" />
 					</a>
 				</div>
 			</div>
+		</section>
 
-			<div class="contact-links reveal">
-				<a class="contact-link" href={`mailto:${contact.email}`}>
-					<span><small>Email</small><span>{contact.email}</span></span>
-					<Mail size={16} aria-hidden="true" />
-				</a>
-				<a class="contact-link" href={contact.linkedin} target="_blank" rel="noopener noreferrer">
-					<span><small>LinkedIn</small><span>sabil-ahmad-9a8113451</span></span>
-					<ExternalLink size={16} aria-hidden="true" />
-				</a>
-				<a class="contact-link" href={contact.github} target="_blank" rel="noopener noreferrer">
-					<span><small>GitHub</small><span>github.com/Sabilangit</span></span>
-					<GitBranch size={16} aria-hidden="true" />
-				</a>
+		<!-- Architectural Colophon Footer -->
+		<footer class="site-footer">
+			<div class="wrap footer-inner">
+				<div class="footer-brand">
+					<span class="footer-mark" aria-hidden="true">SA</span>
+					<span>© 2026 Sabil Ahmad · Banjarmasin, Indonesia</span>
+				</div>
+				<nav class="footer-links" aria-label={t('Footer links', 'Tautan footer')}>
+					<a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+					<a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+					<a class="footer-top" href="#top">
+						<span>{t('Back to top', 'Kembali ke atas')}</span>
+						<ArrowUp size={14} aria-hidden="true" />
+					</a>
+				</nav>
 			</div>
-		</div>
-	</section>
-</main>
-
-<footer>
-	<span class="footer-wordmark" aria-hidden="true">sabil</span>
-	<div class="wrap footer-inner">
-		<span>© 2026 Sabil Ahmad · Banjarmasin, Indonesia</span>
-		<div class="footer-links">
-			<a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-			<a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-			<a href="#top">{t('Back to top', 'Kembali ke atas')}</a>
-		</div>
+		</footer>
 	</div>
-</footer>
+</main>
 
 <style>
 	.section {
-		padding-block: clamp(5rem, 9vw, 7.5rem);
+		padding-block: clamp(5rem, 8.5vw, 7.5rem);
+	}
+
+	.section-divider {
+		width: min(var(--container), calc(100% - 3rem));
+		height: 1px;
+		margin-inline: auto;
+		background: var(--color-border);
 	}
 
 	.section-heading {
 		display: flex;
-		align-items: center;
-		gap: 1.5rem;
-		margin-bottom: clamp(2rem, 4vw, 3.25rem);
+		flex-direction: column;
+		gap: 0.85rem;
 	}
 
 	.eyebrow {
-		flex: 0 0 130px;
-		display: flex;
+		display: inline-flex;
 		align-items: center;
 		gap: 0.55rem;
-		color: var(--color-muted);
-		font: 500 0.66rem var(--font-mono);
+		color: var(--color-text-muted);
+		font: 500 0.68rem var(--font-mono);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
@@ -336,55 +442,62 @@
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		background: var(--color-ocean-blue);
+		background: var(--color-accent);
+	}
+
+	.eyebrow-light {
+		color: rgba(220, 231, 255, 0.72);
+	}
+
+	.eyebrow-light::before {
+		background: #60A5FA;
 	}
 
 	.section-title {
-		max-width: 17ch;
-		font: 600 clamp(2.35rem, 4.2vw, 3.85rem)/1.03 var(--font-display);
-		letter-spacing: -0.065em;
-		text-wrap: balance;
+		font: 600 clamp(2.3rem, 4.2vw, 3.65rem)/1.03 var(--font-display);
+		letter-spacing: -0.055em;
+		color: var(--color-text);
 	}
 
 	.section-title em {
-		color: var(--color-ocean-blue);
+		color: var(--color-accent);
 		font-family: var(--font-editorial);
 		font-weight: 400;
 		font-style: italic;
-		letter-spacing: -0.03em;
+		letter-spacing: -0.025em;
 	}
 
-	/* About */
+	.section-title-light {
+		color: #F7F9FC;
+	}
+
+	.section-title-light em {
+		color: #93C5FD;
+	}
+
+	/* ==========================================================
+	   ABOUT
+	   ========================================================== */
 	.about-section .section-heading {
-		display: block;
-		margin-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
-		text-align: center;
-	}
-
-	.about-section .eyebrow {
-		display: none;
-	}
-
-	.about-section .section-title {
-		max-width: none;
-		margin-inline: auto;
+		margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
 	}
 
 	.about-grid {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(320px, 0.84fr);
-		gap: clamp(2.5rem, 6.5vw, 5.5rem);
-		align-items: center;
+		grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+		gap: clamp(2.5rem, 6vw, 5rem);
+		align-items: start;
 	}
 
 	.about-lead {
 		max-width: 24ch;
-		font: 600 clamp(1.45rem, 2.35vw, 2.2rem)/1.18 var(--font-display);
-		letter-spacing: -0.045em;
+		font: 600 clamp(1.5rem, 2.4vw, 2.25rem)/1.18 var(--font-display);
+		letter-spacing: -0.042em;
+		color: var(--color-text);
 	}
 
 	.about-lead span {
-		color: var(--color-ocean-blue);
+		color: var(--color-accent);
 		font-family: var(--font-editorial);
 		font-weight: 400;
 		font-style: italic;
@@ -392,246 +505,300 @@
 	}
 
 	.about-copy {
-		max-width: 38rem;
-		margin-top: 1.1rem;
-		color: var(--color-muted);
-		font-size: 0.97rem;
+		max-width: 52ch;
+		margin-top: 1.15rem;
+		color: var(--color-text-muted);
+		font-size: 0.98rem;
 		line-height: 1.72;
 	}
 
-	.about-stats {
+	.about-metrics {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.65rem;
-		margin-top: 1.4rem;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.25rem;
+		margin-top: 2rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--color-border);
 	}
 
-	.about-stat {
-		min-height: 76px;
+	.about-metrics li {
 		display: flex;
-		align-items: center;
-		gap: 0.8rem;
-		padding: 0.85rem 1.05rem;
-		border-radius: 14px;
-		color: #FFFFFF;
-		transition: transform var(--duration) var(--ease-out), filter var(--duration);
+		flex-direction: column;
+		gap: 0.25rem;
 	}
 
-	.about-stat:hover {
-		filter: brightness(1.06);
-		transform: translateY(-2px);
+	.about-metrics strong {
+		font: 600 clamp(1.45rem, 2.2vw, 1.85rem)/1 var(--font-display);
+		letter-spacing: -0.045em;
+		color: var(--color-text);
+		font-variant-numeric: tabular-nums;
 	}
 
-	.about-stat strong {
-		font: 600 1.6rem/1 var(--font-display);
-		letter-spacing: -0.055em;
-	}
-
-	.about-stat span {
+	.about-metrics span {
 		font-size: 0.78rem;
-		font-weight: 500;
-		line-height: 1.3;
-		color: rgba(255, 255, 255, 0.9);
+		line-height: 1.4;
+		color: var(--color-text-muted);
 	}
 
-	.stat-projects {
-		background: #3E78E2;
-	}
-
-	.stat-process {
-		background: #121823;
-	}
-
-	:global([data-theme='dark']) .stat-process {
-		background: #1E2C42;
-		border: 1px solid rgba(241, 245, 251, 0.12);
+	/* Clean 2x2 Facts Ledger */
+	.facts-card {
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+		overflow: hidden;
+		box-shadow: 0 18px 40px -34px rgba(15, 23, 42, 0.32);
 	}
 
 	.about-facts {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		overflow: hidden;
-		border: 1px solid var(--color-line);
-		border-radius: 18px;
-		padding: 0.65rem;
-		background: linear-gradient(145deg, var(--color-surface), var(--color-ice-blue));
-		box-shadow: 0 18px 38px -32px rgba(18, 24, 35, 0.5);
 	}
 
 	.fact {
-		min-height: 114px;
+		min-height: 112px;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
 		gap: 0.75rem;
-		padding: 1.05rem;
+		padding: 1.2rem 1.3rem;
 	}
 
 	.fact:nth-child(odd) {
-		border-right: 1px solid var(--color-line);
+		border-right: 1px solid var(--color-border);
 	}
 
 	.fact:nth-child(-n + 2) {
-		border-bottom: 1px solid var(--color-line);
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	.fact dt {
-		color: var(--color-muted);
-		font: 500 0.66rem var(--font-mono);
+		color: var(--color-text-muted);
+		font: 500 0.65rem var(--font-mono);
 		letter-spacing: 0.07em;
 		text-transform: uppercase;
 	}
 
 	.fact dd {
-		font: 600 0.98rem/1.3 var(--font-display);
+		font: 600 1rem/1.3 var(--font-display);
 		letter-spacing: -0.02em;
+		color: var(--color-text);
 	}
 
-	/* Toolkit */
-	.toolkit-section {
-		background: var(--color-cobalt-blue);
-		color: #FFFFFF;
-	}
-
-	.toolkit-section .section-heading {
-		justify-content: center;
-		text-align: center;
-	}
-
-	.toolkit-section .eyebrow {
-		flex: 0 0 auto;
-		color: rgba(255, 255, 255, 0.82);
-	}
-
-	.toolkit-section .eyebrow::before {
-		background: #FFFFFF;
-	}
-
-	.toolkit-section .section-title {
-		max-width: none;
-	}
-
-	.toolkit-section .section-title em {
-		color: #FFFFFF;
-	}
-
-	.toolkit {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 0.9rem;
-	}
-
-	.tool-row {
-		min-height: 224px;
+	.facts-foot {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
+		gap: 0.28rem;
+		padding: 1rem 1.3rem;
+		border-top: 1px solid var(--color-border);
+		background: var(--color-bg-secondary);
+	}
+
+	.facts-foot-label {
+		color: var(--color-accent);
+		font: 500 0.64rem var(--font-mono);
+		letter-spacing: 0.07em;
+		text-transform: uppercase;
+	}
+
+	.facts-foot-val {
+		font-size: 0.86rem;
+		font-weight: 500;
+		color: var(--color-text);
+	}
+
+	/* ==========================================================
+	   TOOLKIT (Asymmetric Mineral-Mist Bento)
+	   ========================================================== */
+	.toolkit-section {
+		background: var(--color-bg-secondary);
+		border-top: 1px solid var(--color-border);
+	}
+
+	.toolkit-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+		align-items: end;
+		gap: clamp(1.5rem, 4vw, 3.5rem);
+		margin-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
+	}
+
+	.toolkit-lead {
+		color: var(--color-text-muted);
+		font-size: 0.96rem;
+		line-height: 1.66;
+		max-width: 40ch;
+		justify-self: end;
+	}
+
+	.toolkit-bento {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		gap: 1.15rem;
+	}
+
+	.tool-card {
+		grid-column: span 5;
+		display: flex;
+		flex-direction: column;
 		gap: 1rem;
-		padding: 1.35rem;
-		border: 1px solid rgba(255, 255, 255, 0.45);
-		border-radius: 16px;
-		background: #FFFFFF;
-		color: #121823;
-		box-shadow: 0 18px 34px -26px rgba(10, 28, 62, 0.45);
-		transition: transform var(--duration) var(--ease-out), box-shadow var(--duration);
+		padding: clamp(1.35rem, 2.5vw, 1.75rem);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+		transition: border-color var(--duration), transform var(--duration) var(--ease-out), box-shadow var(--duration);
+	}
+
+	.tool-card.tool-primary {
+		grid-column: span 7;
 	}
 
 	@media (hover: hover) {
-		.tool-row:hover {
+		.tool-card:hover {
+			border-color: var(--color-border-strong);
 			transform: translateY(-2px);
-			box-shadow: 0 22px 40px -26px rgba(10, 28, 62, 0.58);
+			box-shadow: 0 18px 36px -28px rgba(15, 23, 42, 0.34);
 		}
 	}
 
-	:global([data-theme='dark']) .tool-row {
-		border-color: rgba(241, 245, 251, 0.14);
-		background: #142033;
-		color: #F1F5FB;
+	.tool-card-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.tool-index {
+		color: var(--color-text-muted);
+		font: 500 0.68rem var(--font-mono);
+		letter-spacing: 0.06em;
+	}
+
+	.tool-badge {
+		padding: 0.22rem 0.58rem;
+		border-radius: 999px;
+		background: var(--color-accent-tint);
+		color: var(--color-accent);
+		font: 500 0.62rem var(--font-mono);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
 	}
 
 	.tool-head h3 {
-		font: 600 1.15rem/1.2 var(--font-display);
+		font: 600 1.32rem/1.18 var(--font-display);
 		letter-spacing: -0.03em;
+		color: var(--color-text);
 	}
 
 	.tool-note {
-		margin-top: 0.35rem;
-		color: #566273;
-		font-size: 0.78rem;
-		line-height: 1.48;
-	}
-
-	:global([data-theme='dark']) .tool-note {
-		color: #A9B6CA;
+		margin-top: 0.38rem;
+		color: var(--color-text-muted);
+		font-size: 0.88rem;
+		line-height: 1.55;
+		max-width: 44ch;
 	}
 
 	.tool-list {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.38rem;
+		gap: 0.42rem;
 	}
 
 	.tool {
-		padding: 0.32rem 0.56rem;
-		border: 1px solid rgba(18, 24, 35, 0.12);
+		padding: 0.34rem 0.66rem;
+		border: 1px solid var(--color-border);
 		border-radius: 999px;
-		background: #F7F9FD;
-		color: #121823;
-		font: 500 0.66rem var(--font-mono);
+		background: var(--color-bg);
+		color: var(--color-text);
+		font: 500 0.68rem var(--font-mono);
 	}
 
-	:global([data-theme='dark']) .tool {
-		border-color: rgba(241, 245, 251, 0.16);
-		background: rgba(255, 255, 255, 0.05);
-		color: #E2EAF7;
-	}
-
-	.tool-index {
+	.tool-used {
 		margin-top: auto;
-		padding-top: 0.5rem;
-		color: #566273;
+		padding-top: 0.9rem;
+		border-top: 1px solid var(--color-border);
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-size: 0.8rem;
+	}
+
+	.tool-used-label {
+		color: var(--color-text-muted);
 		font: 500 0.64rem var(--font-mono);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
 	}
 
-	:global([data-theme='dark']) .tool-index {
-		color: #8FB8FF;
+	.tool-used-links {
+		color: var(--color-text);
+		font-weight: 500;
 	}
 
-	/* Process */
-	.process-section {
-		background: #121823;
+	.tool-used-links a {
+		color: var(--color-accent);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		text-decoration-color: transparent;
+		transition: text-decoration-color var(--duration);
+	}
+
+	.tool-used-links a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	/* ==========================================================
+	   UNIFIED ABYSSAL DEEP NAVY CLOSING CHAPTER
+	   ========================================================== */
+	.closing-chapter {
+		position: relative;
+		overflow: hidden;
+		isolation: isolate;
+		background: var(--color-navy);
 		color: #F7F9FC;
 	}
 
-	.process-section .eyebrow {
+	.closing-glow {
+		position: absolute;
+		z-index: -1;
+		inset: auto -10% -18% -10%;
+		height: 52%;
+		background: radial-gradient(ellipse 68% 65% at 24% 100%, rgba(29, 78, 216, 0.34) 0%, rgba(29, 78, 216, 0.1) 48%, transparent 74%);
+		pointer-events: none;
+	}
+
+	.process-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+		align-items: end;
+		gap: clamp(1.5rem, 4vw, 3.5rem);
+		margin-bottom: clamp(2.5rem, 4.5vw, 3.5rem);
+	}
+
+	.process-lead {
 		color: rgba(247, 249, 252, 0.68);
-	}
-
-	.process-section .eyebrow::before {
-		background: #3E86FF;
-	}
-
-	.process-section .section-title em {
-		color: #8FB8FF;
+		font-size: 0.95rem;
+		line-height: 1.65;
+		max-width: 40ch;
+		justify-self: end;
 	}
 
 	.process-grid {
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
-		border-top: 1px solid rgba(255, 255, 255, 0.2);
+		border-top: 1px solid rgba(247, 249, 252, 0.16);
 	}
 
 	.process-step {
-		min-height: 248px;
+		min-height: 236px;
 		display: flex;
 		flex-direction: column;
-		padding: 1.25rem 1.15rem 1.35rem 0;
-		border-right: 1px solid rgba(255, 255, 255, 0.14);
-		transition: background-color var(--duration);
+		padding: 1.35rem 1.2rem 1.4rem 0;
+		border-right: 1px solid rgba(247, 249, 252, 0.12);
 	}
 
 	.process-step + .process-step {
-		padding-left: 1.15rem;
+		padding-left: 1.2rem;
 	}
 
 	.process-step:last-child {
@@ -640,261 +807,263 @@
 	}
 
 	.process-number {
-		color: #8FB8FF;
+		color: #93C5FD;
 		font: 500 0.68rem var(--font-mono);
+		letter-spacing: 0.06em;
 	}
 
 	.process-step h3 {
 		margin-top: auto;
-		padding-top: 3.5rem;
+		padding-top: 3rem;
 		font: 600 1.22rem/1.2 var(--font-display);
 		letter-spacing: -0.025em;
+		color: #FFFFFF;
 	}
 
 	.process-step p {
-		max-width: 20rem;
 		margin-top: 0.55rem;
-		color: rgba(247, 249, 252, 0.72);
+		color: rgba(247, 249, 252, 0.7);
 		font-size: 0.86rem;
 		line-height: 1.58;
 	}
 
-	/* Contact */
-	.contact {
-		padding-block: clamp(3.5rem, 7vw, 6rem);
+	.horizon-rule {
+		width: min(var(--container), calc(100% - 3rem));
+		height: 1px;
+		margin-inline: auto;
+		background: linear-gradient(90deg, rgba(247, 249, 252, 0.08) 0%, rgba(96, 165, 250, 0.45) 50%, rgba(247, 249, 252, 0.08) 100%);
 	}
 
-	.contact-panel {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		overflow: hidden;
-		min-height: 520px;
-		padding: clamp(2.5rem, 6vw, 4.5rem);
-		border-radius: 24px;
-		background:
-			radial-gradient(ellipse at 18% 0%, rgba(255, 255, 255, 0.15), transparent 42%),
-			linear-gradient(135deg, #2867D5, #2058BA 65%, #194A9D);
-		color: #FFFFFF;
-		text-align: center;
-		isolation: isolate;
-		box-shadow: 0 28px 56px -34px rgba(18, 46, 102, 0.58);
+	/* Contact Finale */
+	.contact-section {
+		padding-block: clamp(4.5rem, 8vw, 6.75rem);
 	}
 
-	.contact-panel::before,
-	.contact-panel::after {
-		position: absolute;
-		z-index: -1;
-		width: 340px;
-		aspect-ratio: 1;
-		border: 1px solid rgba(255, 255, 255, 0.09);
-		border-radius: 50%;
-		content: "";
-	}
-
-	.contact-panel::before {
-		top: -225px;
-		left: -140px;
-		box-shadow:
-			0 0 0 34px rgba(255, 255, 255, 0.028),
-			0 0 0 68px rgba(255, 255, 255, 0.02);
-	}
-
-	.contact-panel::after {
-		right: -160px;
-		bottom: -240px;
-		box-shadow:
-			0 0 0 34px rgba(255, 255, 255, 0.028),
-			0 0 0 68px rgba(255, 255, 255, 0.02);
+	.contact-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+		gap: clamp(2.5rem, 6vw, 5rem);
+		align-items: end;
 	}
 
 	.contact-status {
 		display: inline-flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.45rem;
-		color: rgba(255, 255, 255, 0.88);
+		gap: 0.5rem;
+		padding: 0.36rem 0.78rem;
+		border: 1px solid rgba(247, 249, 252, 0.18);
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.05);
 		font: 500 0.66rem var(--font-mono);
-		letter-spacing: 0.08em;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
+		color: rgba(247, 249, 252, 0.88);
 	}
 
-	.contact-status span {
-		width: 6px;
-		height: 6px;
+	.status-pulse {
+		width: 7px;
+		height: 7px;
 		border-radius: 50%;
-		background: #FFFFFF;
+		background: #4ADE80;
+		box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22);
 	}
 
-	.contact-sigil {
-		width: 62px;
-		height: 62px;
-		display: grid;
-		place-items: center;
+	.status-sep {
+		opacity: 0.45;
+	}
+
+	.status-time {
+		color: #93C5FD;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.contact-title {
 		margin-top: 1.5rem;
-		border: 1px solid rgba(255, 255, 255, 0.6);
-		border-radius: 18px;
-		background: rgba(255, 255, 255, 0.14);
-		font: 600 1rem var(--font-mono);
-		transform: rotate(-6deg);
+		font: 600 clamp(2.8rem, 6vw, 5rem)/0.98 var(--font-display);
+		letter-spacing: -0.06em;
+		color: #FFFFFF;
 	}
 
-	.contact h2 {
-		max-width: 15ch;
-		margin-top: 1.6rem;
-		font: 600 clamp(2.85rem, 6.2vw, 5.1rem)/0.98 var(--font-display);
-		letter-spacing: -0.065em;
-		text-wrap: balance;
-	}
-
-	.contact h2 em {
+	.contact-title em {
 		display: block;
-		color: #DCE9FF;
+		margin-top: 0.04em;
 		font-family: var(--font-editorial);
 		font-weight: 400;
 		font-style: italic;
-		letter-spacing: -0.03em;
+		letter-spacing: -0.025em;
+		color: #93C5FD;
 	}
 
 	.contact-copy {
-		max-width: 32rem;
-		margin-top: 1.05rem;
-		color: rgba(255, 255, 255, 0.86);
-		font-size: 0.96rem;
-		line-height: 1.62;
+		margin-top: 1.15rem;
+		max-width: 44ch;
+		color: rgba(247, 249, 252, 0.74);
+		font-size: 0.98rem;
+		line-height: 1.66;
 	}
 
 	.contact-actions {
 		display: flex;
 		flex-wrap: wrap;
-		justify-content: center;
-		gap: 0.6rem;
-		margin-top: 1.6rem;
-	}
-
-	.contact-actions .button {
-		min-height: 44px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.45rem;
-		padding: 0.65rem 1.05rem;
-		border: 1px solid rgba(255, 255, 255, 0.55);
-		border-radius: 999px;
-		font-size: 0.8rem;
-		font-weight: 600;
-		cursor: pointer;
-		transition: transform var(--duration) var(--ease-out), background-color var(--duration);
-	}
-
-	.contact-actions .button:hover {
-		transform: translateY(-2px);
-	}
-
-	.contact-primary {
-		border-color: #FFFFFF;
-		background: #FFFFFF;
-		color: #121823;
-	}
-
-	.contact-secondary {
-		border-color: rgba(255, 255, 255, 0.48);
-		background: rgba(255, 255, 255, 0.1);
-		color: #FFFFFF;
-	}
-
-	.contact-secondary:hover {
-		background: rgba(255, 255, 255, 0.2);
-	}
-
-	.contact-links {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.5rem;
+		gap: 0.65rem;
 		margin-top: 1.75rem;
 	}
 
-	.contact-link {
-		min-height: 76px;
-		display: grid;
-		grid-template-columns: 1fr auto;
+	.contact-btn {
+		min-height: 46px;
+		display: inline-flex;
 		align-items: center;
-		gap: 0.65rem;
-		padding-block: 0.5rem;
-		border-bottom: 1px solid var(--color-line);
+		justify-content: center;
+		gap: 0.5rem;
+		padding: 0.68rem 1.3rem;
+		border-radius: 999px;
+		font-size: 0.85rem;
 		font-weight: 600;
-		transition: color var(--duration), border-color var(--duration);
+		cursor: pointer;
+		transition:
+			transform var(--duration) var(--ease-out),
+			background-color var(--duration),
+			border-color var(--duration),
+			color var(--duration);
 	}
 
-	.contact-link:hover {
-		color: var(--color-ocean-blue);
-		border-bottom-color: var(--color-ocean-blue);
+	.contact-btn:hover {
+		transform: translateY(-2px);
 	}
 
-	.contact-link small {
-		display: block;
-		margin-bottom: 0.2rem;
-		color: var(--color-muted);
-		font: 500 0.64rem var(--font-mono);
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
+	.contact-btn-primary {
+		border: 1px solid #FFFFFF;
+		background: #FFFFFF;
+		color: #0B1221;
 	}
 
-	.contact-link > span > span {
-		overflow-wrap: anywhere;
-		font-size: 0.88rem;
+	.contact-btn-primary:hover {
+		border-color: #DCE7FF;
+		background: #DCE7FF;
 	}
 
-	/* Footer */
-	footer {
-		position: relative;
-		overflow: hidden;
-		background: var(--color-soft-white);
-		color: var(--color-muted);
+	.contact-btn-secondary {
+		border: 1px solid rgba(247, 249, 252, 0.28);
+		background: rgba(255, 255, 255, 0.06);
+		color: #F7F9FC;
 	}
 
-	.footer-wordmark {
-		display: block;
-		width: max-content;
-		margin: 0.16em auto -0.09em;
-		color: var(--color-sky-blue);
-		font: italic 400 clamp(9.5rem, 28vw, 24rem)/0.72 var(--font-editorial);
-		letter-spacing: -0.06em;
-		opacity: 0.44;
-		user-select: none;
+	.contact-btn-secondary:hover {
+		border-color: rgba(247, 249, 252, 0.54);
+		background: rgba(255, 255, 255, 0.14);
 	}
 
-	.footer-inner {
-		min-height: 72px;
+	.contact-dir {
+		border-top: 1px solid rgba(247, 249, 252, 0.18);
+	}
+
+	.contact-row {
+		min-height: 76px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		border-top: 1px solid var(--color-line);
-		font-size: 0.76rem;
+		padding-block: 0.85rem;
+		border-bottom: 1px solid rgba(247, 249, 252, 0.14);
+		color: #F7F9FC;
+		transition: border-color var(--duration), color var(--duration), padding-inline var(--duration) var(--ease-out);
+	}
+
+	.contact-row:hover {
+		border-bottom-color: #93C5FD;
+		color: #93C5FD;
+	}
+
+	.contact-row-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
+	.contact-row-meta small {
+		color: rgba(247, 249, 252, 0.56);
+		font: 500 0.64rem var(--font-mono);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.contact-row-meta span {
+		font: 500 0.96rem/1.3 var(--font-display);
+		overflow-wrap: anywhere;
+	}
+
+	/* Architectural Colophon Footer */
+	.site-footer {
+		border-top: 1px solid rgba(247, 249, 252, 0.14);
+	}
+
+	.footer-inner {
+		min-height: 78px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-block: 1rem;
+		color: rgba(247, 249, 252, 0.66);
+		font-size: 0.78rem;
+	}
+
+	.footer-brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7rem;
+	}
+
+	.footer-mark {
+		width: 30px;
+		height: 30px;
+		display: grid;
+		place-items: center;
+		border: 1px solid rgba(147, 197, 253, 0.4);
+		border-radius: 8px;
+		color: #F7F9FC;
+		font: 600 0.66rem var(--font-mono);
 	}
 
 	.footer-links {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: 1.25rem;
 	}
 
 	.footer-links a {
-		min-height: 44px;
+		min-height: 40px;
 		display: inline-flex;
 		align-items: center;
+		gap: 0.35rem;
 		transition: color var(--duration);
 	}
 
 	.footer-links a:hover {
-		color: var(--color-ocean-blue);
+		color: #FFFFFF;
 	}
 
+	/* ==========================================================
+	   RESPONSIVE
+	   ========================================================== */
 	@media (max-width: 1024px) {
-		.toolkit {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+		.toolkit-head,
+		.process-head {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+		}
+
+		.toolkit-lead,
+		.process-lead {
+			justify-self: start;
+		}
+
+		.tool-card,
+		.tool-card.tool-primary {
+			grid-column: span 6;
 		}
 
 		.process-grid {
@@ -907,7 +1076,7 @@
 		}
 
 		.process-step:nth-child(n + 4) {
-			border-top: 1px solid rgba(255, 255, 255, 0.14);
+			border-top: 1px solid rgba(247, 249, 252, 0.12);
 		}
 
 		.process-step:nth-child(4) {
@@ -916,111 +1085,48 @@
 	}
 
 	@media (max-width: 860px) {
-		.about-grid {
-			grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
-			gap: 2rem;
+		.section-divider,
+		.horizon-rule {
+			width: min(var(--container), calc(100% - 2rem));
 		}
 
-		.section-heading {
-			gap: 1rem;
-		}
-
-		.eyebrow {
-			flex-basis: 100px;
-		}
-
-		.contact-links {
+		.about-grid,
+		.contact-grid {
 			grid-template-columns: 1fr;
-			gap: 0;
+			gap: 2.25rem;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.tool-card,
+		.tool-card.tool-primary {
+			grid-column: span 12;
 		}
 	}
 
 	@media (max-width: 600px) {
 		.section {
-			padding-block: 4.5rem;
+			padding-block: 4rem;
 		}
 
-		.section-heading {
-			display: block;
-			margin-bottom: 2rem;
-		}
-
-		.eyebrow {
-			margin-bottom: 0.8rem;
-		}
-
-		.section-title {
-			max-width: 15ch;
-			font-size: clamp(2.05rem, 9vw, 2.6rem);
-		}
-
-		.about-grid {
+		.about-metrics {
 			grid-template-columns: 1fr;
-			gap: 1.5rem;
+			gap: 1rem;
 		}
 
-		.about-lead {
-			font-size: clamp(1.4rem, 6.2vw, 1.8rem);
-		}
-
-		.about-copy {
-			font-size: 0.92rem;
-		}
-
-		.about-stat {
-			min-height: 70px;
-		}
-
-		.about-facts {
-			padding: 0.45rem;
+		.about-metrics li {
+			flex-direction: row;
+			align-items: baseline;
+			gap: 0.75rem;
 		}
 
 		.fact {
-			min-height: 98px;
-			padding: 0.85rem;
+			min-height: 96px;
+			padding: 0.95rem 1rem;
 		}
 
 		.fact dd {
-			font-size: 0.88rem;
-		}
-
-		.toolkit-section .section-heading {
-			text-align: left;
-		}
-
-		.toolkit-section .eyebrow {
-			justify-content: flex-start;
-		}
-
-		.toolkit-section .section-title {
-			margin-inline: 0;
-		}
-
-		.toolkit {
-			grid-template-columns: 1fr;
-			gap: 0.7rem;
-		}
-
-		.tool-row {
-			min-height: 0;
-			display: grid;
-			grid-template-columns: 1fr auto;
-			gap: 0.75rem;
-			padding: 1.1rem;
-		}
-
-		.tool-head {
-			grid-column: 1 / -1;
-		}
-
-		.tool-list {
-			grid-column: 1;
-		}
-
-		.tool-index {
-			grid-column: 2;
-			align-self: end;
-			padding-top: 0;
+			font-size: 0.9rem;
 		}
 
 		.process-grid {
@@ -1031,9 +1137,9 @@
 		.process-step + .process-step,
 		.process-step:nth-child(n + 4) {
 			min-height: 0;
-			padding: 1.15rem 0 1.3rem;
+			padding: 1.15rem 0 1.25rem;
 			border-right: 0;
-			border-top: 1px solid rgba(255, 255, 255, 0.14);
+			border-top: 1px solid rgba(247, 249, 252, 0.12);
 		}
 
 		.process-step:first-child {
@@ -1041,50 +1147,20 @@
 		}
 
 		.process-step h3 {
-			padding-top: 1.15rem;
+			padding-top: 1rem;
 		}
 
-		.process-step p {
-			max-width: none;
+		.contact-actions {
+			flex-direction: column;
 		}
 
-		.contact {
-			padding-block: 2.75rem;
-		}
-
-		.contact-panel {
-			min-height: 450px;
-			padding: 2.25rem 1.25rem;
-			border-radius: 18px;
-		}
-
-		.contact h2 {
-			font-size: clamp(2.65rem, 12vw, 3.8rem);
-		}
-
-		.contact-copy {
-			font-size: 0.9rem;
-		}
-
-		.contact-links {
-			margin-top: 1.2rem;
-		}
-
-		.footer-wordmark {
-			font-size: 34vw;
+		.contact-btn {
+			width: 100%;
 		}
 
 		.footer-inner {
-			min-height: 108px;
-			align-items: flex-start;
 			flex-direction: column;
-			justify-content: center;
-			gap: 0.25rem;
-			padding-block: 1rem;
-		}
-
-		.footer-links {
-			gap: 0.95rem;
+			align-items: flex-start;
 		}
 	}
 </style>

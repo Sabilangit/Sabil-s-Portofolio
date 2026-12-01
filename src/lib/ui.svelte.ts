@@ -13,7 +13,7 @@ export function initUi() {
 	document.documentElement.dataset.theme = ui.theme;
 	document
 		.querySelector('meta[name="theme-color"]')
-		?.setAttribute('content', ui.theme === 'dark' ? '#101824' : '#FEFEFF');
+		?.setAttribute('content', ui.theme === 'dark' ? '#0B1221' : '#F7F9FC');
 }
 
 export function setLang(next: Lang) {
@@ -28,7 +28,7 @@ export function setTheme(next: Theme) {
 	localStorage.setItem('theme', next);
 	document
 		.querySelector('meta[name="theme-color"]')
-		?.setAttribute('content', next === 'dark' ? '#101824' : '#FEFEFF');
+		?.setAttribute('content', next === 'dark' ? '#0B1221' : '#F7F9FC');
 }
 
 export function t(en: string, id: string) {
