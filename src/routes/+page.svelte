@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Check, Copy, ArrowUpRight, ArrowUp } from '@lucide/svelte';
+	import { asset } from '$app/paths';
 	import Header from '#lib/components/Header.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import ProjectRail from '#lib/components/ProjectRail.svelte';
@@ -151,8 +152,8 @@
 			<div class="section-heading reveal">
 				<p class="eyebrow">{t('About', 'Tentang')}</p>
 				<h2 class="section-title" id="about-title">
-					{t('Built with', 'Membangun dengan')}
-					<em>{t('logic and care.', 'logika dan kepedulian.')}</em>
+					Built with
+					<em>logic and care.</em>
 				</h2>
 			</div>
 
@@ -161,20 +162,20 @@
 					<p class="about-lead">
 						{t(
 							'I’m Sabil Ahmad, an IT student who likes making useful things ',
-							'Saya Sabil Ahmad, mahasiswa TI yang suka membuat hal berguna '
-						)}<span>{t('for real people.', 'untuk orang nyata.')}</span>
+							'Saya Sabil Ahmad, mahasiswa TI yang senang membangun produk yang '
+						)}<span>{t('for real people.', 'benar-benar terpakai.')}</span>
 					</p>
 					<p class="about-copy">
 						{t(
 							'I build web and mobile applications that turn clear ideas into practical, accessible software. My projects range from offline-ready mobile apps to full-stack web tools — focusing on clean structure, usability, and dependable everyday interaction.',
-							'Saya membangun aplikasi web dan mobile yang mengubah ide jelas menjadi perangkat lunak praktis dan mudah digunakan. Proyek saya mencakup aplikasi mobile offline hingga aplikasi web full-stack — dengan fokus pada struktur yang rapi, kemudahan pakai, dan interaksi yang andal.'
+							'Saya mengembangkan aplikasi web dan mobile untuk mengubah ide menjadi produk yang rapi dan mudah dipakai — mulai dari aplikasi mobile offline hingga web full-stack, dengan fokus pada struktur kode yang jelas dan pengalaman pengguna yang nyaman.'
 						)}
 					</p>
 
 					<ul class="about-metrics" aria-label={t('Portfolio highlights', 'Ringkasan karya')}>
 						<li>
 							<strong>02</strong>
-							<span>{t('Shipped mobile client apps', 'Aplikasi mobile ke klien')}</span>
+							<span>{t('Shipped mobile client apps', 'Aplikasi mobile untuk klien')}</span>
 						</li>
 						<li>
 							<strong>01</strong>
@@ -182,7 +183,7 @@
 						</li>
 						<li>
 							<strong>05</strong>
-							<span>{t('Repeatable build stages', 'Tahap pengerjaan terukur')}</span>
+							<span>{t('Repeatable build stages', 'Tahap kerja yang terstruktur')}</span>
 						</li>
 					</ul>
 				</div>
@@ -194,12 +195,12 @@
 							<dd>Banjarbaru, ID</dd>
 						</div>
 						<div class="fact">
-							<dt>{t('Study', 'Studi')}</dt>
+							<dt>{t('Study', 'Kuliah')}</dt>
 							<dd>{t('IT · UIN Antasari', 'TI · UIN Antasari')}</dd>
 						</div>
 						<div class="fact">
 							<dt>{t('Focus', 'Fokus')}</dt>
-							<dd>{t('Web & Mobile Dev', 'Web & Mobile Dev')}</dd>
+							<dd>Web &amp; Mobile Dev</dd>
 						</div>
 						<div class="fact">
 							<dt>{t('Right now', 'Saat ini')}</dt>
@@ -207,8 +208,8 @@
 						</div>
 					</dl>
 					<div class="facts-foot">
-						<span class="facts-foot-label">{t('Learning', 'Sedang dipelajari')}</span>
-						<span class="facts-foot-val">{t('Software architecture & automated testing', 'Arsitektur perangkat lunak & pengujian otomatis')}</span>
+						<span class="facts-foot-label">{t('Learning', 'Sedang didalami')}</span>
+						<span class="facts-foot-val">{t('Software architecture & automated testing', 'Arsitektur software & pengujian otomatis')}</span>
 					</div>
 				</div>
 			</div>
@@ -218,21 +219,21 @@
 	<!-- SELECTED WORKS: KontribusiQ Spotlight + MUSA & KOMPAK Paired Android Cards -->
 	<ProjectRail />
 
-	<!-- TOOLKIT: Asymmetric Mineral-Mist Bento Grid -->
+	<!-- TOOLKIT: Balanced Mineral-Mist Bento Grid -->
 	<section class="section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
 		<div class="wrap">
 			<div class="toolkit-head reveal">
 				<div class="section-heading">
-					<p class="eyebrow">{t('Toolkit', 'Alat')}</p>
+					<p class="eyebrow">Toolkit</p>
 					<h2 class="section-title" id="toolkit-title">
-						{t('A practical stack,', 'Stack praktis,')}
-						<em>{t('nothing invented.', 'tanpa dibuat-buat.')}</em>
+						A practical stack,
+						<em>nothing invented.</em>
 					</h2>
 				</div>
 				<p class="toolkit-lead">
 					{t(
 						'Tools and technologies I have used directly across shipped client apps and active projects.',
-						'Alat dan teknologi yang saya gunakan langsung di proyek klien maupun pengembangan aktif.'
+						'Teknologi dan alat yang benar-benar saya pakai di proyek klien maupun proyek yang sedang berjalan.'
 					)}
 				</p>
 			</div>
@@ -249,9 +250,30 @@
 							<p class="tool-note">{loc(group.note)}</p>
 						</div>
 
-						<div class="tool-list">
-							{#each group.items as item}<span class="tool">{item}</span>{/each}
-						</div>
+						<ul class="tool-list" aria-label={loc(group.label)}>
+							{#each group.items as item}
+								<li>
+									<button
+										type="button"
+										class="tool-logo"
+										aria-label={item.name}
+										title={item.name}
+										data-tooltip={item.name}
+									>
+										<img
+											src={asset(item.icon)}
+											alt=""
+											width="28"
+											height="28"
+											loading="lazy"
+											decoding="async"
+											class:invert-dark={item.invertDark}
+											class:brighten-dark={item.brightenDark}
+										/>
+									</button>
+								</li>
+							{/each}
+						</ul>
 
 						{#if group.usedIn.length > 0}
 							<div class="tool-used">
@@ -292,14 +314,14 @@
 					<div class="section-heading">
 						<p class="eyebrow eyebrow-light">{t('Process', 'Proses')}</p>
 						<h2 class="section-title section-title-light" id="process-title">
-							{t('How work', 'Cara pekerjaan')}
-							<em>{t('moves forward.', 'bergerak maju.')}</em>
+							How work
+							<em>moves forward.</em>
 						</h2>
 					</div>
 					<p class="process-lead">
 						{t(
 							'A disciplined path from clarifying a real user blocker to shipping verifiable software.',
-							'Alur terukur dari memperjelas hambatan pengguna hingga merilis perangkat lunak yang dapat diverifikasi.'
+							'Alur kerja yang terstruktur, mulai dari memahami masalah pengguna sampai merilis aplikasi yang bisa diuji.'
 						)}
 					</p>
 				</div>
@@ -325,7 +347,7 @@
 				<div class="contact-main">
 					<p class="contact-status">
 						<span class="status-pulse" aria-hidden="true"></span>
-						<span>{t('Available for projects', 'Terbuka untuk proyek')}</span>
+						<span>{t('Available for projects', 'Tersedia untuk proyek')}</span>
 						<span class="status-sep" aria-hidden="true">·</span>
 						<span class="status-time">
 							Banjarbaru {#if witaTime}{witaTime} WITA{:else}WITA (UTC+8){/if}
@@ -333,14 +355,14 @@
 					</p>
 
 					<h2 id="contact-title" class="contact-title">
-						{t('Let’s make it', 'Mari membuatnya')}
-						<em>{t('work.', 'berfungsi.')}</em>
+						Let’s make it
+						<em>work.</em>
 					</h2>
 
 					<p class="contact-copy">
 						{t(
 							'Open to freelance mobile and web projects, internships, and technical collaborations. Send a brief or just say hello.',
-							'Terbuka untuk proyek freelance mobile dan web, magang, serta kolaborasi teknis. Kirim ringkasan proyek atau sekadar menyapa.'
+							'Terbuka untuk proyek freelance web & mobile, kesempatan magang, maupun kolaborasi teknis. Kirim detail proyekmu atau sekadar menyapa lewat email.'
 						)}
 					</p>
 
@@ -424,7 +446,7 @@
 						<BrandIcon name="mail" size={16} />
 					</a>
 					<a class="footer-top" href="#top" aria-label={t('Back to top', 'Kembali ke atas')}>
-						<span>{t('Top', 'Atas')}</span>
+						<span>Top</span>
 						<ArrowUp size={14} aria-hidden="true" />
 					</a>
 				</nav>
@@ -772,16 +794,89 @@
 	.tool-list {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.42rem;
+		gap: 0.65rem;
+		padding-top: 0.2rem;
 	}
 
-	.tool {
-		padding: 0.34rem 0.66rem;
+	.tool-logo {
+		position: relative;
+		width: 52px;
+		height: 52px;
+		display: grid;
+		place-items: center;
+		padding: 0;
 		border: 1px solid var(--color-border);
-		border-radius: 999px;
+		border-radius: 14px;
 		background: var(--color-bg);
-		color: var(--color-text);
-		font: 500 0.68rem var(--font-mono);
+		cursor: default;
+		transition:
+			transform var(--duration) var(--ease-out),
+			border-color var(--duration),
+			background-color var(--duration),
+			box-shadow var(--duration);
+	}
+
+	:global([data-theme='dark']) .tool-logo {
+		background: rgba(255, 255, 255, 0.04);
+	}
+
+	.tool-logo img {
+		width: 28px;
+		height: 28px;
+		object-fit: contain;
+		pointer-events: none;
+		transition: transform var(--duration) var(--ease-out);
+	}
+
+	:global([data-theme='dark']) .tool-logo img.invert-dark {
+		filter: invert(1) brightness(1.08);
+	}
+
+	:global([data-theme='dark']) .tool-logo img.brighten-dark {
+		filter: brightness(1.45) saturate(1.15);
+	}
+
+	.tool-logo::after {
+		content: attr(data-tooltip);
+		position: absolute;
+		left: 50%;
+		bottom: calc(100% + 8px);
+		transform: translate(-50%, 4px);
+		padding: 0.28rem 0.58rem;
+		border-radius: 8px;
+		background: var(--color-navy);
+		color: #F7F9FC;
+		font: 500 0.66rem var(--font-mono);
+		letter-spacing: 0.02em;
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		box-shadow: 0 10px 22px -12px rgba(4, 9, 20, 0.55);
+		transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+		z-index: 4;
+	}
+
+	:global([data-theme='dark']) .tool-logo::after {
+		background: #F1F5FB;
+		color: #0B1221;
+	}
+
+	.tool-logo:hover,
+	.tool-logo:focus-visible {
+		border-color: var(--color-border-strong);
+		transform: translateY(-2px);
+		box-shadow: 0 12px 24px -18px rgba(15, 23, 42, 0.38);
+	}
+
+	.tool-logo:hover img,
+	.tool-logo:focus-visible img {
+		transform: scale(1.06);
+	}
+
+	.tool-logo:hover::after,
+	.tool-logo:focus-visible::after {
+		opacity: 1;
+		transform: translate(-50%, 0);
 	}
 
 	.tool-used {

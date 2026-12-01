@@ -11,7 +11,7 @@
 	const navItems = [
 		{ id: 'about', en: 'About', idLabel: 'Tentang' },
 		{ id: 'projects', en: 'Projects', idLabel: 'Proyek' },
-		{ id: 'toolkit', en: 'Toolkit', idLabel: 'Alat' },
+		{ id: 'toolkit', en: 'Toolkit', idLabel: 'Toolkit' },
 		{ id: 'contact', en: 'Contact', idLabel: 'Kontak' }
 	] as const;
 
@@ -96,7 +96,7 @@
 		<a class="island island-brand" href="#top" aria-label="Sabil Ahmad — home" onclick={closeMenu}>
 			<span class="brand-mark" aria-hidden="true">SA</span>
 			<span class="brand-name">Sabil Ahmad</span>
-			<span class="avail-dot" aria-hidden="true" title={t('Available for projects', 'Terbuka untuk proyek')}></span>
+			<span class="avail-dot" aria-hidden="true" title={t('Available for projects', 'Tersedia untuk proyek')}></span>
 		</a>
 
 		<!-- Right Island: Navigation + Controls -->
@@ -164,7 +164,7 @@
 	<div class="mobile-menu-head">
 		<span class="mobile-avail">
 			<span class="avail-dot" aria-hidden="true"></span>
-			{t('Available for projects', 'Terbuka untuk proyek')}
+			{t('Available for projects', 'Tersedia untuk proyek')}
 		</span>
 		<span class="mobile-loc">Banjarbaru · WITA</span>
 	</div>

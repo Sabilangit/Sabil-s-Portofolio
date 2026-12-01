@@ -32,7 +32,7 @@
 		<!-- Minimal single-line top status anchor -->
 		<div class="hero-status hero-reveal">
 			<span class="status-dot" aria-hidden="true"></span>
-			<span>{t('Available', 'Terbuka')}</span>
+			<span>{t('Available', 'Tersedia')}</span>
 			<span class="status-sep" aria-hidden="true">·</span>
 			<span>Banjarbaru</span>
 			{#if witaTime}
@@ -51,8 +51,8 @@
 					<span>Sabil Ahmad · Software Developer</span>
 				</p>
 				<h1 id="hero-title">
-					{t('Software made', 'Perangkat lunak')}
-					<em>{t('for real life.', 'untuk kehidupan nyata.')}</em>
+					Software made
+					<em>for real life.</em>
 				</h1>
 			</div>
 
@@ -60,13 +60,13 @@
 				<p class="hero-summary">
 					{t(
 						'Building practical web and mobile applications for everyday use.',
-						'Membangun aplikasi web dan mobile praktis untuk penggunaan sehari-hari.'
+						'Membangun aplikasi web dan mobile yang praktis untuk kebutuhan sehari-hari.'
 					)}
 				</p>
 
 				<div class="hero-controls">
 					<a class="hero-cta" href="#projects">
-						<span>{t('Explore work', 'Lihat karya')}</span>
+						<span>{t('Explore work', 'Lihat proyek')}</span>
 						<ArrowUpRight size={16} aria-hidden="true" />
 					</a>
 

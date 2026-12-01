@@ -16,9 +16,9 @@
 	}
 
 	function mediaCaption(project: Project) {
-		if (project.name === 'KontribusiQ') return t('Web app showcase', 'Tampilan aplikasi web');
-		if (project.name === 'MUSA') return t('Android app showcase', 'Tampilan aplikasi Android');
-		return t('Offline AAC showcase', 'Tampilan aplikasi offline');
+		if (project.name === 'KontribusiQ') return t('Web app showcase', 'Pratinjau aplikasi web');
+		if (project.name === 'MUSA') return t('Android app showcase', 'Pratinjau aplikasi Android');
+		return t('Offline AAC showcase', 'Pratinjau aplikasi offline');
 	}
 
 	function mediaMeta(project: Project) {
@@ -98,14 +98,14 @@
 			<div class="section-heading">
 				<p class="eyebrow">{t('Selected work', 'Proyek pilihan')}</p>
 				<h2 class="section-title" id="projects-title">
-					{t('Built to solve,', 'Dibangun untuk solusi,')}
-					<em>{t('not to show off.', 'bukan sekadar pamer.')}</em>
+					Built to solve,
+					<em>not to show off.</em>
 				</h2>
 			</div>
 			<p class="projects-lead">
 				{t(
 					'A full-stack web application with a live demo, alongside two shipped mobile apps built for children with special needs.',
-					'Satu aplikasi web full-stack dengan demo live, berdampingan dengan dua aplikasi mobile yang telah diserahkan ke klien untuk anak berkebutuhan khusus.'
+					'Satu aplikasi web full-stack yang sudah bisa dicoba langsung, bersama dua aplikasi Android untuk anak berkebutuhan khusus yang telah selesai diserahkan ke klien.'
 				)}
 			</p>
 		</div>
@@ -162,10 +162,10 @@
 							{#if project.status === 'In progress'}
 								<span class="status status-live">
 									<span class="status-dot" aria-hidden="true"></span>
-									{t('In progress · Live demo', 'Dikembangkan · Demo live')}
+									{t('In progress · Live demo', 'Aktif dikembangkan · Live demo')}
 								</span>
 							{:else}
-								<span class="status">{t('Shipped to client', 'Diserahkan ke klien')}</span>
+								<span class="status">{t('Shipped to client', 'Selesai untuk klien')}</span>
 							{/if}
 						</div>
 
@@ -196,12 +196,12 @@
 						<div class="card-actions">
 							{#if project.demo}
 								<a class="btn btn-primary" href={project.demo} target="_blank" rel="noopener noreferrer">
-									<span>{t('Open live demo', 'Buka demo live')}</span>
+									<span>{t('Open live demo', 'Buka live demo')}</span>
 									<ExternalLink size={14} aria-hidden="true" />
 								</a>
 							{/if}
 							<button type="button" class="btn btn-detail" onclick={() => openCaseStudy(idx)}>
-								<span>{t('Case study', 'Detail proyek')}</span>
+								<span>{t('Case study', 'Lihat detail')}</span>
 								<ArrowUpRight size={14} aria-hidden="true" />
 							</button>
 							<a class="btn btn-secondary" href={project.source} target="_blank" rel="noopener noreferrer">
@@ -325,10 +325,10 @@
 						{#if activeProject.status === 'In progress'}
 							<span class="status status-live">
 								<span class="status-dot" aria-hidden="true"></span>
-								{t('In progress · Live demo', 'Dikembangkan · Demo live')}
+								{t('In progress · Live demo', 'Aktif dikembangkan · Live demo')}
 							</span>
 						{:else}
-							<span class="status">{t('Shipped to client', 'Diserahkan ke klien')}</span>
+							<span class="status">{t('Shipped to client', 'Selesai untuk klien')}</span>
 						{/if}
 					</div>
 					<p class="case-role">
@@ -370,7 +370,7 @@
 					<div class="case-links">
 						{#if activeProject.demo}
 							<a class="btn btn-primary" href={activeProject.demo} target="_blank" rel="noopener noreferrer">
-								<span>{t('Open live demo', 'Buka demo live')}</span>
+								<span>{t('Open live demo', 'Buka live demo')}</span>
 								<ExternalLink size={14} aria-hidden="true" />
 							</a>
 						{/if}
