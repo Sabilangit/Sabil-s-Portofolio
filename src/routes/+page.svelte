@@ -7,6 +7,7 @@
 	import ProjectRail from '#lib/components/ProjectRail.svelte';
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
 	import { projects, toolkit, processSteps, contact } from '#lib/data';
+	import { initSmoothScroll } from '#lib/scroll';
 	import { ui, t } from '#lib/ui.svelte';
 
 	let copied = $state(false);
@@ -45,6 +46,7 @@
 
 	onMount(() => {
 		let ctx: { revert: () => void } | undefined;
+		let destroyLenis: (() => void) | undefined;
 		let alive = true;
 		let revealObserver: IntersectionObserver | undefined;
 		let checkVisible: (() => void) | undefined;
@@ -107,8 +109,31 @@
 			window.addEventListener('hashchange', checkVisible);
 
 			(async () => {
-				const { gsap } = await import('gsap');
+				const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+					import('gsap'),
+					import('gsap/ScrollTrigger')
+				]);
 				if (!alive) return;
+				gsap.registerPlugin(ScrollTrigger);
+
+				const cleanupLenis = await initSmoothScroll({
+					onScroll: () => {
+						ScrollTrigger.update();
+						checkVisible?.();
+					},
+					registerTicker: (tick) => {
+						gsap.ticker.add(tick);
+						gsap.ticker.lagSmoothing(0);
+						return () => gsap.ticker.remove(tick);
+					}
+				});
+
+				if (!alive) {
+					cleanupLenis();
+					return;
+				}
+				destroyLenis = cleanupLenis;
+
 				ctx = gsap.context(() => {
 					gsap.from('.hero-reveal', {
 						y: 16,
@@ -118,7 +143,67 @@
 						ease: 'power3.out',
 						clearProps: 'transform,opacity'
 					});
+
+					// Subtle atmospheric coastal horizon drift on Hero scroll
+					gsap.to('.hero-orb', {
+						yPercent: -16,
+						scale: 1.06,
+						ease: 'none',
+						scrollTrigger: {
+							trigger: '#top',
+							start: 'top top',
+							end: 'bottom top',
+							scrub: 0.6
+						}
+					});
+
+					gsap.to('.hero-atmosphere', {
+						yPercent: 10,
+						ease: 'none',
+						scrollTrigger: {
+							trigger: '#top',
+							start: 'top top',
+							end: 'bottom top',
+							scrub: 0.6
+						}
+					});
+
+					// Staggered entrance for official Toolkit logo tiles per card
+					document.querySelectorAll<HTMLElement>('.tool-card').forEach((card) => {
+						const logos = card.querySelectorAll<HTMLElement>('.tool-logo');
+						if (!logos.length) return;
+						gsap.from(logos, {
+							y: 12,
+							opacity: 0,
+							duration: 0.48,
+							stagger: 0.045,
+							ease: 'power3.out',
+							clearProps: 'transform,opacity',
+							scrollTrigger: {
+								trigger: card,
+								start: 'top 90%',
+								once: true
+							}
+						});
+					});
+
+					// Sequential cadence for the 5 Process stages (Understand -> Ship)
+					gsap.from('.process-step', {
+						y: 14,
+						opacity: 0,
+						duration: 0.44,
+						stagger: 0.055,
+						ease: 'power3.out',
+						clearProps: 'transform,opacity',
+						scrollTrigger: {
+							trigger: '.process-grid',
+							start: 'top 90%',
+							once: true
+						}
+					});
 				});
+
+				ScrollTrigger.refresh();
 			})();
 		}
 
@@ -131,6 +216,7 @@
 				window.removeEventListener('scroll', checkVisible);
 				window.removeEventListener('hashchange', checkVisible);
 			}
+			destroyLenis?.();
 			ctx?.revert();
 		};
 	});
@@ -371,9 +457,9 @@
 							<span>{t('Send email', 'Kirim email')}</span>
 							<ArrowUpRight size={16} aria-hidden="true" />
 						</a>
-						<button type="button" class="contact-btn contact-btn-secondary" onclick={copyEmail}>
+						<button type="button" class="contact-btn contact-btn-secondary" class:is-copied={copied} onclick={copyEmail}>
 							{#if copied}
-								<Check size={15} aria-hidden="true" />
+								<span class="copy-check-pop" aria-hidden="true"><Check size={15} /></span>
 								<span>{t('Email copied', 'Email disalin')}</span>
 							{:else}
 								<Copy size={15} aria-hidden="true" />
@@ -1168,6 +1254,33 @@
 	.contact-btn-secondary:hover {
 		border-color: rgba(247, 249, 252, 0.54);
 		background: rgba(255, 255, 255, 0.14);
+	}
+
+	.contact-btn-secondary.is-copied {
+		border-color: rgba(74, 222, 128, 0.52);
+		background: rgba(74, 222, 128, 0.14);
+		color: #DCFCE7;
+	}
+
+	.copy-check-pop {
+		display: inline-flex;
+		color: #4ADE80;
+		animation: checkPop 280ms var(--ease-out);
+	}
+
+	@keyframes checkPop {
+		0% {
+			opacity: 0;
+			transform: scale(0.5);
+		}
+		65% {
+			opacity: 1;
+			transform: scale(1.16);
+		}
+		100% {
+			opacity: 1;
+			transform: scale(1);
+		}
 	}
 
 	.contact-dir {

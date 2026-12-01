@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { Sun, Moon, Menu, X } from '@lucide/svelte';
 	import { ui, setLang, setTheme, t } from '#lib/ui.svelte';
+	import { pauseSmoothScroll, resumeSmoothScroll } from '#lib/scroll';
 	import { contact } from '#lib/data';
 
 	let menuOpen = $state(false);
@@ -16,6 +17,7 @@
 	] as const;
 
 	function closeMenu() {
+		if (menuOpen) resumeSmoothScroll();
 		menuOpen = false;
 		document.body.classList.remove('menu-open');
 	}
@@ -23,6 +25,8 @@
 	function toggleMenu() {
 		menuOpen = !menuOpen;
 		document.body.classList.toggle('menu-open', menuOpen);
+		if (menuOpen) pauseSmoothScroll();
+		else resumeSmoothScroll();
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -83,6 +87,7 @@
 			window.removeEventListener('scroll', updateSurface);
 			window.removeEventListener('resize', updateSurface);
 			mq.removeEventListener('change', onMedia);
+			if (menuOpen) resumeSmoothScroll();
 			document.body.classList.remove('menu-open');
 		};
 	});
@@ -158,6 +163,7 @@
 	class="mobile-menu"
 	class:is-open={menuOpen}
 	id="mobile-menu"
+	data-lenis-prevent
 	aria-label={t('Mobile navigation', 'Navigasi mobile')}
 	aria-hidden={!menuOpen}
 >

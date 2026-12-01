@@ -3,6 +3,7 @@
 	import { asset } from '$app/paths';
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
 	import { projects, type Project } from '#lib/data';
+	import { pauseSmoothScroll, resumeSmoothScroll } from '#lib/scroll';
 	import { ui, t } from '#lib/ui.svelte';
 
 	let railEl = $state<HTMLDivElement | null>(null);
@@ -73,6 +74,7 @@
 		if (openIndex === null) return;
 		const prevOverflow = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
+		pauseSmoothScroll();
 
 		const onKeyDown = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
@@ -87,6 +89,7 @@
 		window.addEventListener('keydown', onKeyDown);
 		return () => {
 			document.body.style.overflow = prevOverflow;
+			resumeSmoothScroll();
 			window.removeEventListener('keydown', onKeyDown);
 		};
 	});
@@ -309,7 +312,7 @@
 				</div>
 			</div>
 
-			<div class="case-content">
+			<div class="case-content" data-lenis-prevent>
 				<div class="case-hero-media">
 					<img
 						src={asset(activeProject.image.src)}
