@@ -1,22 +1,36 @@
 :root {
-	--color-soft-white: #FAFAFA;
-	--color-ice-blue: #E8F1F5;
-	--color-ocean-blue: #005691;
-	--color-deep-navy: #004A7C;
-	--color-muted: #527188;
-	--color-line: rgba(0, 74, 124, 0.18);
-	--font-display: "Manrope", system-ui, sans-serif;
+	--color-soft-white: #FEFEFF;
+	--color-surface: #FFFFFF;
+	--color-ice-blue: #EEF3FC;
+	--color-ocean-blue: #2466D7;
+	--color-cobalt-blue: #3E78E2;
+	--color-sky-blue: #3E86FF;
+	--color-deep-navy: #121823;
+	--color-muted: #566273;
+	--color-line: rgba(18, 24, 35, 0.12);
+	--color-line-strong: rgba(18, 24, 35, 0.2);
+
+	--font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+	--font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
 	--font-editorial: "Newsreader", Georgia, serif;
-	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
-	--container: 1320px;
-	--ease-out: cubic-bezier(.23, 1, .32, 1);
-	--duration: 180ms;
+	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+	--container: 1180px;
+	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--duration: 220ms;
+	--duration-slow: 520ms;
 }
 
 [data-theme='dark'] {
-	--color-soft-white: #004A7C;
-	--color-ice-blue: #005691;
-	--color-muted: #E8F1F5;
-	--color-line: rgba(250, 250, 250, 0.22);
+	--color-soft-white: #101824;
+	--color-surface: #152033;
+	--color-ice-blue: #192942;
+	--color-ocean-blue: #5B97FF;
+	--color-cobalt-blue: #234E9E;
+	--color-sky-blue: #5B97FF;
+	--color-deep-navy: #F1F5FB;
+	--color-muted: #A9B6CA;
+	--color-line: rgba(241, 245, 251, 0.14);
+	--color-line-strong: rgba(241, 245, 251, 0.26);
 	color-scheme: dark;
 }

@@ -1,12 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Newsreader:opsz,wght@6..72,500&family=IBM+Plex+Mono:wght@500&display=swap');
-
 html {
 	font-size: 16px;
 }
 
 body {
-	font-family: var(--font-display);
+	font-family: var(--font-body);
 	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
 }
 
 h1,
@@ -18,5 +17,6 @@ h3 {
 .editorial {
 	font-family: var(--font-editorial);
 	font-weight: 500;
+	font-style: italic;
 	color: var(--color-ocean-blue);
 }

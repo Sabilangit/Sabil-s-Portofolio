@@ -1,11 +1,17 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import type { LayoutProps } from './$types';
 	import { asset } from '$app/paths';
+	import { initUi } from '#lib/ui.svelte';
 	import '../styles/tokens.css';
 	import '../styles/global.css';
 	import '../styles/typography.css';
 
 	let { children }: LayoutProps = $props();
+
+	onMount(() => {
+		initUi();
+	});
 </script>
 
 <svelte:head>

@@ -1,22 +1,22 @@
-* {
+*,
+*::before,
+*::after {
 	box-sizing: border-box;
 }
 
 html {
 	scroll-behavior: smooth;
+	-webkit-text-size-adjust: 100%;
 }
 
 body {
 	margin: 0;
 	min-width: 280px;
-	overflow-x: hidden;
+	overflow-x: clip;
 	background: var(--color-soft-white);
 	color: var(--color-deep-navy);
 	line-height: 1.58;
-}
-
-[data-theme='dark'] body {
-	color: #FAFAFA;
+	transition: background-color var(--duration) var(--ease-out), color var(--duration) var(--ease-out);
 }
 
 body.menu-open {
@@ -54,12 +54,12 @@ section[id] {
 }
 
 :focus-visible {
-	outline: 3px solid var(--color-ocean-blue);
-	outline-offset: 4px;
+	outline: 2.5px solid var(--color-ocean-blue);
+	outline-offset: 3px;
 }
 
 [data-theme='dark'] :focus-visible {
-	outline-color: #FAFAFA;
+	outline-color: var(--color-sky-blue);
 }
 
 .wrap {
@@ -72,13 +72,35 @@ section[id] {
 	z-index: 1000;
 	left: 1rem;
 	top: 1rem;
-	transform: translateY(-180%);
 	padding: 0.75rem 1rem;
+	border-radius: 10px;
 	background: var(--color-deep-navy);
-	color: #FAFAFA;
+	color: var(--color-soft-white);
+	font-size: 0.85rem;
+	font-weight: 600;
+	opacity: 0;
+	pointer-events: none;
+	clip-path: inset(50%);
+	transform: translateY(-10px);
+	transition: opacity var(--duration), transform var(--duration);
 }
 
 .skip-link:focus {
+	opacity: 1;
+	pointer-events: auto;
+	clip-path: none;
+	transform: translateY(0);
+}
+
+/* Smooth progressive reveal — never traps elements invisible */
+.will-reveal {
+	opacity: 0;
+	transform: translateY(18px);
+	transition: opacity 620ms var(--ease-out), transform 620ms var(--ease-out);
+}
+
+.will-reveal.is-revealed {
+	opacity: 1;
 	transform: translateY(0);
 }
 
@@ -91,6 +113,11 @@ section[id] {
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
+	}
+
+	.will-reveal {
+		opacity: 1 !important;
+		transform: none !important;
 	}
 
 	*,

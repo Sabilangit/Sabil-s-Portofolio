@@ -1,78 +1,328 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	let language = $state<'en' | 'id'>('en');
-
-	onMount(() => {
-		language = localStorage.getItem('lang') === 'id' ? 'id' : 'en';
-		function handleLang(event: Event) {
-			language = (event as CustomEvent<'en' | 'id'>).detail;
-		}
-		window.addEventListener('langchange', handleLang);
-		return () => window.removeEventListener('langchange', handleLang);
-	});
+	import { Mail } from '@lucide/svelte';
+	import { t } from '#lib/ui.svelte';
+	import { contact } from '#lib/data';
 </script>
 
 <section class="hero" id="top" aria-labelledby="hero-title">
-	<div class="wrap hero-grid">
-		<div class="hero-meta reveal">
-			<span class="availability">{language === 'id' ? 'Terbuka untuk proyek' : 'Available for projects'}</span>
-			<span>Banjarmasin, Indonesia</span>
-		</div>
-		<div class="hero-copy reveal">
-			<p class="hero-kicker">Flutter · Node.js · Developer</p>
-			<h1 id="hero-title">{language === 'id' ? 'Perangkat lunak untuk' : 'Software made'} <em>{language === 'id' ? 'kehidupan nyata.' : 'for real life.'}</em></h1>
-			<p class="hero-summary">{language === 'id' ? 'Saya membangun aplikasi mobile dan web yang mengubah ide jelas menjadi perangkat lunak praktis dan aksesibel.' : 'I build mobile and web applications that turn clear ideas into practical, accessible software.'}</p>
-			<div class="hero-actions">
-				<a class="button button-primary" href="#projects">{language === 'id' ? 'Lihat proyek pilihan' : 'Explore selected work'}</a>
-				<a class="button" href="#contact">{language === 'id' ? 'Mulai proyek' : 'Start a project'}</a>
+	<div class="hero-atmosphere" aria-hidden="true"></div>
+	<div class="hero-inner">
+		<div class="hero-top hero-reveal">
+			<div class="hero-location">
+				<span class="location-dot" aria-hidden="true"></span>
+				<span>Banjarmasin, Indonesia</span>
+				<span class="location-rule" aria-hidden="true"></span>
+				<span>{t('Available for projects', 'Terbuka untuk proyek')}</span>
 			</div>
 		</div>
-		<div class="hero-specimen reveal" aria-label="Sabil Ahmad developer specimen">
-			<div class="specimen-head"><span>SA / 01</span><span>DEV</span></div>
-			<div class="specimen-center"><div class="specimen-mark" aria-hidden="true">S<span>A</span></div></div>
-			<div class="specimen-foot"><span>FLUTTER</span><span>NODE.JS</span></div>
+
+		<div class="hero-copy hero-reveal">
+			<p class="hero-kicker">Flutter <span>·</span> Node.js <span>·</span> Developer</p>
+			<h1 id="hero-title">
+				{t('Software made', 'Perangkat lunak')}
+				<em>{t('for real life.', 'untuk kehidupan nyata.')}</em>
+			</h1>
+			<div class="hero-signature" aria-label="Sabil Ahmad, Mobile and Web Developer">
+				<span class="signature-mark" aria-hidden="true">SA</span>
+				<span>
+					<strong>Sabil Ahmad</strong>
+					<small>{t('Mobile & Web Developer', 'Pengembang Mobile & Web')}</small>
+				</span>
+			</div>
+		</div>
+
+		<nav class="hero-socials hero-reveal" aria-label={t('Social profiles', 'Profil sosial')}>
+			<a href={contact.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">GH</a>
+			<a href={contact.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+			<a href={`mailto:${contact.email}`} aria-label="Email"><Mail size={15} aria-hidden="true" /></a>
+		</nav>
+
+		<div class="hero-bottom hero-reveal">
+			<a class="hero-cta" href="#projects">
+				<span>{t('Explore selected work', 'Lihat proyek pilihan')}</span>
+				<span class="hero-cta-icon" aria-hidden="true">↗</span>
+			</a>
 		</div>
 	</div>
 </section>
 
 <style>
-	.hero { position: relative; min-height: calc(100svh - 72px); display: flex; align-items: center; overflow: hidden; border-bottom: 1px solid var(--color-line); }
-	.hero-grid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(280px, .62fr); gap: clamp(2rem, 7vw, 7rem); align-items: end; padding-block: clamp(4rem, 10vh, 8rem); }
-	.hero-meta { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-bottom: 1.2rem; border-bottom: 1px solid var(--color-line); font: 500 .72rem var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--color-muted); }
-	.availability { display: flex; align-items: center; gap: .55rem; color: var(--color-deep-navy); }
-	.availability::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--color-ocean-blue); }
-	.hero-kicker { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.5rem; font-size: .9rem; color: var(--color-muted); }
-	.hero-kicker::before { content: ""; width: 48px; height: 2px; background: var(--color-ocean-blue); }
-	h1 { max-width: 9.5ch; font: 800 clamp(3.7rem, 7.8vw, 8.1rem)/.82 var(--font-display); letter-spacing: -.075em; }
-	h1 em { font-family: var(--font-editorial); font-weight: 500; color: var(--color-ocean-blue); }
-	.hero-summary { max-width: 38rem; margin-top: 2.2rem; color: var(--color-muted); font-size: clamp(1.05rem, 1.5vw, 1.22rem); }
-	.hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 2rem; }
-	.button { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; border: 1px solid var(--color-deep-navy); border-radius: 2px; padding: .75rem 1.15rem; background: transparent; font-size: .88rem; font-weight: 700; transition: transform var(--duration) var(--ease-out), background var(--duration), color var(--duration); }
-	.button-primary { background: var(--color-ocean-blue); border-color: var(--color-ocean-blue); color: #FAFAFA; }
-	.button:hover { transform: translateY(-2px); }
-	.button-primary:hover { background: var(--color-deep-navy); border-color: var(--color-deep-navy); }
-	.hero-specimen { aspect-ratio: .88/1; max-height: 520px; display: grid; grid-template-rows: auto 1fr auto; border: 1px solid var(--color-deep-navy); background: var(--color-ice-blue); color: var(--color-deep-navy); }
-	.specimen-head, .specimen-foot { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; font: 500 .68rem var(--font-mono); text-transform: uppercase; }
-	.specimen-head { border-bottom: 1px solid var(--color-line); }
-	.specimen-foot { border-top: 1px solid var(--color-line); }
-	.specimen-center { position: relative; display: grid; place-items: center; overflow: hidden; }
-	.specimen-center::before, .specimen-center::after { content: ""; position: absolute; border: 1px solid var(--color-ocean-blue); }
-	.specimen-center::before { width: 70%; aspect-ratio: 1; border-radius: 50%; }
-	.specimen-center::after { width: 46%; height: 46%; transform: rotate(45deg); }
-	.specimen-mark { position: relative; z-index: 1; font: 800 clamp(4.5rem, 8vw, 8rem)/1 var(--font-display); letter-spacing: -.12em; }
-	.specimen-mark span { color: var(--color-ocean-blue); }
+	.hero {
+		position: relative;
+		min-height: 100svh;
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+		isolation: isolate;
+		color: #FFFFFF;
+		background: #235FC6;
+	}
+
+	.hero-atmosphere {
+		position: absolute;
+		z-index: -1;
+		inset: -8%;
+		background:
+			radial-gradient(ellipse at 18% 8%, rgba(226, 240, 255, 0.72) 0, rgba(190, 219, 255, 0.45) 16%, transparent 40%),
+			radial-gradient(ellipse at 20% 68%, rgba(75, 148, 255, 0.92) 0, transparent 44%),
+			radial-gradient(ellipse at 78% 68%, rgba(44, 149, 216, 0.88) 0, transparent 39%),
+			radial-gradient(ellipse at 82% 10%, rgba(12, 40, 83, 0.92) 0, transparent 38%),
+			linear-gradient(135deg, #86BDFF 0%, #3476DC 40%, #16417E 76%, #1D6CA7 100%);
+		transform: scale(1.04);
+	}
+
+	.hero-atmosphere::after {
+		position: absolute;
+		inset: 0;
+		content: "";
+		opacity: 0.13;
+		background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+		mix-blend-mode: soft-light;
+		pointer-events: none;
+	}
+
+	.hero-inner {
+		position: relative;
+		width: min(var(--container), calc(100% - 3rem));
+		min-height: 100svh;
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		align-items: center;
+		margin-inline: auto;
+		padding-block: 5.5rem 2.75rem;
+	}
+
+	.hero-top {
+		display: flex;
+		justify-content: flex-start;
+		padding-top: 0.4rem;
+	}
+
+	.hero-location {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.4rem 0.8rem;
+		border: 1px solid rgba(255, 255, 255, 0.28);
+		border-radius: 999px;
+		background: rgba(12, 34, 74, 0.32);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
+		color: rgba(255, 255, 255, 0.96);
+		font: 500 0.68rem var(--font-mono);
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.location-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #FFFFFF;
+		box-shadow: 0 0 10px rgba(255, 255, 255, 0.95);
+	}
+
+	.location-rule {
+		width: 1px;
+		height: 12px;
+		background: rgba(255, 255, 255, 0.42);
+	}
+
+	.hero-copy {
+		justify-self: center;
+		width: min(900px, 100%);
+		text-align: center;
+		padding-block: 2rem;
+	}
+
+	.hero-kicker {
+		display: flex;
+		justify-content: center;
+		gap: 0.55rem;
+		margin-bottom: 0.95rem;
+		color: rgba(255, 255, 255, 0.88);
+		font: 500 0.7rem var(--font-mono);
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	h1 {
+		display: grid;
+		justify-items: center;
+		font: 600 clamp(3.2rem, 7vw, 6.15rem)/1.06 var(--font-display);
+		letter-spacing: -0.065em;
+		text-wrap: balance;
+		text-shadow: 0 10px 34px rgba(10, 28, 62, 0.18);
+	}
+
+	h1 em {
+		display: block;
+		margin-top: 0.03em;
+		font-family: var(--font-editorial);
+		font-weight: 400;
+		font-style: italic;
+		letter-spacing: -0.03em;
+	}
+
+	.hero-signature {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7rem;
+		margin-top: 1.5rem;
+		text-align: left;
+	}
+
+	.signature-mark {
+		width: 38px;
+		height: 38px;
+		display: grid;
+		place-items: center;
+		border: 1px solid rgba(255, 255, 255, 0.58);
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.16);
+		font: 500 0.68rem var(--font-mono);
+	}
+
+	.hero-signature strong,
+	.hero-signature small {
+		display: block;
+	}
+
+	.hero-signature strong {
+		font: 600 0.72rem var(--font-display);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.hero-signature small {
+		margin-top: 0.15rem;
+		color: rgba(255, 255, 255, 0.78);
+		font: 500 0.6rem var(--font-mono);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.hero-socials {
+		position: absolute;
+		right: 0;
+		top: 50%;
+		display: grid;
+		gap: 0.4rem;
+		transform: translateY(-50%);
+	}
+
+	.hero-socials a {
+		width: 38px;
+		height: 38px;
+		display: grid;
+		place-items: center;
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-radius: 50%;
+		background: rgba(12, 34, 74, 0.16);
+		color: #FFFFFF;
+		font: 600 0.78rem var(--font-display);
+		transition: background-color var(--duration), border-color var(--duration), transform var(--duration) var(--ease-out);
+	}
+
+	.hero-socials a:hover {
+		border-color: rgba(255, 255, 255, 0.48);
+		background: rgba(255, 255, 255, 0.18);
+		transform: translateY(-1px);
+	}
+
+	.hero-bottom {
+		display: flex;
+		justify-content: center;
+	}
+
+	.hero-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7rem;
+		min-height: 52px;
+		padding: 0.42rem 0.46rem 0.42rem 1.15rem;
+		border: 1px solid rgba(255, 255, 255, 0.42);
+		border-radius: 16px;
+		background: rgba(12, 34, 74, 0.22);
+		box-shadow:
+			0 12px 30px -16px rgba(5, 17, 35, 0.65),
+			inset 0 1px rgba(255, 255, 255, 0.28);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
+		font-size: 0.84rem;
+		font-weight: 600;
+		transition: background-color var(--duration), border-color var(--duration), transform var(--duration) var(--ease-out);
+	}
+
+	.hero-cta:hover {
+		background: rgba(255, 255, 255, 0.2);
+		border-color: rgba(255, 255, 255, 0.65);
+		transform: translateY(-2px);
+	}
+
+	.hero-cta-icon {
+		width: 36px;
+		height: 36px;
+		display: grid;
+		place-items: center;
+		border-radius: 11px;
+		background: #FFFFFF;
+		color: #121823;
+		font-size: 1rem;
+		transition: transform var(--duration) var(--ease-out);
+	}
+
+	.hero-cta:hover .hero-cta-icon {
+		transform: translate(1px, -1px);
+	}
 
 	@media (max-width: 860px) {
-		.hero-grid { grid-template-columns: 1fr; }
-		.hero-specimen { width: min(420px, 100%); max-height: 420px; justify-self: end; }
+		.hero-inner {
+			width: calc(100% - 2rem);
+			padding-block: 5.25rem 2.25rem;
+		}
 	}
+
 	@media (max-width: 600px) {
-		.hero { min-height: auto; }
-		.hero-grid { padding-block: 2.5rem 3.5rem; }
-		.hero-meta { align-items: flex-start; }
-		h1 { font-size: clamp(3.2rem, 16vw, 5.4rem); }
-		.hero-summary { font-size: 1rem; }
-		.hero-actions .button { flex: 1 1 150px; }
-		.hero-specimen { width: 100%; max-height: 360px; }
+		.hero-inner {
+			padding-block: 5rem 2rem;
+		}
+
+		.hero-top {
+			justify-content: center;
+		}
+
+		.hero-location {
+			gap: 0.45rem;
+			padding: 0.36rem 0.65rem;
+			font-size: 0.58rem;
+		}
+
+		h1 {
+			font-size: clamp(2.55rem, 11vw, 4.2rem);
+		}
+
+		.hero-socials {
+			right: 0;
+			top: auto;
+			bottom: 6.2rem;
+			transform: none;
+			gap: 0.25rem;
+		}
+
+		.hero-socials a {
+			width: 34px;
+			height: 34px;
+			font-size: 0.72rem;
+		}
+
+		.hero-cta {
+			min-height: 48px;
+		}
+
+		.hero-cta-icon {
+			width: 34px;
+			height: 34px;
+		}
 	}
 </style>
