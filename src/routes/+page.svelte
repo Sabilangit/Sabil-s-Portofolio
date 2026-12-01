@@ -31,7 +31,7 @@
 		'@context': 'https://schema.org',
 		'@type': 'Person',
 		name: 'Sabil Ahmad',
-		url: 'https://sabilangit.github.io',
+		url: 'https://sabilangit.github.io/Sabil-s-Portofolio/',
 		sameAs: [contact.github, contact.linkedin],
 		jobTitle: 'Software Developer',
 		address: {

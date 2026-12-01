@@ -11,6 +11,13 @@ export type ProjectImage = {
 	height: number;
 };
 
+export type ProjectCaseStudy = {
+	problem: L;
+	approach: L;
+	highlights: L[];
+	outcome: L;
+};
+
 export type Project = {
 	index: string;
 	name: string;
@@ -25,6 +32,7 @@ export type Project = {
 	image: ProjectImage;
 	detail?: ProjectImage;
 	gallery?: ProjectImage[];
+	caseStudy: ProjectCaseStudy;
 	layout: 'wide' | 'offset' | 'full';
 };
 
@@ -51,6 +59,34 @@ export const projects: Project[] = [
 			width: 1024,
 			height: 576
 		},
+		caseStudy: {
+			problem: {
+				en: 'In university group assignments, uneven effort is difficult to document objectively — active members carry the workload while lecturers only see names listed on the final cover.',
+				id: 'Pada tugas kelompok perkuliahan, ketimpangan kontribusi sulit dibuktikan secara objektif — anggota aktif menanggung beban kerja sementara dosen hanya melihat daftar nama di halaman sampul.'
+			},
+			approach: {
+				en: 'Built a full-stack web application that pairs weighted task assignments with proof-backed progress logs, anonymous peer reviews, and an explainable 40/20/40 score recommendation.',
+				id: 'Membangun aplikasi web full-stack yang menggabungkan pembagian tugas berbobot, catatan progres beserta bukti, penilaian rekan anonim, dan rekomendasi skor transparan 40/20/40.'
+			},
+			highlights: [
+				{
+					en: 'Transparent 40/20/40 scoring model (40% weighted tasks, 20% timeliness, 40% anonymous peer review).',
+					id: 'Model skor transparan 40/20/40 (40% tugas berbobot, 20% ketepatan waktu, 40% penilaian rekan anonim).'
+				},
+				{
+					en: 'Exportable PDF and Excel contribution reports so lecturers can review evidence while retaining final grading control.',
+					id: 'Laporan kontribusi dapat diunduh dalam format PDF dan Excel agar dosen bisa meninjau bukti sambil tetap memegang keputusan nilai akhir.'
+				},
+				{
+					en: 'Built end-to-end with Express, Firestore, Cloudinary media proofs, and Dockerized deployment.',
+					id: 'Dikembangkan menyeluruh dengan Express, Firestore, bukti media Cloudinary, dan deployment berbasis Docker.'
+				}
+			],
+			outcome: {
+				en: 'Live demo deployed online and actively refined with focus on clear contribution reporting for students, team leads, and lecturers.',
+				id: 'Demo live sudah online dan terus disempurnakan dengan fokus pada laporan kontribusi yang jelas bagi mahasiswa, ketua kelompok, dan dosen.'
+			}
+		},
 		layout: 'full'
 	},
 	{
@@ -74,6 +110,34 @@ export const projects: Project[] = [
 			width: 1024,
 			height: 576
 		},
+		caseStudy: {
+			problem: {
+				en: 'Children with special needs often face barriers recognizing Rupiah coin and banknote values and expressing payment amounts independently during real-world transactions.',
+				id: 'Anak berkebutuhan khusus sering mengalami hambatan dalam mengenali nominal uang koin maupun kertas Rupiah serta menyampaikan jumlah pembayaran secara mandiri saat bertransaksi.'
+			},
+			approach: {
+				en: 'Designed a calm, low-clutter Android interface organized into three focused modes — Mengenal Uang, Transaksi Uang, and Minta Uang — pairing large visuals with instant voice playback.',
+				id: 'Merancang antarmuka Android yang tenang dan minim gangguan dalam tiga mode terfokus — Mengenal Uang, Transaksi Uang, dan Minta Uang — memadukan visual besar dengan pemutaran suara langsung.'
+			},
+			highlights: [
+				{
+					en: 'Covers 9 Rupiah coin and banknote denominations from Rp500 to Rp100.000 with interactive spoken cues.',
+					id: 'Mencakup 9 nominal uang koin dan kertas dari Rp500 hingga Rp100.000 lengkap dengan audio interaktif.'
+				},
+				{
+					en: 'One-tap spoken transaction phrases so children can communicate directly when buying items.',
+					id: 'Kalimat suara sekali ketuk agar anak dapat berkomunikasi langsung saat hendak membeli sesuatu.'
+				},
+				{
+					en: 'Built with Material 3 components and reliable local audio playback tailored for everyday accessibility.',
+					id: 'Dibangun dengan komponen Material 3 dan pemutaran audio lokal yang andal untuk aksesibilitas sehari-hari.'
+				}
+			],
+			outcome: {
+				en: 'Completed and handed over directly to the client as an accessible Android learning and transaction companion.',
+				id: 'Selesai dibangun dan diserahkan langsung ke klien sebagai aplikasi bantu belajar dan transaksi Android yang aksesibel.'
+			}
+		},
 		layout: 'wide'
 	},
 	{
@@ -96,6 +160,34 @@ export const projects: Project[] = [
 			},
 			width: 1024,
 			height: 576
+		},
+		caseStudy: {
+			problem: {
+				en: 'Children who struggle with verbal expression need an immediate, familiar communication aid at home that works reliably without depending on internet connectivity.',
+				id: 'Anak yang kesulitan berkomunikasi secara verbal membutuhkan alat bantu yang cepat dan akrab di rumah, serta selalu bisa digunakan tanpa bergantung pada koneksi internet.'
+			},
+			approach: {
+				en: 'Created an offline-first Android AAC app structured around 8 daily need categories with large visual cards, parent-recorded voice clips, and a PIN-protected Parent Area for customization.',
+				id: 'Membuat aplikasi AAC Android offline-first berisi 8 kategori kebutuhan harian dengan kartu gambar besar, rekaman suara orang tua, serta Area Orang Tua ber-PIN untuk kustomisasi.'
+			},
+			highlights: [
+				{
+					en: '8 everyday categories (eating, drinking, bathing, toilet, playing, shopping, sick, studying) accessible in one tap.',
+					id: '8 kategori harian (makan, minum, mandi, toilet, bermain, belanja, sakit, dan belajar) yang bisa dipilih sekali sentuh.'
+				},
+				{
+					en: 'PIN-locked Parent Area allowing parents to add their own photos (with cropping) and record personal voice prompts directly on the device.',
+					id: 'Area Orang Tua ber-PIN agar orang tua dapat menambah foto sendiri (dengan crop) dan merekam suara langsung di perangkat.'
+				},
+				{
+					en: '100% offline local persistence using SQLite so cards and recordings stay fast and private.',
+					id: 'Penyimpanan lokal 100% offline menggunakan SQLite agar kartu dan rekaman tetap cepat serta terjaga privasinya.'
+				}
+			],
+			outcome: {
+				en: 'Delivered to the client as a complete offline Android communication tool ready for daily family use.',
+				id: 'Diserahkan ke klien sebagai aplikasi komunikasi Android offline yang siap digunakan dalam keseharian keluarga.'
+			}
 		},
 		layout: 'offset'
 	}
