@@ -1,36 +1,46 @@
+/*
+ * Coastal Horizon — Palette 1: Coastal Indigo & Mist
+ */
 :root {
-	--color-soft-white: #FEFEFF;
+	--color-bg: #F7F9FC;
+	--color-bg-secondary: #EDF1F7;
+	--color-text: #0F172A;
+	--color-text-muted: #4B596E;
+	--color-accent: #1D4ED8;
+	--color-accent-hover: #1E40AF;
+	--color-accent-tint: #DCE7FF;
 	--color-surface: #FFFFFF;
-	--color-ice-blue: #EEF3FC;
-	--color-ocean-blue: #2466D7;
-	--color-cobalt-blue: #3E78E2;
-	--color-sky-blue: #3E86FF;
-	--color-deep-navy: #121823;
-	--color-muted: #566273;
-	--color-line: rgba(18, 24, 35, 0.12);
-	--color-line-strong: rgba(18, 24, 35, 0.2);
+	--color-navy: #0B1221;
+	--color-navy-elevated: #111B30;
+	--color-border: #D8E0EC;
+	--color-border-strong: #B8C6DA;
 
 	--font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
 	--font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
 	--font-editorial: "Newsreader", Georgia, serif;
 	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-	--container: 1180px;
+	--container: 1200px;
+	--radius-sm: 10px;
+	--radius-md: 16px;
+	--radius-lg: 20px;
 	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 	--duration: 220ms;
-	--duration-slow: 520ms;
+	--duration-slow: 560ms;
 }
 
 [data-theme='dark'] {
-	--color-soft-white: #101824;
-	--color-surface: #152033;
-	--color-ice-blue: #192942;
-	--color-ocean-blue: #5B97FF;
-	--color-cobalt-blue: #234E9E;
-	--color-sky-blue: #5B97FF;
-	--color-deep-navy: #F1F5FB;
-	--color-muted: #A9B6CA;
-	--color-line: rgba(241, 245, 251, 0.14);
-	--color-line-strong: rgba(241, 245, 251, 0.26);
+	--color-bg: #0B1221;
+	--color-bg-secondary: #10192D;
+	--color-text: #F1F5FB;
+	--color-text-muted: #A3B3CA;
+	--color-accent: #60A5FA;
+	--color-accent-hover: #93C5FD;
+	--color-accent-tint: rgba(96, 165, 250, 0.16);
+	--color-surface: #131E34;
+	--color-navy: #080E1A;
+	--color-navy-elevated: #0E172A;
+	--color-border: rgba(216, 224, 236, 0.14);
+	--color-border-strong: rgba(216, 224, 236, 0.26);
 	color-scheme: dark;
 }
