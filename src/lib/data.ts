@@ -144,8 +144,8 @@ export const processSteps = [
 export const journey = [
 	{
 		tag: { en: 'Foundation', id: 'Fondasi' },
-		title: { en: 'Information Technology at UIN Antasari Banjarmasin', id: 'Teknologi Informasi di UIN Antasari Banjarmasin' },
-		body: { en: 'Studying IT in Banjarmasin, South Kalimantan — the base for everything below.', id: 'Belajar TI di Banjarmasin, Kalimantan Selatan — dasar dari semua yang ada di bawah.' }
+		title: { en: 'Information Technology at UIN Antasari', id: 'Teknologi Informasi di UIN Antasari' },
+		body: { en: 'Studying IT in Banjarbaru, South Kalimantan — the base for everything below.', id: 'Belajar TI di Banjarbaru, Kalimantan Selatan — dasar dari semua yang ada di bawah.' }
 	},
 	{
 		tag: { en: 'Shipped', id: 'Rilis' },

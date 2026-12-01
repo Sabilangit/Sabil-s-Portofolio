@@ -36,7 +36,7 @@
 		jobTitle: 'Software Developer',
 		address: {
 			'@type': 'PostalAddress',
-			addressLocality: 'Banjarmasin',
+			addressLocality: 'Banjarbaru',
 			addressRegion: 'South Kalimantan',
 			addressCountry: 'ID'
 		}
@@ -48,7 +48,7 @@
 		let revealObserver: IntersectionObserver | undefined;
 		let checkVisible: (() => void) | undefined;
 
-		// Live Banjarmasin (WITA / UTC+8) clock for Contact status note
+		// Live Banjarbaru (WITA / UTC+8) clock for Contact status note
 		const fmt = new Intl.DateTimeFormat('en-GB', {
 			timeZone: 'Asia/Makassar',
 			hour: '2-digit',
@@ -191,7 +191,7 @@
 					<dl class="about-facts">
 						<div class="fact">
 							<dt>{t('Based', 'Domisili')}</dt>
-							<dd>Banjarmasin, ID</dd>
+							<dd>Banjarbaru, ID</dd>
 						</div>
 						<div class="fact">
 							<dt>{t('Study', 'Studi')}</dt>
@@ -328,7 +328,7 @@
 						<span>{t('Available for projects', 'Terbuka untuk proyek')}</span>
 						<span class="status-sep" aria-hidden="true">·</span>
 						<span class="status-time">
-							Banjarmasin {#if witaTime}{witaTime} WITA{:else}WITA (UTC+8){/if}
+							Banjarbaru {#if witaTime}{witaTime} WITA{:else}WITA (UTC+8){/if}
 						</span>
 					</p>
 
@@ -392,7 +392,7 @@
 			<div class="wrap footer-inner">
 				<div class="footer-brand">
 					<span class="footer-mark" aria-hidden="true">SA</span>
-					<span>© 2026 Sabil Ahmad · Banjarmasin, Indonesia</span>
+					<span>© 2026 Sabil Ahmad · Banjarbaru, Indonesia</span>
 				</div>
 				<nav class="footer-links" aria-label={t('Footer links', 'Tautan footer')}>
 					<a

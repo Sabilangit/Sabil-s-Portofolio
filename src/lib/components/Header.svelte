@@ -166,7 +166,7 @@
 			<span class="avail-dot" aria-hidden="true"></span>
 			{t('Available for projects', 'Terbuka untuk proyek')}
 		</span>
-		<span class="mobile-loc">Banjarmasin · WITA</span>
+		<span class="mobile-loc">Banjarbaru · WITA</span>
 	</div>
 
 	{#each navItems as item, idx}

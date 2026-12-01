@@ -34,7 +34,7 @@
 			<span class="status-dot" aria-hidden="true"></span>
 			<span>{t('Available', 'Terbuka')}</span>
 			<span class="status-sep" aria-hidden="true">·</span>
-			<span>Banjarmasin</span>
+			<span>Banjarbaru</span>
 			{#if witaTime}
 				<span class="status-time">
 					<span class="status-sep" aria-hidden="true">·</span>
