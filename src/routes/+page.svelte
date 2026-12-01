@@ -4,6 +4,7 @@
 	import { asset } from '$app/paths';
 	import Header from '#lib/components/Header.svelte';
 	import Hero from '#lib/components/Hero.svelte';
+	import Preloader from '#lib/components/Preloader.svelte';
 	import ProjectRail from '#lib/components/ProjectRail.svelte';
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
 	import { projects, toolkit, processSteps, contact } from '#lib/data';
@@ -13,6 +14,13 @@
 	let copied = $state(false);
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 	let witaTime = $state('');
+	let introReady = false;
+	let triggerHeroReveal: (() => void) | undefined;
+
+	function handleIntroDone() {
+		introReady = true;
+		triggerHeroReveal?.();
+	}
 
 	function loc(obj: { en: string; id: string }) {
 		return ui.lang === 'id' ? obj.id : obj.en;
@@ -135,14 +143,31 @@
 				destroyLenis = cleanupLenis;
 
 				ctx = gsap.context(() => {
-					gsap.from('.hero-reveal', {
-						y: 16,
-						opacity: 0,
-						duration: 0.72,
-						stagger: 0.09,
-						ease: 'power3.out',
-						clearProps: 'transform,opacity'
-					});
+					const heroNodes = Array.from(document.querySelectorAll<HTMLElement>('.hero-reveal'));
+					const playHero = () => {
+						gsap.fromTo(
+							heroNodes,
+							{ y: 16, opacity: 0 },
+							{
+								y: 0,
+								opacity: 1,
+								duration: 0.72,
+								stagger: 0.09,
+								ease: 'power3.out',
+								clearProps: 'transform,opacity'
+							}
+						);
+					};
+
+					if (introReady || !document.documentElement.classList.contains('has-preloader')) {
+						playHero();
+					} else {
+						gsap.set(heroNodes, { y: 16, opacity: 0 });
+						triggerHeroReveal = () => {
+							playHero();
+							triggerHeroReveal = undefined;
+						};
+					}
 
 					// Subtle atmospheric coastal horizon drift on Hero scroll
 					gsap.to('.hero-orb', {
@@ -226,6 +251,7 @@
 	{@html `<script type="application/ld+json">${jsonLd}<\/script>`}
 </svelte:head>
 
+<Preloader onDone={handleIntroDone} />
 <a class="skip-link" href="#main">{t('Skip to content', 'Lewati ke konten utama')}</a>
 <Header />
 

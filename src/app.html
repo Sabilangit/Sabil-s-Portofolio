@@ -17,6 +17,12 @@
 					document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0B1221');
 				}
 				if (localStorage.getItem('lang') === 'id') document.documentElement.lang = 'id';
+				if (
+					!sessionStorage.getItem('sabil_intro_seen') &&
+					!window.matchMedia('(prefers-reduced-motion: reduce)').matches
+				) {
+					document.documentElement.classList.add('has-preloader');
+				}
 			} catch (e) {}
 		</script>
 		%sveltekit.head%
