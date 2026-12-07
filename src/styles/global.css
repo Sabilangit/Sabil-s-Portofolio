@@ -157,3 +157,81 @@ section[id] {
 		transition-duration: 0.01ms !important;
 	}
 }
+
+/* Clean, ink-friendly layout when recruiters print or Save as PDF */
+@media print {
+	@page {
+		margin: 14mm;
+	}
+
+	body {
+		background: #FFFFFF !important;
+		color: #0F172A !important;
+		overflow: visible !important;
+	}
+
+	.topbar,
+	.mobile-menu,
+	.preloader,
+	.skip-link,
+	.rail-controls,
+	.hero-atmosphere,
+	.hero-orb,
+	.hero-dissolve,
+	.closing-dissolve,
+	.closing-aura,
+	.closing-glow,
+	.footer-top,
+	.case-backdrop {
+		display: none !important;
+	}
+
+	.will-reveal,
+	.hero-reveal {
+		opacity: 1 !important;
+		transform: none !important;
+	}
+
+	.hero,
+	.closing-chapter {
+		background: #FFFFFF !important;
+		color: #0F172A !important;
+		min-height: 0 !important;
+	}
+
+	.hero *,
+	.closing-chapter * {
+		color: #0F172A !important;
+		border-color: #CBD5E1 !important;
+		background: transparent !important;
+		box-shadow: none !important;
+	}
+
+	.section,
+	.projects-section,
+	.toolkit-section,
+	.process-section,
+	.contact-section {
+		padding-block: 1.5rem !important;
+		background: #FFFFFF !important;
+	}
+
+	.projects-rail {
+		display: grid !important;
+		grid-template-columns: 1fr !important;
+		overflow: visible !important;
+	}
+
+	.project-card,
+	.tool-card,
+	.facts-card,
+	.process-step {
+		break-inside: avoid;
+		page-break-inside: avoid;
+		box-shadow: none !important;
+	}
+
+	.tool-chip img {
+		filter: none !important;
+	}
+}
