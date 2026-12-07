@@ -62,7 +62,6 @@ npm run preview
 ├── .vscode             # pengaturan editor
 ├── src                 # source code (komponen & halaman)
 ├── static              # aset statis (gambar, ikon, dll.)
-├── index.html
 ├── vite.config.ts
 └── package.json
 ```
