@@ -6,7 +6,6 @@ export type AssetPath = Parameters<typeof asset>[0];
 export type ProjectImage = {
 	src: AssetPath;
 	alt: L;
-	label?: L;
 	width: number;
 	height: number;
 };
@@ -30,10 +29,7 @@ export type Project = {
 	demo?: string;
 	/** Real assets taken from the project's own repository / live demo. */
 	image: ProjectImage;
-	detail?: ProjectImage;
-	gallery?: ProjectImage[];
 	caseStudy: ProjectCaseStudy;
-	layout: 'wide' | 'offset' | 'full';
 };
 
 export const projects: Project[] = [
@@ -86,8 +82,7 @@ export const projects: Project[] = [
 				en: 'Live demo deployed online and actively refined with focus on clear contribution reporting for students, team leads, and lecturers.',
 				id: 'Live demo sudah online dan terus disempurnakan agar laporan kontribusi makin jelas untuk mahasiswa, ketua kelompok, dan dosen.'
 			}
-		},
-		layout: 'full'
+		}
 	},
 	{
 		index: '02',
@@ -137,8 +132,7 @@ export const projects: Project[] = [
 				en: 'Completed and handed over directly to the client as an accessible Android learning and transaction companion.',
 				id: 'Selesai dikerjakan dan diserahkan ke klien sebagai aplikasi bantu belajar serta transaksi Android yang ramah pengguna.'
 			}
-		},
-		layout: 'wide'
+		}
 	},
 	{
 		index: '03',
@@ -188,8 +182,7 @@ export const projects: Project[] = [
 				en: 'Delivered to the client as a complete offline Android communication tool ready for daily family use.',
 				id: 'Diserahkan ke klien sebagai aplikasi komunikasi Android offline yang siap dipakai sehari-hari di rumah.'
 			}
-		},
-		layout: 'offset'
+		}
 	}
 ];
 
@@ -222,13 +215,18 @@ export const toolkit: ToolkitGroup[] = [
 	},
 	{
 		label: { en: 'Frontend', id: 'Frontend' },
-		note: { en: 'Plain, fast interfaces without heavy frameworks.', id: 'Antarmuka yang ringan dan cepat tanpa kerumitan berlebih.' },
+		note: {
+			en: 'Fast, clean interfaces built with modern web standards, TypeScript, and SvelteKit.',
+			id: 'Antarmuka yang ringan, rapi, dan cepat dengan standar web modern, TypeScript, serta SvelteKit.'
+		},
 		items: [
 			{ name: 'HTML', icon: 'icons/html.svg' },
 			{ name: 'CSS', icon: 'icons/css.svg' },
-			{ name: 'JavaScript', icon: 'icons/javascript.svg' }
+			{ name: 'JavaScript', icon: 'icons/javascript.svg' },
+			{ name: 'TypeScript', icon: 'icons/typescript.svg' },
+			{ name: 'SvelteKit', icon: 'icons/svelte.svg' }
 		],
-		usedIn: ['KontribusiQ']
+		usedIn: ['KontribusiQ', 'Portfolio']
 	},
 	{
 		label: { en: 'Backend', id: 'Backend' },
@@ -263,40 +261,8 @@ export const processSteps = [
 	{ en: ['Ship', 'Document, deliver, and improve from feedback.'], id: ['Ship', 'Merapikan dokumentasi, menyerahkan hasil, lalu menyempurnakannya dari masukan.'] }
 ] as const;
 
-/**
- * Journey — milestones taken from the portfolio's own content.
- * Deliberately undated: no dates exist in the source material.
- */
-export const journey = [
-	{
-		tag: { en: 'Foundation', id: 'Fondasi' },
-		title: { en: 'Information Technology at UIN Antasari', id: 'Teknologi Informasi di UIN Antasari' },
-		body: { en: 'Studying IT in Banjarbaru, South Kalimantan — the base for everything below.', id: 'Belajar TI di Banjarbaru, Kalimantan Selatan — dasar dari semua yang ada di bawah.' }
-	},
-	{
-		tag: { en: 'Shipped', id: 'Rilis' },
-		title: { en: 'MUSA delivered to a client', id: 'MUSA diserahkan ke klien' },
-		body: { en: 'First Android app with a real client, built for children with special needs. Accessibility from day one.', id: 'Aplikasi Android pertama untuk klien nyata, dibuat untuk anak berkebutuhan khusus. Aksesibilitas sejak hari pertama.' }
-	},
-	{
-		tag: { en: 'Shipped', id: 'Rilis' },
-		title: { en: 'KOMPAK delivered to a client', id: 'KOMPAK diserahkan ke klien' },
-		body: { en: 'Fully offline communication app — SQLite storage, voice recording and camera integration.', id: 'Aplikasi komunikasi offline penuh — penyimpanan SQLite, rekam suara, dan integrasi kamera.' }
-	},
-	{
-		tag: { en: 'Building', id: 'Membangun' },
-		title: { en: 'KontribusiQ, as sole developer', id: 'KontribusiQ, sebagai pengembang tunggal' },
-		body: { en: 'A Node.js web app with Express, Firestore, Cloudinary and Docker. Live demo online, still in progress.', id: 'Aplikasi web Node.js dengan Express, Firestore, Cloudinary, dan Docker. Demo live sudah online, masih dikembangkan.' }
-	},
-	{
-		tag: { en: 'Now learning', id: 'Sedang belajar' },
-		title: { en: 'Backend security patterns & testing', id: 'Pola keamanan backend & pengujian' },
-		body: { en: 'Making what I build harder to break and easier to trust.', id: 'Membuat yang saya bangun lebih sulit rusak dan lebih mudah dipercaya.' }
-	}
-];
-
 export const contact = {
-	email: 'sabilahmadd@gmail.com',
+	email: 'sabilahmaddd@gmail.com',
 	github: 'https://github.com/Sabilangit',
 	linkedin: 'https://www.linkedin.com/in/sabil-ahmad-9a8113451'
 };

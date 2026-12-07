@@ -8,14 +8,22 @@
 	import ProjectRail from '#lib/components/ProjectRail.svelte';
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
 	import { projects, toolkit, processSteps, contact } from '#lib/data';
+	import { clock, useWitaClock } from '#lib/clock.svelte';
 	import { initSmoothScroll } from '#lib/scroll';
 	import { ui, t } from '#lib/ui.svelte';
 
 	let copied = $state(false);
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
-	let witaTime = $state('');
 	let introReady = false;
 	let triggerHeroReveal: (() => void) | undefined;
+	let projectRail: { focusProject: (index: string) => boolean } | undefined;
+
+	function handleProjectJump(event: MouseEvent, projectIndex: string) {
+		if (projectRail?.focusProject(projectIndex)) {
+			event.preventDefault();
+			history.replaceState(null, '', `#project-${projectIndex}`);
+		}
+	}
 
 	function handleIntroDone() {
 		introReady = true;
@@ -59,18 +67,8 @@
 		let revealObserver: IntersectionObserver | undefined;
 		let checkVisible: (() => void) | undefined;
 
-		// Live Banjarbaru (WITA / UTC+8) clock for Contact status note
-		const fmt = new Intl.DateTimeFormat('en-GB', {
-			timeZone: 'Asia/Makassar',
-			hour: '2-digit',
-			minute: '2-digit',
-			hour12: false
-		});
-		const updateTime = () => {
-			witaTime = fmt.format(new Date());
-		};
-		updateTime();
-		const timeInterval = setInterval(updateTime, 30_000);
+		const stopClock = useWitaClock();
+		const hadPreloader = document.documentElement.classList.contains('has-preloader');
 
 		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -144,27 +142,23 @@
 
 				ctx = gsap.context(() => {
 					const heroNodes = Array.from(document.querySelectorAll<HTMLElement>('.hero-reveal'));
-					const playHero = () => {
-						gsap.fromTo(
-							heroNodes,
-							{ y: 16, opacity: 0 },
-							{
-								y: 0,
-								opacity: 1,
-								duration: 0.72,
-								stagger: 0.09,
-								ease: 'power3.out',
-								clearProps: 'transform,opacity'
-							}
-						);
-					};
-
-					if (introReady || !document.documentElement.classList.contains('has-preloader')) {
-						playHero();
-					} else {
+					// Only animate Hero entrance when unveiling from the first-visit preloader;
+					// on repeat visits Hero is already painted at opacity: 1 (avoids flash-to-invisible).
+					if (hadPreloader && !introReady) {
 						gsap.set(heroNodes, { y: 16, opacity: 0 });
 						triggerHeroReveal = () => {
-							playHero();
+							gsap.fromTo(
+								heroNodes,
+								{ y: 16, opacity: 0 },
+								{
+									y: 0,
+									opacity: 1,
+									duration: 0.72,
+									stagger: 0.09,
+									ease: 'power3.out',
+									clearProps: 'transform,opacity'
+								}
+							);
 							triggerHeroReveal = undefined;
 						};
 					}
@@ -193,11 +187,11 @@
 						}
 					});
 
-					// Staggered entrance for official Toolkit logo tiles per card
+					// Staggered entrance for official Toolkit chips per card
 					document.querySelectorAll<HTMLElement>('.tool-card').forEach((card) => {
-						const logos = card.querySelectorAll<HTMLElement>('.tool-logo');
-						if (!logos.length) return;
-						gsap.from(logos, {
+						const chips = card.querySelectorAll<HTMLElement>('.tool-chip');
+						if (!chips.length) return;
+						gsap.from(chips, {
 							y: 12,
 							opacity: 0,
 							duration: 0.48,
@@ -234,7 +228,7 @@
 
 		return () => {
 			alive = false;
-			clearInterval(timeInterval);
+			stopClock();
 			clearTimeout(copyTimer);
 			revealObserver?.disconnect();
 			if (checkVisible) {
@@ -287,15 +281,11 @@
 					<ul class="about-metrics" aria-label={t('Portfolio highlights', 'Ringkasan karya')}>
 						<li>
 							<strong>02</strong>
-							<span>{t('Shipped mobile client apps', 'Aplikasi mobile untuk klien')}</span>
+							<span>{t('Shipped Android client apps', 'Aplikasi Android untuk klien')}</span>
 						</li>
 						<li>
 							<strong>01</strong>
-							<span>{t('Active full-stack web app', 'Aplikasi web full-stack aktif')}</span>
-						</li>
-						<li>
-							<strong>05</strong>
-							<span>{t('Repeatable build stages', 'Tahap kerja yang terstruktur')}</span>
+							<span>{t('Live full-stack web app', 'Aplikasi web full-stack live')}</span>
 						</li>
 					</ul>
 				</div>
@@ -329,7 +319,7 @@
 	</section>
 
 	<!-- SELECTED WORKS: KontribusiQ Spotlight + MUSA & KOMPAK Paired Android Cards -->
-	<ProjectRail />
+	<ProjectRail bind:this={projectRail} />
 
 	<!-- TOOLKIT: Balanced Mineral-Mist Bento Grid -->
 	<section class="section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
@@ -364,25 +354,18 @@
 
 						<ul class="tool-list" aria-label={loc(group.label)}>
 							{#each group.items as item}
-								<li>
-									<button
-										type="button"
-										class="tool-logo"
-										aria-label={item.name}
-										title={item.name}
-										data-tooltip={item.name}
-									>
-										<img
-											src={asset(item.icon)}
-											alt=""
-											width="28"
-											height="28"
-											loading="lazy"
-											decoding="async"
-											class:invert-dark={item.invertDark}
-											class:brighten-dark={item.brightenDark}
-										/>
-									</button>
+								<li class="tool-chip">
+									<img
+										src={asset(item.icon)}
+										alt=""
+										width="20"
+										height="20"
+										loading="lazy"
+										decoding="async"
+										class:invert-dark={item.invertDark}
+										class:brighten-dark={item.brightenDark}
+									/>
+									<span>{item.name}</span>
 								</li>
 							{/each}
 						</ul>
@@ -394,9 +377,14 @@
 									{#each group.usedIn as projName, pIdx}
 										{@const target = projects.find((p) => p.name === projName)}
 										{#if target}
-											<a href={`#project-${target.index}`}>{projName}</a>{#if pIdx < group.usedIn.length - 1},&nbsp;{/if}
+											<a
+												href={`#project-${target.index}`}
+												onclick={(e) => handleProjectJump(e, target.index)}
+											>{projName}</a>{#if pIdx < group.usedIn.length - 1},&nbsp;{/if}
+										{:else if projName === 'Portfolio'}
+											<a href="#top">{t('This portfolio', 'Portofolio ini')}</a>{#if pIdx < group.usedIn.length - 1},&nbsp;{/if}
 										{:else}
-											{projName}
+											{projName}{#if pIdx < group.usedIn.length - 1},&nbsp;{/if}
 										{/if}
 									{/each}
 								</span>
@@ -462,7 +450,7 @@
 						<span>{t('Available for projects', 'Tersedia untuk proyek')}</span>
 						<span class="status-sep" aria-hidden="true">·</span>
 						<span class="status-time">
-							Banjarbaru {#if witaTime}{witaTime} WITA{:else}WITA (UTC+8){/if}
+							Banjarbaru {#if clock.wita}{clock.wita} WITA{:else}WITA (UTC+8){/if}
 						</span>
 					</p>
 
@@ -698,8 +686,9 @@
 
 	.about-metrics {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.25rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem;
+		max-width: 32rem;
 		margin-top: 2rem;
 		padding-top: 1.5rem;
 		border-top: 1px solid var(--color-border);
@@ -906,21 +895,23 @@
 	.tool-list {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.65rem;
-		padding-top: 0.2rem;
+		gap: 0.55rem;
+		padding-top: 0.25rem;
 	}
 
-	.tool-logo {
-		position: relative;
-		width: 52px;
-		height: 52px;
-		display: grid;
-		place-items: center;
-		padding: 0;
+	.tool-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 40px;
+		padding: 0.42rem 0.78rem 0.42rem 0.56rem;
 		border: 1px solid var(--color-border);
-		border-radius: 14px;
+		border-radius: 12px;
 		background: var(--color-bg);
-		cursor: default;
+		color: var(--color-text);
+		font-size: 0.82rem;
+		font-weight: 500;
+		line-height: 1.2;
 		transition:
 			transform var(--duration) var(--ease-out),
 			border-color var(--duration),
@@ -928,67 +919,37 @@
 			box-shadow var(--duration);
 	}
 
-	:global([data-theme='dark']) .tool-logo {
+	:global([data-theme='dark']) .tool-chip {
 		background: rgba(255, 255, 255, 0.04);
 	}
 
-	.tool-logo img {
-		width: 28px;
-		height: 28px;
+	.tool-chip img {
+		width: 20px;
+		height: 20px;
+		flex-shrink: 0;
 		object-fit: contain;
 		pointer-events: none;
 		transition: transform var(--duration) var(--ease-out);
 	}
 
-	:global([data-theme='dark']) .tool-logo img.invert-dark {
+	:global([data-theme='dark']) .tool-chip img.invert-dark {
 		filter: invert(1) brightness(1.08);
 	}
 
-	:global([data-theme='dark']) .tool-logo img.brighten-dark {
+	:global([data-theme='dark']) .tool-chip img.brighten-dark {
 		filter: brightness(1.45) saturate(1.15);
 	}
 
-	.tool-logo::after {
-		content: attr(data-tooltip);
-		position: absolute;
-		left: 50%;
-		bottom: calc(100% + 8px);
-		transform: translate(-50%, 4px);
-		padding: 0.28rem 0.58rem;
-		border-radius: 8px;
-		background: var(--color-navy);
-		color: #F7F9FC;
-		font: 500 0.66rem var(--font-mono);
-		letter-spacing: 0.02em;
-		white-space: nowrap;
-		pointer-events: none;
-		opacity: 0;
-		box-shadow: 0 10px 22px -12px rgba(4, 9, 20, 0.55);
-		transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
-		z-index: 4;
-	}
+	@media (hover: hover) {
+		.tool-chip:hover {
+			border-color: var(--color-border-strong);
+			transform: translateY(-2px);
+			box-shadow: 0 10px 20px -16px rgba(15, 23, 42, 0.36);
+		}
 
-	:global([data-theme='dark']) .tool-logo::after {
-		background: #F1F5FB;
-		color: #0B1221;
-	}
-
-	.tool-logo:hover,
-	.tool-logo:focus-visible {
-		border-color: var(--color-border-strong);
-		transform: translateY(-2px);
-		box-shadow: 0 12px 24px -18px rgba(15, 23, 42, 0.38);
-	}
-
-	.tool-logo:hover img,
-	.tool-logo:focus-visible img {
-		transform: scale(1.06);
-	}
-
-	.tool-logo:hover::after,
-	.tool-logo:focus-visible::after {
-		opacity: 1;
-		transform: translate(-50%, 0);
+		.tool-chip:hover img {
+			transform: scale(1.06);
+		}
 	}
 
 	.tool-used {

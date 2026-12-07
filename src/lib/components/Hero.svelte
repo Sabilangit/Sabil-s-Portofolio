@@ -2,25 +2,11 @@
 	import { onMount } from 'svelte';
 	import { ArrowUpRight } from '@lucide/svelte';
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
+	import { clock, useWitaClock } from '#lib/clock.svelte';
 	import { t } from '#lib/ui.svelte';
 	import { contact } from '#lib/data';
 
-	let witaTime = $state('');
-
-	onMount(() => {
-		const fmt = new Intl.DateTimeFormat('en-GB', {
-			timeZone: 'Asia/Makassar',
-			hour: '2-digit',
-			minute: '2-digit',
-			hour12: false
-		});
-		const update = () => {
-			witaTime = fmt.format(new Date());
-		};
-		update();
-		const id = setInterval(update, 30_000);
-		return () => clearInterval(id);
-	});
+	onMount(() => useWitaClock());
 </script>
 
 <section class="hero" id="top" aria-labelledby="hero-title">
@@ -35,10 +21,10 @@
 			<span>{t('Available', 'Tersedia')}</span>
 			<span class="status-sep" aria-hidden="true">·</span>
 			<span>Banjarbaru</span>
-			{#if witaTime}
+			{#if clock.wita}
 				<span class="status-time">
 					<span class="status-sep" aria-hidden="true">·</span>
-					{witaTime} WITA
+					{clock.wita} WITA
 				</span>
 			{/if}
 		</div>

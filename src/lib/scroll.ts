@@ -83,7 +83,9 @@ export async function initSmoothScroll(options: SmoothScrollOptions = {}): Promi
 		const dest = document.querySelector<HTMLElement>(hash);
 		if (!dest) return;
 		event.preventDefault();
-		lenis.scrollTo(dest, { offset: -20, duration: 1.05 });
+		const scrollMargin = parseFloat(getComputedStyle(dest).scrollMarginTop);
+		const offset = Number.isFinite(scrollMargin) && scrollMargin > 0 ? -scrollMargin : -20;
+		lenis.scrollTo(dest, { offset, duration: 1.05 });
 		history.replaceState(null, '', hash);
 	};
 

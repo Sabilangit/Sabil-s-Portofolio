@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { ArrowUpRight, ChevronLeft, ChevronRight, ExternalLink, X } from '@lucide/svelte';
 	import { asset } from '$app/paths';
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
@@ -6,6 +7,7 @@
 	import { pauseSmoothScroll, resumeSmoothScroll } from '#lib/scroll';
 	import { ui, t } from '#lib/ui.svelte';
 
+	let sectionEl = $state<HTMLElement | null>(null);
 	let railEl = $state<HTMLDivElement | null>(null);
 	let activeSlide = $state(0);
 	let openIndex = $state<number | null>(null);
@@ -55,12 +57,45 @@
 		const target = cards[clamped];
 		if (!target) return;
 		const targetLeft = target.offsetLeft - (railEl.clientWidth - target.clientWidth) / 2;
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		railEl.scrollTo({
 			left: Math.max(0, targetLeft),
-			behavior: 'smooth'
+			behavior: reduced ? 'auto' : 'smooth'
 		});
 		activeSlide = clamped;
 	}
+
+	/**
+	 * When the horizontal carousel is active (mobile / narrow viewports),
+	 * scroll the Projects section into view and center the requested project card.
+	 * Returns true if carousel scrolling was handled, false for desktop grid mode.
+	 */
+	export function focusProject(projectIndex: string): boolean {
+		const idx = projects.findIndex((p) => p.index === projectIndex);
+		if (idx === -1 || !railEl) return false;
+		const isHorizontalCarousel = railEl.scrollWidth > railEl.clientWidth + 4;
+		if (!isHorizontalCarousel) return false;
+
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		sectionEl?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+		scrollToSlide(idx);
+		return true;
+	}
+
+	onMount(() => {
+		const syncFromHash = () => {
+			const match = window.location.hash.match(/^#project-(\d+)$/);
+			if (!match) return;
+			const idx = projects.findIndex((p) => p.index === match[1]);
+			if (idx !== -1 && railEl && railEl.scrollWidth > railEl.clientWidth + 4) {
+				scrollToSlide(idx);
+			}
+		};
+
+		syncFromHash();
+		window.addEventListener('hashchange', syncFromHash);
+		return () => window.removeEventListener('hashchange', syncFromHash);
+	});
 
 	function openCaseStudy(idx: number) {
 		openIndex = idx;
@@ -95,7 +130,7 @@
 	});
 </script>
 
-<section class="projects-section" id="projects" aria-labelledby="projects-title">
+<section class="projects-section" id="projects" bind:this={sectionEl} aria-labelledby="projects-title">
 	<div class="wrap">
 		<div class="projects-head reveal">
 			<div class="section-heading">
