@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ArrowRight, ArrowUp, ArrowUpRight, Check, Copy } from '@lucide/svelte';
-	import { asset } from '$app/paths';
 	import Header from '#lib/components/Header.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import ProcessPath from '#lib/components/ProcessPath.svelte';
 	import ProjectRail from '#lib/components/ProjectRail.svelte';
+	import ToolkitFolders from '#lib/components/ToolkitFolders.svelte';
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
-	import { projects, toolkit, contact } from '#lib/data';
+	import { contact } from '#lib/data';
 	import { clock, useWitaClock } from '#lib/clock.svelte';
 	import { ui, t } from '#lib/ui.svelte';
 
@@ -26,10 +26,6 @@
 
 	function handleHeroOpenProject(idx: number) {
 		projectRail?.openProject(idx);
-	}
-
-	function loc(obj: { en: string; id: string }) {
-		return ui.lang === 'id' ? obj.id : obj.en;
 	}
 
 	async function copyEmail() {
@@ -60,9 +56,57 @@
 
 	onMount(() => {
 		const stopClock = useWitaClock();
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let observer: IntersectionObserver | undefined;
+		let onScrollReveal: (() => void) | undefined;
+
+		if (!reduced) {
+			const targets = Array.from(document.querySelectorAll<HTMLElement>('.reveal-block'));
+			const reveal = (el: HTMLElement) => el.classList.add('is-visible');
+
+			targets.forEach((el) => {
+				if (el.getBoundingClientRect().top < window.innerHeight * 0.94) {
+					reveal(el);
+				} else {
+					el.classList.add('will-reveal');
+				}
+			});
+
+			observer = new IntersectionObserver(
+				(entries) => {
+					for (const entry of entries) {
+						if (entry.isIntersecting) {
+							reveal(entry.target as HTMLElement);
+							observer?.unobserve(entry.target);
+						}
+					}
+				},
+				{ rootMargin: '0px 0px -5% 0px', threshold: 0.04 }
+			);
+
+			targets.forEach((el) => {
+				if (!el.classList.contains('is-visible')) observer?.observe(el);
+			});
+
+			onScrollReveal = () => {
+				const cutoff = window.innerHeight * 0.98;
+				const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+				targets.forEach((el) => {
+					if (el.classList.contains('is-visible')) return;
+					if (nearBottom || el.getBoundingClientRect().top <= cutoff) {
+						reveal(el);
+						observer?.unobserve(el);
+					}
+				});
+			};
+			window.addEventListener('scroll', onScrollReveal, { passive: true });
+		}
+
 		return () => {
 			stopClock();
 			clearTimeout(copyTimer);
+			observer?.disconnect();
+			if (onScrollReveal) window.removeEventListener('scroll', onScrollReveal);
 		};
 	});
 </script>
@@ -80,90 +124,8 @@
 	<!-- SELECTED WORK -->
 	<ProjectRail bind:this={projectRail} />
 
-	<!-- TOOLKIT -->
-	<section class="section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
-		<div class="wrap">
-			<div class="split-head">
-				<div class="head-left">
-					<p class="eyebrow">
-						<span class="eyebrow-mark" aria-hidden="true"></span>
-						<span>Toolkit</span>
-					</p>
-					<h2 class="section-h2" id="toolkit-title">
-						{t('Tools used across shipped work.', 'Teknologi di setiap proyek nyata.')}
-					</h2>
-				</div>
-				<p class="head-lead">
-					{t(
-						'Every language, framework, and database below is directly used in the live web app or shipped Android projects above.',
-						'Setiap bahasa, framework, dan database di bawah ini benar-benar dipakai pada aplikasi web live maupun aplikasi Android klien di atas.'
-					)}
-				</p>
-			</div>
-
-			<div class="toolkit-grid">
-				{#each toolkit as group, idx}
-					<article class="tool-card">
-						<div class="tool-top">
-							<span class="tool-index">{String(idx + 1).padStart(2, '0')}</span>
-							<span class="tool-count">
-								{group.items.length} {t('tools', 'alat')}
-							</span>
-						</div>
-
-						<div class="tool-head">
-							<h3>{loc(group.label)}</h3>
-							<p>{loc(group.note)}</p>
-						</div>
-
-						<ul class="tool-chips" aria-label={loc(group.label)}>
-							{#each group.items as item}
-								<li class="tool-chip">
-									<img
-										src={asset(item.icon)}
-										alt=""
-										width="18"
-										height="18"
-										loading="lazy"
-										decoding="async"
-										class:invert-dark={item.invertDark}
-										class:brighten-dark={item.brightenDark}
-									/>
-									<span>{item.name}</span>
-								</li>
-							{/each}
-						</ul>
-
-						<div class="tool-foot">
-							{#if group.usedIn.length > 0}
-								<span class="tool-foot-label">{t('Applied in', 'Dipakai di')}</span>
-								<span class="tool-foot-links">
-									{#each group.usedIn as projName, pIdx}
-										{@const target = projects.find((p) => p.name === projName)}
-										{#if target}
-											<a
-												href={`#project-${target.index}`}
-												onclick={(e) => handleProjectJump(e, target.index)}
-											>
-												{projName}
-											</a>{#if pIdx < group.usedIn.length - 1},&nbsp;{/if}
-										{:else if projName === 'Portfolio'}
-											<a href="#top">{t('This portfolio', 'Portofolio ini')}</a>{#if pIdx < group.usedIn.length - 1},&nbsp;{/if}
-										{:else}
-											{projName}{#if pIdx < group.usedIn.length - 1},&nbsp;{/if}
-										{/if}
-									{/each}
-								</span>
-							{:else}
-								<span class="tool-foot-label">{t('Scope', 'Cakupan')}</span>
-								<span class="tool-foot-links">{t('Across all projects', 'Di semua proyek')}</span>
-							{/if}
-						</div>
-					</article>
-				{/each}
-			</div>
-		</div>
-	</section>
+	<!-- TOOLKIT: Tactile Interactive Folders (Hover on Desktop, Tap Accordion on Mobile) -->
+	<ToolkitFolders onProjectJump={handleProjectJump} />
 
 	<!-- PROCESS: Scroll-Drawn Sinuous Blueprint Path -->
 	<ProcessPath />
@@ -171,7 +133,7 @@
 	<!-- ABOUT -->
 	<section class="section about-section" id="about" aria-labelledby="about-title">
 		<div class="wrap about-grid">
-			<div class="about-copy-col">
+			<div class="about-copy-col reveal-block">
 				<div class="about-badges">
 					<p class="eyebrow">
 						<span class="eyebrow-mark" aria-hidden="true"></span>
@@ -213,7 +175,7 @@
 				</ul>
 			</div>
 
-			<div class="facts-card">
+			<div class="facts-card reveal-block" style="--reveal-delay: 100ms;">
 				<div class="facts-head">
 					<span class="facts-kicker">{t('Developer snapshot', 'Ringkasan profil')}</span>
 					<span class="facts-clock">
@@ -252,7 +214,7 @@
 	<div class="closing-shell">
 		<section class="contact-card-section" id="contact" aria-labelledby="contact-title">
 			<div class="wrap contact-grid">
-				<div class="contact-main">
+				<div class="contact-main reveal-block">
 					<p class="eyebrow">
 						<span class="eyebrow-mark" aria-hidden="true"></span>
 						<span>{t('Contact', 'Kontak')}</span>
@@ -290,7 +252,7 @@
 							onclick={copyEmail}
 						>
 							{#if copied}
-								<Check size={15} aria-hidden="true" />
+								<span class="copy-check" aria-hidden="true"><Check size={15} /></span>
 								<span>{t('Email copied', 'Email disalin')}</span>
 							{:else}
 								<Copy size={15} aria-hidden="true" />
@@ -300,7 +262,7 @@
 					</div>
 				</div>
 
-				<div class="contact-dir">
+				<div class="contact-dir reveal-block" style="--reveal-delay: 100ms;">
 					<a class="contact-row" href={`mailto:${contact.email}`}>
 						<div class="contact-row-left">
 							<span class="contact-row-num">01</span>
@@ -438,20 +400,6 @@
 		background: var(--color-bg);
 	}
 
-	.split-head {
-		display: grid;
-		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-		gap: clamp(1.5rem, 4vw, 4rem);
-		align-items: end;
-		margin-bottom: clamp(2.5rem, 4.5vw, 3.75rem);
-	}
-
-	.head-left {
-		display: flex;
-		flex-direction: column;
-		gap: 0.9rem;
-	}
-
 	.eyebrow {
 		display: inline-flex;
 		align-items: center;
@@ -475,164 +423,6 @@
 		font: 500 clamp(2.1rem, 3.9vw, 3.5rem)/1.03 var(--font-display);
 		letter-spacing: -0.035em;
 		color: var(--color-text);
-	}
-
-	.head-lead {
-		max-width: 44ch;
-		font-size: 1rem;
-		line-height: 1.6;
-		color: var(--color-text-muted);
-	}
-
-	/* ==========================================================
-	   TOOLKIT BENTO GRID
-	   ========================================================== */
-	.toolkit-section {
-		border-top: 1px solid var(--color-border);
-	}
-
-	.toolkit-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: clamp(1rem, 2vw, 1.5rem);
-	}
-
-	.tool-card {
-		display: flex;
-		flex-direction: column;
-		gap: 1.25rem;
-		padding: clamp(1.35rem, 2.4vw, 1.85rem);
-		border-radius: var(--radius-lg);
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		box-shadow: var(--shadow-card);
-		transition:
-			transform var(--dur-micro) var(--ease-out),
-			border-color var(--dur-micro) var(--ease-out);
-	}
-
-	.tool-card:hover {
-		transform: translateY(-2px);
-		border-color: var(--color-border-strong);
-	}
-
-	.tool-top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-	}
-
-	.tool-index {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0.3rem 0.65rem;
-		border-radius: var(--radius-pill);
-		background: var(--color-accent-tint);
-		color: var(--color-accent);
-		font: 500 0.72rem/1 var(--font-mono);
-	}
-
-	.tool-count {
-		font: 500 0.72rem/1 var(--font-mono);
-		color: var(--color-text-subtle);
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-	}
-
-	.tool-head {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-	}
-
-	.tool-head h3 {
-		font: 500 clamp(1.35rem, 2vw, 1.65rem)/1.12 var(--font-display);
-		letter-spacing: -0.025em;
-		color: var(--color-text);
-	}
-
-	.tool-head p {
-		font-size: 0.94rem;
-		line-height: 1.55;
-		color: var(--color-text-muted);
-	}
-
-	.tool-chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.55rem;
-	}
-
-	.tool-chip {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.48rem 0.85rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg);
-		color: var(--color-text);
-		font: 500 0.84rem/1 var(--font-body);
-		transition:
-			border-color var(--dur-micro) var(--ease-out),
-			transform var(--dur-micro) var(--ease-out);
-	}
-
-	.tool-chip:hover {
-		border-color: var(--color-accent);
-		transform: translateY(-1px);
-	}
-
-	.tool-chip img {
-		width: 18px;
-		height: 18px;
-		object-fit: contain;
-	}
-
-	:global([data-theme='dark']) .tool-chip img.invert-dark {
-		filter: invert(1) brightness(1.08);
-	}
-
-	:global([data-theme='dark']) .tool-chip img.brighten-dark {
-		filter: brightness(1.35) saturate(1.1);
-	}
-
-	.tool-foot {
-		margin-top: auto;
-		padding-top: 0.95rem;
-		border-top: 1px solid var(--color-border);
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-		font-size: 0.82rem;
-	}
-
-	.tool-foot-label {
-		font: 500 0.7rem/1 var(--font-mono);
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--color-text-subtle);
-	}
-
-	.tool-foot-links {
-		color: var(--color-text-secondary);
-		font-weight: 500;
-	}
-
-	.tool-foot-links a {
-		color: var(--color-accent);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		text-decoration-color: transparent;
-		transition: text-decoration-color var(--dur-micro);
-	}
-
-	.tool-foot-links a:hover {
-		text-decoration-color: currentColor;
 	}
 
 	/* ==========================================================
@@ -674,6 +464,7 @@
 		height: 6px;
 		border-radius: 50%;
 		background: var(--color-accent);
+		animation: radarPulse 2.4s ease-out infinite;
 	}
 
 	.about-lead {
@@ -704,6 +495,16 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.3rem;
+		padding-left: 0.85rem;
+		border-left: 2px solid var(--color-border);
+		transition:
+			border-color var(--dur-micro) var(--ease-out),
+			transform var(--dur-micro) var(--ease-out);
+	}
+
+	.about-metrics li:hover {
+		border-left-color: var(--color-accent);
+		transform: translateX(3px);
 	}
 
 	.about-metrics strong {
@@ -762,6 +563,22 @@
 		justify-content: space-between;
 		gap: 0.75rem;
 		padding: 1.2rem 1.35rem;
+		transition: background-color var(--dur-micro) var(--ease-out);
+	}
+
+	.fact:hover {
+		background: color-mix(in srgb, var(--color-accent-tint) 28%, var(--color-surface));
+	}
+
+	.fact dd {
+		font: 500 1rem/1.3 var(--font-display);
+		letter-spacing: -0.02em;
+		color: var(--color-text);
+		transition: transform var(--dur-micro) var(--ease-out);
+	}
+
+	.fact:hover dd {
+		transform: translateX(3px);
 	}
 
 	.fact:nth-child(odd) {
@@ -777,12 +594,6 @@
 		letter-spacing: 0.07em;
 		text-transform: uppercase;
 		color: var(--color-text-subtle);
-	}
-
-	.fact dd {
-		font: 500 1rem/1.3 var(--font-display);
-		letter-spacing: -0.02em;
-		color: var(--color-text);
 	}
 
 	.facts-foot {
@@ -895,6 +706,27 @@
 		color: var(--color-cta-ink);
 	}
 
+	.copy-btn:active {
+		transform: scale(0.96);
+	}
+
+	.copy-check {
+		display: inline-grid;
+		place-items: center;
+		animation: checkPop 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	@keyframes checkPop {
+		from {
+			transform: scale(0.5);
+			opacity: 0;
+		}
+		to {
+			transform: scale(1);
+			opacity: 1;
+		}
+	}
+
 	.contact-dir {
 		display: flex;
 		flex-direction: column;
@@ -902,6 +734,8 @@
 	}
 
 	.contact-row {
+		position: relative;
+		overflow: hidden;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -911,13 +745,36 @@
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		transition:
-			transform var(--dur-micro) var(--ease-out),
-			border-color var(--dur-micro) var(--ease-out);
+			transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+			border-color var(--dur-micro) var(--ease-out),
+			box-shadow 280ms var(--ease-out);
+	}
+
+	.contact-row::before {
+		content: "";
+		position: absolute;
+		left: 0;
+		top: 16%;
+		bottom: 16%;
+		width: 3px;
+		border-radius: 0 3px 3px 0;
+		background: var(--color-accent);
+		transform: scaleY(0);
+		transition: transform 260ms var(--ease-out);
 	}
 
 	.contact-row:hover {
 		transform: translateY(-2px);
 		border-color: var(--color-accent);
+		box-shadow: 0 14px 28px -20px rgba(29, 78, 216, 0.3);
+	}
+
+	.contact-row:hover::before {
+		transform: scaleY(1);
+	}
+
+	.contact-row:active {
+		transform: scale(0.99);
 	}
 
 	.contact-row-left {
@@ -966,9 +823,18 @@
 			color var(--dur-micro) var(--ease-out);
 	}
 
+	.contact-row-orb :global(svg) {
+		transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
 	.contact-row:hover .contact-row-orb {
 		background: var(--color-cta-bg);
 		color: var(--color-cta-ink);
+		transform: scale(1.06);
+	}
+
+	.contact-row:hover .contact-row-orb :global(svg) {
+		transform: translate(2px, -2px);
 	}
 
 	/* Abyssal Deep Navy Grid Footer */
@@ -1065,6 +931,7 @@
 		background: var(--color-sky);
 		border-color: var(--color-sky);
 		color: var(--color-sky-ink);
+		transform: translateY(-2px);
 	}
 
 	.footer-top {
@@ -1085,10 +952,19 @@
 			color var(--dur-micro);
 	}
 
+	.footer-top :global(svg) {
+		transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
 	.footer-top:hover {
 		background: var(--color-sky);
 		border-color: var(--color-sky);
 		color: var(--color-sky-ink);
+		transform: translateY(-2px);
+	}
+
+	.footer-top:hover :global(svg) {
+		transform: translateY(-3px);
 	}
 
 	.footer-wordmark-wrap {
@@ -1107,8 +983,6 @@
 	}
 
 	@media (max-width: 960px) {
-		.split-head,
-		.toolkit-grid,
 		.about-grid,
 		.contact-grid {
 			grid-template-columns: 1fr;

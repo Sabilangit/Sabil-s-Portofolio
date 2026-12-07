@@ -420,6 +420,23 @@
 			0 0 0 6px rgba(96, 165, 250, 0.22),
 			0 16px 32px -12px rgba(4, 9, 20, 0.72);
 		transform: scale(1.04);
+		animation: badgePop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.stage-step.is-active:hover .step-badge {
+		transform: scale(1.1) rotate(-4deg);
+	}
+
+	@keyframes badgePop {
+		0% {
+			transform: scale(0.82);
+		}
+		65% {
+			transform: scale(1.1);
+		}
+		100% {
+			transform: scale(1.04);
+		}
 	}
 
 	.step-copy {
@@ -433,13 +450,20 @@
 		backdrop-filter: blur(8px);
 		-webkit-backdrop-filter: blur(8px);
 		transition:
-			border-color 420ms var(--ease-out),
-			background-color 420ms var(--ease-out);
+			border-color 320ms var(--ease-out),
+			background-color 320ms var(--ease-out),
+			transform 300ms var(--ease-out);
 	}
 
 	.stage-step.is-active .step-copy {
 		background: rgba(11, 18, 33, 0.76);
 		border-color: rgba(147, 197, 253, 0.36);
+	}
+
+	.stage-step.is-active:hover .step-copy {
+		transform: translateY(-2px);
+		border-color: rgba(147, 197, 253, 0.68);
+		background: rgba(11, 18, 33, 0.88);
 	}
 
 	.step-num {

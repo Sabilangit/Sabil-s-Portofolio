@@ -6,6 +6,7 @@
 
 	let menuOpen = $state(false);
 	let activeId = $state('top');
+	let scrollProgress = $state(0);
 
 	const navItems = [
 		{ id: 'top', en: 'Home', idLabel: 'Beranda' },
@@ -55,7 +56,10 @@
 
 		const onScrollTop = () => {
 			if (window.scrollY < 140) activeId = 'top';
+			const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+			scrollProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
 		};
+		onScrollTop();
 		window.addEventListener('scroll', onScrollTop, { passive: true });
 
 		const mq = window.matchMedia('(min-width: 961px)');
@@ -159,13 +163,18 @@
 
 		<span class="dock-bridge dock-bridge-desktop" aria-hidden="true"></span>
 
-		<!-- Primary Lime Action Pod (Desktop) -->
+		<!-- Primary Action Pod (Desktop) -->
 		<a class="dock-cta" href="#contact">
 			<span class="dock-cta-pill">{t('Start a project', 'Diskusi proyek')}</span>
 			<span class="dock-cta-circle" aria-hidden="true">
 				<ArrowRight size={15} />
 			</span>
 		</a>
+
+		<!-- Live Reading Progress Hairline -->
+		<span class="dock-progress" aria-hidden="true">
+			<span class="dock-progress-fill" style={`transform: scaleX(${scrollProgress});`}></span>
+		</span>
 	</nav>
 </header>
 
@@ -186,7 +195,7 @@
 
 	<ul class="drawer-list">
 		{#each navItems as item, idx}
-			<li>
+			<li style={`--drawer-i: ${idx};`}>
 				<a
 					href={`#${item.id}`}
 					class="drawer-link"
@@ -227,6 +236,8 @@
 	}
 
 	.nav-dock {
+		position: relative;
+		overflow: hidden;
 		pointer-events: auto;
 		display: inline-flex;
 		align-items: center;
@@ -237,6 +248,26 @@
 		border: 1px solid rgba(220, 231, 255, 0.16);
 		box-shadow: var(--shadow-nav);
 		color: #F7F9FC;
+	}
+
+	.dock-progress {
+		position: absolute;
+		left: 24px;
+		right: 24px;
+		bottom: 0;
+		height: 2px;
+		pointer-events: none;
+		overflow: hidden;
+		border-radius: 999px;
+	}
+
+	.dock-progress-fill {
+		display: block;
+		width: 100%;
+		height: 100%;
+		background: linear-gradient(90deg, rgba(96, 165, 250, 0.45) 0%, #93C5FD 100%);
+		transform-origin: left center;
+		transition: transform 80ms linear;
 	}
 
 	.dock-brand {
@@ -414,8 +445,35 @@
 		background: var(--color-sky-hover);
 	}
 
+	.dock-link:active,
+	.util-lang:active,
+	.util-icon:active,
+	.util-menu:active {
+		transform: scale(0.93);
+	}
+
+	.util-icon :global(svg) {
+		transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.util-icon:hover :global(svg) {
+		transform: rotate(22deg) scale(1.08);
+	}
+
+	.util-lang :global(svg) {
+		transition: transform 280ms var(--ease-out);
+	}
+
+	.util-lang:hover :global(svg) {
+		transform: rotate(18deg);
+	}
+
 	.dock-cta:hover .dock-cta-circle {
-		transform: translateX(2px);
+		transform: translateX(3px) scale(1.05);
+	}
+
+	.dock-cta:hover .dock-cta-circle :global(svg) {
+		animation: arrowSweep 340ms var(--ease-out);
 	}
 
 	.dock-cta:active .dock-cta-pill,
@@ -537,6 +595,19 @@
 			height: 7px;
 			border-radius: 50%;
 			background: var(--color-sky);
+		}
+
+		.drawer-list li {
+			opacity: 0;
+			transform: translateX(-8px);
+			transition:
+				opacity 260ms var(--ease-out) calc(var(--drawer-i, 0) * 35ms),
+				transform 300ms var(--ease-out) calc(var(--drawer-i, 0) * 35ms);
+		}
+
+		.mobile-drawer.is-open .drawer-list li {
+			opacity: 1;
+			transform: translateX(0);
 		}
 
 		.drawer-link {

@@ -13,6 +13,13 @@
 	function loc(obj: { en: string; id: string }) {
 		return ui.lang === 'id' ? obj.id : obj.en;
 	}
+
+	function handleSpotlight(event: MouseEvent) {
+		const el = event.currentTarget as HTMLElement;
+		const rect = el.getBoundingClientRect();
+		el.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+		el.style.setProperty('--my', `${event.clientY - rect.top}px`);
+	}
 </script>
 
 <section class="hero" id="top" aria-labelledby="hero-title">
@@ -53,9 +60,11 @@
 					type="button"
 					class="showcase-frame"
 					class:is-center={idx === 0}
+					onmousemove={handleSpotlight}
 					onclick={() => onOpenProject?.(idx)}
 					aria-label={`${t('Open case study for', 'Buka studi kasus')} ${project.name}`}
 				>
+					<span class="showcase-sheen" aria-hidden="true"></span>
 					<span class="showcase-media">
 						<img
 							src={asset(project.image.src)}
@@ -65,6 +74,11 @@
 							loading={idx === 0 ? 'eager' : 'lazy'}
 							decoding="async"
 						/>
+					</span>
+					<span class="showcase-pill" aria-hidden="true">
+						<span>{project.name}</span>
+						<span class="showcase-pill-sep">·</span>
+						<span>{t('Case study', 'Detail')} ↗</span>
 					</span>
 				</button>
 			{/each}
@@ -152,6 +166,7 @@
 		border-radius: 50%;
 		background: var(--color-accent);
 		box-shadow: 0 0 0 3px var(--color-accent-tint);
+		animation: radarPulse 2.4s ease-out infinite;
 		flex-shrink: 0;
 	}
 
@@ -185,6 +200,16 @@
 		color: var(--color-accent);
 		background: linear-gradient(90deg, rgba(220, 231, 255, 0.22) 0%, var(--color-accent-wash) 100%);
 		border-right: 2.5px solid var(--color-accent);
+		animation: caretBlink 1.15s steps(2, start) infinite;
+	}
+
+	@keyframes caretBlink {
+		0%, 49% {
+			border-right-color: var(--color-accent);
+		}
+		50%, 100% {
+			border-right-color: transparent;
+		}
 	}
 
 	/* 3-up real project showcase strip */
@@ -207,10 +232,30 @@
 		background: var(--color-surface-muted);
 		box-shadow: var(--shadow-card);
 		cursor: pointer;
+		overflow: hidden;
 		transition:
-			transform var(--dur-micro) var(--ease-out),
+			transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 300ms var(--ease-out),
 			border-color var(--dur-micro) var(--ease-out),
-			box-shadow var(--dur-micro) var(--ease-out);
+			box-shadow 360ms var(--ease-out);
+	}
+
+	.showcase-sheen {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		pointer-events: none;
+		opacity: 0;
+		background: radial-gradient(
+			260px circle at var(--mx, 50%) var(--my, 50%),
+			rgba(96, 165, 250, 0.22),
+			transparent 70%
+		);
+		transition: opacity 280ms var(--ease-out);
+	}
+
+	.showcase-frame:hover .showcase-sheen {
+		opacity: 1;
 	}
 
 	/* Order visually so Featured KontribusiQ sits center, flanked by MUSA & KOMPAK */
@@ -231,9 +276,56 @@
 		border-color: var(--color-border-strong);
 	}
 
+	/* Physical deck focus: hovered card lifts into spotlight while siblings gently calm */
+	@media (hover: hover) {
+		.hero-showcase:has(.showcase-frame:hover) .showcase-frame:not(:hover) {
+			opacity: 0.78;
+			transform: scale(0.985);
+		}
+	}
+
 	.showcase-frame:hover {
-		transform: translateY(-3px);
+		transform: translateY(-6px) scale(1.015);
 		border-color: var(--color-accent);
+		box-shadow: 0 22px 42px -22px rgba(29, 78, 216, 0.34);
+	}
+
+	.showcase-frame:active {
+		transform: translateY(-2px) scale(0.99);
+	}
+
+	.showcase-pill {
+		position: absolute;
+		left: 18px;
+		bottom: 18px;
+		z-index: 3;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.36rem 0.72rem;
+		border-radius: var(--radius-pill);
+		background: rgba(11, 18, 33, 0.88);
+		border: 1px solid rgba(220, 231, 255, 0.24);
+		color: #F7F9FC;
+		font: 500 0.7rem/1 var(--font-mono);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+		opacity: 0;
+		transform: translateY(8px);
+		pointer-events: none;
+		transition:
+			opacity 240ms var(--ease-out),
+			transform 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
+	}
+
+	.showcase-pill-sep {
+		opacity: 0.5;
+	}
+
+	.showcase-frame:hover .showcase-pill,
+	.showcase-frame:focus-visible .showcase-pill {
+		opacity: 1;
+		transform: translateY(0);
 	}
 
 	.showcase-media {

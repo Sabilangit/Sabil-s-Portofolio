@@ -68,7 +68,7 @@
 
 <section class="work-section" id="projects" aria-labelledby="projects-title">
 	<div class="wrap">
-		<div class="work-head">
+		<div class="work-head reveal-block">
 			<div class="work-head-left">
 				<p class="eyebrow">
 					<span class="eyebrow-mark" aria-hidden="true"></span>
@@ -102,9 +102,10 @@
 			{#each projects as project, idx}
 				{@const isFeatured = idx === 0}
 				<article
-					class="folder-card"
+					class="folder-card reveal-block"
 					class:is-featured={isFeatured}
 					id={`project-${project.index}`}
+					style={`--reveal-delay: ${idx * 80}ms;`}
 				>
 					<div class="folder-stage">
 						<button
@@ -389,13 +390,15 @@
 		padding: clamp(0.9rem, 1.6vw, 1.25rem);
 		gap: 0.9rem;
 		transition:
-			transform var(--dur-micro) var(--ease-out),
-			border-color var(--dur-micro) var(--ease-out);
+			transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+			border-color var(--dur-micro) var(--ease-out),
+			box-shadow 320ms var(--ease-out);
 	}
 
 	.folder-card:hover {
-		transform: translateY(-2px);
+		transform: translateY(-4px);
 		border-color: var(--color-border-strong);
+		box-shadow: 0 20px 40px -24px rgba(15, 23, 42, 0.24);
 	}
 
 	.folder-card.is-featured {
@@ -484,6 +487,7 @@
 		height: 6px;
 		border-radius: 50%;
 		background: var(--color-accent);
+		animation: radarPulse 2.4s ease-out infinite;
 	}
 
 	.folder-main {
@@ -517,6 +521,14 @@
 		background: var(--color-bg);
 		color: var(--color-text-secondary);
 		font: 500 0.72rem/1.1 var(--font-mono);
+		transition:
+			border-color 200ms var(--ease-out),
+			transform 220ms var(--ease-out);
+	}
+
+	.folder-tag:hover {
+		border-color: var(--color-accent);
+		transform: translateY(-1px);
 	}
 
 	.folder-foot {
@@ -590,10 +602,11 @@
 		background: var(--color-navy);
 		color: #F7F9FC;
 		cursor: pointer;
+		overflow: hidden;
 		transition:
 			background-color var(--dur-micro) var(--ease-out),
 			color var(--dur-micro) var(--ease-out),
-			transform var(--dur-micro) var(--ease-out);
+			transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
 	}
 
 	:global([data-theme='dark']) .folder-orb-btn {
@@ -604,7 +617,15 @@
 	.folder-orb-btn:hover {
 		background: var(--color-cta-bg);
 		color: var(--color-cta-ink);
-		transform: translateX(2px);
+		transform: translateX(3px) scale(1.06);
+	}
+
+	.folder-orb-btn:hover :global(svg) {
+		animation: arrowSweep 340ms var(--ease-out);
+	}
+
+	.folder-orb-btn:active {
+		transform: scale(0.94);
 	}
 
 	/* Case Study Modal */
@@ -618,6 +639,7 @@
 		background: rgba(11, 11, 11, 0.7);
 		backdrop-filter: blur(8px);
 		-webkit-backdrop-filter: blur(8px);
+		animation: modalFadeIn 220ms var(--ease-out) both;
 	}
 
 	.case-dialog {
@@ -630,6 +652,27 @@
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		box-shadow: 0 32px 72px -24px rgba(0, 0, 0, 0.55);
+		animation: modalPopIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	@keyframes modalFadeIn {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes modalPopIn {
+		from {
+			opacity: 0;
+			transform: translateY(14px) scale(0.97);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
 	}
 
 	.case-top {
