@@ -8,7 +8,7 @@
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
 			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Space+Grotesk:wght@500;600;700&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
 		/>
 		<script>
 			try {
@@ -17,12 +17,6 @@
 					document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0B1221');
 				}
 				if (localStorage.getItem('lang') === 'id') document.documentElement.lang = 'id';
-				if (
-					!sessionStorage.getItem('sabil_intro_seen') &&
-					!window.matchMedia('(prefers-reduced-motion: reduce)').matches
-				) {
-					document.documentElement.classList.add('has-preloader');
-				}
 			} catch (e) {}
 		</script>
 		%sveltekit.head%

@@ -6,27 +6,7 @@
 
 html {
 	-webkit-text-size-adjust: 100%;
-}
-
-html:not(.lenis) {
 	scroll-behavior: smooth;
-}
-
-html.lenis,
-html.lenis body {
-	height: auto;
-}
-
-.lenis.lenis-smooth {
-	scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-	overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-	overflow: clip;
 }
 
 body {
@@ -35,8 +15,10 @@ body {
 	overflow-x: clip;
 	background: var(--color-bg);
 	color: var(--color-text);
-	line-height: 1.6;
-	transition: background-color var(--duration) var(--ease-out), color var(--duration) var(--ease-out);
+	line-height: 1.55;
+	transition:
+		background-color var(--dur-micro) var(--ease-out),
+		color var(--dur-micro) var(--ease-out);
 }
 
 body.menu-open {
@@ -67,6 +49,7 @@ svg {
 h1,
 h2,
 h3,
+h4,
 p,
 figure,
 dl,
@@ -83,16 +66,16 @@ ol {
 }
 
 section[id] {
-	scroll-margin-top: 5.75rem;
+	scroll-margin-top: 6rem;
 }
 
 :focus-visible {
-	outline: 2.5px solid var(--color-accent);
+	outline: 2.5px solid var(--color-focus);
 	outline-offset: 3px;
 }
 
 .wrap {
-	width: min(var(--container), calc(100% - 3rem));
+	width: min(var(--container), calc(100% - 2 * var(--gutter)));
 	margin-inline: auto;
 }
 
@@ -101,17 +84,17 @@ section[id] {
 	z-index: 1000;
 	left: 1rem;
 	top: 1rem;
-	padding: 0.72rem 1rem;
+	padding: 0.75rem 1rem;
 	border-radius: var(--radius-sm);
 	background: var(--color-navy);
 	color: #F7F9FC;
-	font-size: 0.85rem;
+	font-size: 0.875rem;
 	font-weight: 600;
 	opacity: 0;
 	pointer-events: none;
 	clip-path: inset(50%);
 	transform: translateY(-10px);
-	transition: opacity var(--duration), transform var(--duration);
+	transition: opacity var(--dur-micro), transform var(--dur-micro);
 }
 
 .skip-link:focus {
@@ -121,32 +104,86 @@ section[id] {
 	transform: translateY(0);
 }
 
-/* Reliable progressive reveal */
-.will-reveal {
-	opacity: 0;
-	transform: translateY(18px);
-	transition: opacity 620ms var(--ease-out), transform 620ms var(--ease-out);
+/* Signature paired Pill + Arrow Circle CTA */
+.pill-cta {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	width: fit-content;
+	border: 0;
+	padding: 0;
+	background: transparent;
+	cursor: pointer;
 }
 
-.will-reveal.is-revealed {
-	opacity: 1;
-	transform: translateY(0);
+.pill-cta-label {
+	min-height: 48px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 1.4rem;
+	border-radius: var(--radius-pill);
+	background: var(--color-cta-bg);
+	color: var(--color-cta-ink);
+	font: 500 0.9rem/1 var(--font-body);
+	letter-spacing: -0.01em;
+	box-shadow: var(--shadow-cta);
+	transition:
+		background-color var(--dur-micro) var(--ease-out),
+		transform var(--dur-micro) var(--ease-out);
 }
 
-@media (max-width: 860px) {
-	.wrap {
-		width: min(var(--container), calc(100% - 2rem));
-	}
+.pill-cta-orb {
+	width: 48px;
+	height: 48px;
+	flex-shrink: 0;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: var(--color-cta-bg);
+	color: var(--color-cta-ink);
+	box-shadow: var(--shadow-cta);
+	transition:
+		background-color var(--dur-micro) var(--ease-out),
+		transform var(--dur-micro) var(--ease-out);
+}
+
+.pill-cta:hover .pill-cta-label,
+.pill-cta:hover .pill-cta-orb {
+	background: var(--color-cta-hover);
+}
+
+.pill-cta:hover .pill-cta-orb {
+	transform: translateX(3px);
+}
+
+.pill-cta:active .pill-cta-label,
+.pill-cta:active .pill-cta-orb {
+	transform: scale(0.97);
+}
+
+/* Crisp text link with trailing arrow */
+.arrow-link {
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	font: 500 0.92rem/1 var(--font-body);
+	color: var(--color-accent);
+	transition: color var(--dur-micro) var(--ease-out);
+}
+
+.arrow-link :global(svg) {
+	transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.arrow-link:hover :global(svg) {
+	transform: translateX(4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
-	}
-
-	.will-reveal {
-		opacity: 1 !important;
-		transform: none !important;
 	}
 
 	*,
@@ -158,7 +195,7 @@ section[id] {
 	}
 }
 
-/* Clean, ink-friendly layout when recruiters print or Save as PDF */
+/* Clean ink-friendly layout when recruiters print or Save as PDF */
 @media print {
 	@page {
 		margin: 14mm;
@@ -170,62 +207,32 @@ section[id] {
 		overflow: visible !important;
 	}
 
-	.topbar,
-	.mobile-menu,
-	.preloader,
+	.site-nav,
+	.mobile-drawer,
 	.skip-link,
-	.rail-controls,
-	.hero-atmosphere,
-	.hero-orb,
-	.hero-dissolve,
-	.closing-dissolve,
-	.closing-aura,
-	.closing-glow,
 	.footer-top,
 	.case-backdrop {
 		display: none !important;
 	}
 
-	.will-reveal,
-	.hero-reveal {
-		opacity: 1 !important;
-		transform: none !important;
-	}
-
-	.hero,
-	.closing-chapter {
+	.process-band,
+	.site-footer {
 		background: #FFFFFF !important;
 		color: #0F172A !important;
-		min-height: 0 !important;
 	}
 
-	.hero *,
-	.closing-chapter * {
+	.process-band *,
+	.site-footer * {
 		color: #0F172A !important;
 		border-color: #CBD5E1 !important;
 		background: transparent !important;
 		box-shadow: none !important;
 	}
 
-	.section,
-	.projects-section,
-	.toolkit-section,
-	.process-section,
-	.contact-section {
-		padding-block: 1.5rem !important;
-		background: #FFFFFF !important;
-	}
-
-	.projects-rail {
-		display: grid !important;
-		grid-template-columns: 1fr !important;
-		overflow: visible !important;
-	}
-
 	.project-card,
 	.tool-card,
 	.facts-card,
-	.process-step {
+	.process-item {
 		break-inside: avoid;
 		page-break-inside: avoid;
 		box-shadow: none !important;

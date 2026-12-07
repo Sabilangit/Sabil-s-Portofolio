@@ -1,92 +1,96 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ArrowUpRight } from '@lucide/svelte';
-	import BrandIcon from '#lib/components/BrandIcon.svelte';
+	import { ArrowRight } from '@lucide/svelte';
+	import { asset } from '$app/paths';
 	import { clock, useWitaClock } from '#lib/clock.svelte';
-	import { t } from '#lib/ui.svelte';
-	import { contact } from '#lib/data';
+	import { projects } from '#lib/data';
+	import { ui, t } from '#lib/ui.svelte';
+
+	let { onOpenProject }: { onOpenProject?: (index: number) => void } = $props();
 
 	onMount(() => useWitaClock());
+
+	function loc(obj: { en: string; id: string }) {
+		return ui.lang === 'id' ? obj.id : obj.en;
+	}
 </script>
 
 <section class="hero" id="top" aria-labelledby="hero-title">
-	<div class="hero-atmosphere" aria-hidden="true"></div>
-	<div class="hero-orb" aria-hidden="true"></div>
-	<div class="hero-dissolve" aria-hidden="true"></div>
-
 	<div class="wrap hero-inner">
-		<!-- Minimal single-line top status anchor -->
-		<div class="hero-status hero-reveal">
+		<!-- Compact live status & hard fact -->
+		<p class="hero-status hero-enter" style="--delay: 0ms">
 			<span class="status-dot" aria-hidden="true"></span>
-			<span>{t('Available', 'Tersedia')}</span>
+			<span>{t('Available for projects', 'Tersedia untuk proyek')}</span>
 			<span class="status-sep" aria-hidden="true">·</span>
-			<span>Banjarbaru</span>
+			<span>Banjarbaru, ID</span>
 			{#if clock.wita}
 				<span class="status-time">
 					<span class="status-sep" aria-hidden="true">·</span>
 					{clock.wita} WITA
 				</span>
 			{/if}
+		</p>
+
+		<!-- Centered Geist display centerpiece -->
+		<h1 id="hero-title" class="hero-title hero-enter" style="--delay: 70ms">
+			{#if ui.lang === 'id'}
+				Aplikasi Web &amp; Mobile
+				<span class="hero-line-break">
+					yang <span class="hero-accent">Siap Pakai.</span>
+				</span>
+			{:else}
+				Web &amp; Mobile Apps
+				<span class="hero-line-break">
+					Built to <span class="hero-accent">Ship.</span>
+				</span>
+			{/if}
+		</h1>
+
+		<!-- Real Project Preview Strip (clickable directly into Case Studies) -->
+		<div class="hero-showcase hero-enter" style="--delay: 140ms">
+			{#each projects as project, idx}
+				<button
+					type="button"
+					class="showcase-frame"
+					class:is-center={idx === 0}
+					onclick={() => onOpenProject?.(idx)}
+					aria-label={`${t('Open case study for', 'Buka studi kasus')} ${project.name}`}
+				>
+					<span class="showcase-media">
+						<img
+							src={asset(project.image.src)}
+							alt={loc(project.image.alt)}
+							width={project.image.width}
+							height={project.image.height}
+							loading={idx === 0 ? 'eager' : 'lazy'}
+							decoding="async"
+						/>
+					</span>
+				</button>
+			{/each}
 		</div>
 
-		<!-- Spacious Coastal Horizon centerpiece -->
-		<div class="hero-main">
-			<div class="hero-headline-col hero-reveal">
-				<p class="hero-kicker">
-					<span class="kicker-line" aria-hidden="true"></span>
-					<span>Sabil Ahmad · Software Developer</span>
-				</p>
-				<h1 id="hero-title">
-					Software made
-					<em>for real life.</em>
-				</h1>
-			</div>
+		<!-- Concise plain description & paired actions -->
+		<div class="hero-bottom hero-enter" style="--delay: 210ms">
+			<p class="hero-lead">
+				{t(
+					'Sabil Ahmad — software developer building full-stack web tools and offline Android apps from first screen to release.',
+					'Sabil Ahmad — software developer yang membangun aplikasi web full-stack dan Android offline dari layar pertama hingga rilis.'
+				)}
+			</p>
 
-			<div class="hero-action-col hero-reveal">
-				<p class="hero-summary">
-					{t(
-						'Building practical web and mobile applications for everyday use.',
-						'Membangun aplikasi web dan mobile yang praktis untuk kebutuhan sehari-hari.'
-					)}
-				</p>
+			<div class="hero-actions">
+				<a class="pill-cta" href="#projects">
+					<span class="pill-cta-label">{t('See selected work', 'Lihat proyek pilihan')}</span>
+					<span class="pill-cta-orb" aria-hidden="true">
+						<ArrowRight size={17} />
+					</span>
+				</a>
 
-				<div class="hero-controls">
-					<a class="hero-cta" href="#projects">
-						<span>{t('Explore work', 'Lihat proyek')}</span>
-						<ArrowUpRight size={16} aria-hidden="true" />
-					</a>
-
-					<nav class="hero-socials" aria-label={t('Social profiles', 'Profil sosial')}>
-						<a
-							class="social-icon"
-							href={contact.github}
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label="GitHub"
-							title="GitHub"
-						>
-							<BrandIcon name="github" size={18} />
-						</a>
-						<a
-							class="social-icon"
-							href={contact.linkedin}
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label="LinkedIn"
-							title="LinkedIn"
-						>
-							<BrandIcon name="linkedin" size={18} />
-						</a>
-						<a
-							class="social-icon"
-							href={`mailto:${contact.email}`}
-							aria-label={t('Send email', 'Kirim email')}
-							title={contact.email}
-						>
-							<BrandIcon name="mail" size={18} />
-						</a>
-					</nav>
-				</div>
+				<a class="arrow-link hero-secondary" href="#contact">
+					<span>{t('Contact Sabil', 'Hubungi Sabil')}</span>
+					<ArrowRight size={16} aria-hidden="true" />
+				</a>
 			</div>
 		</div>
 	</div>
@@ -94,101 +98,60 @@
 
 <style>
 	.hero {
-		position: relative;
-		min-height: clamp(640px, 90svh, 880px);
+		min-height: 100svh;
 		display: flex;
-		flex-direction: column;
-		overflow: hidden;
-		isolation: isolate;
-		color: #F7F9FC;
-		background: #0F2352;
-	}
-
-	/* Deep Maritime Indigo sky opening into a soft Coastal Horizon luminance */
-	.hero-atmosphere {
-		position: absolute;
-		z-index: -3;
-		inset: -6%;
-		background:
-			radial-gradient(ellipse 84% 58% at 22% 84%, rgba(96, 165, 250, 0.68) 0%, rgba(29, 78, 216, 0.42) 44%, transparent 76%),
-			radial-gradient(ellipse 74% 54% at 84% 78%, rgba(147, 197, 253, 0.44) 0%, rgba(29, 78, 216, 0.24) 48%, transparent 76%),
-			radial-gradient(ellipse 68% 48% at 50% 14%, rgba(37, 99, 235, 0.4) 0%, transparent 68%),
-			linear-gradient(170deg, #0B1838 0%, #132F70 42%, #1B48B8 74%, #2B62E6 100%);
-	}
-
-	.hero-atmosphere::after {
-		position: absolute;
-		inset: 0;
-		content: "";
-		opacity: 0.1;
-		background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
-		mix-blend-mode: soft-light;
-		pointer-events: none;
-	}
-
-	/* Quiet organic ambient light form stretching softly toward the lower horizon */
-	.hero-orb {
-		position: absolute;
-		z-index: -2;
-		left: 50%;
-		bottom: -22%;
-		width: min(1360px, 145vw);
-		height: 64%;
-		transform: translateX(-50%);
-		background: radial-gradient(
-			closest-side at 50% 54%,
-			rgba(220, 231, 255, 0.32) 0%,
-			rgba(96, 165, 250, 0.15) 48%,
-			transparent 100%
-		);
-		pointer-events: none;
-	}
-
-	/* Seamless atmospheric horizon dissolve into About's surface */
-	.hero-dissolve {
-		position: absolute;
-		z-index: -1;
-		inset: auto 0 0;
-		height: clamp(136px, 19vh, 216px);
-		background: linear-gradient(
-			180deg,
-			transparent 0%,
-			color-mix(in srgb, var(--color-bg) 12%, transparent) 24%,
-			color-mix(in srgb, var(--color-bg) 42%, transparent) 52%,
-			color-mix(in srgb, var(--color-bg) 78%, transparent) 76%,
-			color-mix(in srgb, var(--color-bg) 96%, transparent) 90%,
-			var(--color-bg) 100%
-		);
-		pointer-events: none;
+		align-items: center;
+		padding-top: clamp(5.75rem, 10vh, 7.25rem);
+		padding-bottom: clamp(2.5rem, 5vh, 3.75rem);
+		background: var(--color-bg);
 	}
 
 	.hero-inner {
-		flex: 1;
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
-		gap: clamp(3rem, 7vh, 5.5rem);
-		padding-block: 6.25rem clamp(6.5rem, 13vh, 9.5rem);
+		align-items: center;
+		text-align: center;
+		gap: clamp(1.35rem, 2.8vh, 2.25rem);
 	}
 
-	/* Single-line minimalist status whisper */
+	.hero-enter {
+		animation: heroRise 620ms var(--ease-out) both;
+		animation-delay: var(--delay, 0ms);
+	}
+
+	@keyframes heroRise {
+		from {
+			opacity: 0;
+			transform: translateY(14px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
 	.hero-status {
 		display: inline-flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
-		width: max-content;
-		font: 500 0.7rem var(--font-mono);
-		letter-spacing: 0.06em;
+		justify-content: center;
+		gap: 0.45rem;
+		padding: 0.42rem 0.9rem;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--color-border);
+		background: var(--color-surface);
+		font: 500 0.72rem/1.1 var(--font-mono);
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
-		color: rgba(247, 249, 252, 0.8);
+		color: var(--color-text-muted);
 	}
 
 	.status-dot {
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		background: #4ADE80;
-		box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22);
+		background: var(--color-accent);
+		box-shadow: 0 0 0 3px var(--color-accent-tint);
 		flex-shrink: 0;
 	}
 
@@ -199,207 +162,177 @@
 	.status-time {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		color: #DCE7FF;
+		gap: 0.45rem;
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* Bottom-weighted asymmetric desktop composition */
-	.hero-main {
-		margin-top: auto;
-		display: grid;
-		grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.84fr);
-		gap: clamp(2rem, 5vw, 4.5rem);
-		align-items: end;
+	.hero-title {
+		max-width: 15ch;
+		font: 500 clamp(2.65rem, 6vw, 5.45rem)/1.01 var(--font-display);
+		letter-spacing: -0.038em;
+		color: var(--color-text);
 	}
 
-	.hero-kicker {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.65rem;
-		margin-bottom: 1.05rem;
-		font: 500 0.72rem var(--font-mono);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: #DCE7FF;
-	}
-
-	.kicker-line {
-		width: 24px;
-		height: 1px;
-		background: rgba(220, 231, 255, 0.62);
-	}
-
-	h1 {
-		font: 600 clamp(3rem, 6.2vw, 5.65rem)/1.06 var(--font-display);
-		letter-spacing: -0.056em;
-		color: #FFFFFF;
-	}
-
-	h1 em {
+	.hero-line-break {
 		display: block;
-		margin-top: 0.05em;
-		font-family: var(--font-editorial);
-		font-weight: 400;
-		font-style: italic;
-		letter-spacing: -0.025em;
-		color: #DCE7FF;
+		margin-top: 0.06em;
 	}
 
-	.hero-action-col {
+	.hero-accent {
+		position: relative;
+		display: inline-block;
+		padding: 0 0.14em 0.04em 0.08em;
+		color: var(--color-accent);
+		background: linear-gradient(90deg, rgba(220, 231, 255, 0.22) 0%, var(--color-accent-wash) 100%);
+		border-right: 2.5px solid var(--color-accent);
+	}
+
+	/* 3-up real project showcase strip */
+	.hero-showcase {
+		width: 100%;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr) minmax(0, 1fr);
+		align-items: center;
+		gap: clamp(0.85rem, 1.8vw, 1.35rem);
+		margin-block: 0.25rem;
+	}
+
+	.showcase-frame {
+		position: relative;
+		display: block;
+		width: 100%;
+		padding: 8px;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface-muted);
+		box-shadow: var(--shadow-card);
+		cursor: pointer;
+		transition:
+			transform var(--dur-micro) var(--ease-out),
+			border-color var(--dur-micro) var(--ease-out),
+			box-shadow var(--dur-micro) var(--ease-out);
+	}
+
+	/* Order visually so Featured KontribusiQ sits center, flanked by MUSA & KOMPAK */
+	.showcase-frame:nth-child(1) {
+		order: 2;
+	}
+	.showcase-frame:nth-child(2) {
+		order: 1;
+	}
+	.showcase-frame:nth-child(3) {
+		order: 3;
+	}
+
+	.showcase-frame.is-center {
+		padding: 10px;
+		border-radius: 20px;
+		background: var(--color-surface);
+		border-color: var(--color-border-strong);
+	}
+
+	.showcase-frame:hover {
+		transform: translateY(-3px);
+		border-color: var(--color-accent);
+	}
+
+	.showcase-media {
+		display: block;
+		overflow: hidden;
+		border-radius: 12px;
+		aspect-ratio: 16 / 9;
+		background: var(--color-surface-subtle);
+	}
+
+	.showcase-media img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform var(--dur-ui) var(--ease-out);
+	}
+
+	.showcase-frame:hover .showcase-media img {
+		transform: scale(1.03);
+	}
+
+	.hero-bottom {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
-		padding-bottom: 0.4rem;
+		align-items: center;
+		gap: 1.25rem;
+		margin-top: 0.25rem;
 	}
 
-	.hero-summary {
-		font-size: clamp(1rem, 1.25vw, 1.12rem);
-		line-height: 1.62;
-		color: rgba(247, 249, 252, 0.88);
-		max-width: 34ch;
+	.hero-lead {
+		max-width: 50ch;
+		font-size: clamp(0.96rem, 1.15vw, 1.05rem);
+		line-height: 1.58;
+		color: var(--color-text-muted);
 	}
 
-	.hero-controls {
+	.hero-actions {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.85rem;
-	}
-
-	.hero-cta {
-		min-height: 46px;
-		display: inline-flex;
-		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
-		padding: 0.68rem 1.35rem;
-		border-radius: 999px;
-		background: #FFFFFF;
-		border: 1px solid #FFFFFF;
-		color: #0B1221;
-		font-size: 0.86rem;
-		font-weight: 600;
-		box-shadow: 0 14px 28px -16px rgba(4, 9, 20, 0.62);
-		transition:
-			transform var(--duration) var(--ease-out),
-			background-color var(--duration),
-			border-color var(--duration);
+		gap: 1rem 1.5rem;
 	}
 
-	.hero-cta:hover {
-		background: #DCE7FF;
-		border-color: #DCE7FF;
-		transform: translateY(-2px);
+	.hero-secondary {
+		color: var(--color-text);
 	}
 
-	.hero-cta:active {
-		transform: translateY(0) scale(0.98);
+	.hero-secondary:hover {
+		color: var(--color-accent);
 	}
 
-	/* Icon-only Social Cluster: 44x44 accessible circular glass targets */
-	.hero-socials {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.55rem;
-	}
-
-	.social-icon {
-		width: 44px;
-		height: 44px;
-		display: grid;
-		place-items: center;
-		border-radius: 50%;
-		border: 1px solid rgba(247, 249, 252, 0.28);
-		background: rgba(11, 18, 33, 0.22);
-		color: #F7F9FC;
-		backdrop-filter: blur(12px);
-		-webkit-backdrop-filter: blur(12px);
-		transition:
-			transform var(--duration) var(--ease-out),
-			background-color var(--duration),
-			border-color var(--duration),
-			color var(--duration);
-	}
-
-	.social-icon:hover {
-		background: rgba(255, 255, 255, 0.2);
-		border-color: rgba(255, 255, 255, 0.62);
-		color: #FFFFFF;
-		transform: translateY(-2px);
-	}
-
-	.social-icon:active {
-		transform: translateY(0) scale(0.94);
-	}
-
-	.social-icon:focus-visible {
-		outline: 2.5px solid #FFFFFF;
-		outline-offset: 3px;
-	}
-
-	@media (max-width: 960px) {
-		.hero-main {
-			grid-template-columns: 1fr;
-			gap: 1.75rem;
-		}
-	}
-
-	@media (max-width: 600px) {
+	@media (max-width: 820px) {
 		.hero {
-			min-height: clamp(610px, 88svh, 760px);
+			min-height: auto;
+			padding-top: 6rem;
+			padding-bottom: 3.5rem;
 		}
 
-		.hero-inner {
-			padding-block: 5.75rem 6.25rem;
-			gap: 2rem;
+		.hero-showcase {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.75rem;
 		}
 
-		.hero-status {
-			font-size: 0.66rem;
+		.showcase-frame:nth-child(1) {
+			order: 1;
+			grid-column: 1 / -1;
 		}
 
+		.showcase-frame:nth-child(2) {
+			order: 2;
+		}
+
+		.showcase-frame:nth-child(3) {
+			order: 3;
+		}
+	}
+
+	@media (max-width: 480px) {
 		.status-time {
 			display: none;
 		}
 
-		.hero-main {
-			margin-block: auto;
-			gap: 1.55rem;
+		.hero-title {
+			font-size: clamp(2.35rem, 10.5vw, 3.1rem);
 		}
 
-		.hero-kicker {
-			font-size: 0.68rem;
-			margin-bottom: 0.9rem;
-		}
-
-		h1 {
-			font-size: clamp(2.65rem, 11.4vw, 3.6rem);
-		}
-
-		.hero-summary {
-			font-size: 0.98rem;
-			max-width: 30ch;
-		}
-
-		.hero-action-col {
-			gap: 1.5rem;
-			padding-bottom: 0;
-		}
-
-		.hero-controls {
+		.hero-actions {
+			width: 100%;
 			flex-direction: column;
-			align-items: flex-start;
-			gap: 1rem;
+			gap: 0.75rem;
 		}
 
-		.hero-cta {
-			min-height: 48px;
-			padding-inline: 1.5rem;
+		.hero-actions .pill-cta {
+			width: 100%;
 		}
 
-		.hero-socials {
-			gap: 0.65rem;
+		.hero-actions .pill-cta-label {
+			flex: 1;
 		}
 	}
 </style>

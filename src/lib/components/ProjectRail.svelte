@@ -1,16 +1,14 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { ArrowUpRight, ChevronLeft, ChevronRight, ExternalLink, X } from '@lucide/svelte';
+	import { tick } from 'svelte';
+	import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, X } from '@lucide/svelte';
 	import { asset } from '$app/paths';
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
-	import { projects, type Project } from '#lib/data';
-	import { pauseSmoothScroll, resumeSmoothScroll } from '#lib/scroll';
+	import { contact, projects } from '#lib/data';
 	import { ui, t } from '#lib/ui.svelte';
 
-	let sectionEl = $state<HTMLElement | null>(null);
-	let railEl = $state<HTMLDivElement | null>(null);
-	let activeSlide = $state(0);
 	let openIndex = $state<number | null>(null);
+	let closeBtnEl = $state<HTMLButtonElement | null>(null);
+	let lastFocusedEl: HTMLElement | null = null;
 
 	const activeProject = $derived(openIndex !== null ? projects[openIndex] : null);
 
@@ -18,102 +16,41 @@
 		return ui.lang === 'id' ? obj.id : obj.en;
 	}
 
-	function mediaCaption(project: Project) {
-		if (project.name === 'KontribusiQ') return t('Web app showcase', 'Pratinjau aplikasi web');
-		if (project.name === 'MUSA') return t('Android app showcase', 'Pratinjau aplikasi Android');
-		return t('Offline AAC showcase', 'Pratinjau aplikasi offline');
+	export function openProject(idx: number) {
+		if (idx < 0 || idx >= projects.length) return;
+		lastFocusedEl = document.activeElement as HTMLElement | null;
+		openIndex = idx;
 	}
 
-	function mediaMeta(project: Project) {
-		if (project.name === 'KontribusiQ') return '40 / 20 / 40 · PDF & Excel';
-		if (project.name === 'MUSA') return t('9 denominations · Audio', '9 nominal Rupiah · Audio');
-		return t('8 categories · PIN Parent Area', '8 kategori · Area Orang Tua PIN');
-	}
-
-	function handleRailScroll() {
-		if (!railEl) return;
-		const cards = Array.from(railEl.querySelectorAll<HTMLElement>('.project-card'));
-		if (!cards.length) return;
-		const railRect = railEl.getBoundingClientRect();
-		const railCenter = railRect.left + railRect.width / 2;
-		let closest = 0;
-		let minDist = Infinity;
-		cards.forEach((card, idx) => {
-			const rect = card.getBoundingClientRect();
-			const cardCenter = rect.left + rect.width / 2;
-			const dist = Math.abs(cardCenter - railCenter);
-			if (dist < minDist) {
-				minDist = dist;
-				closest = idx;
-			}
-		});
-		activeSlide = closest;
-	}
-
-	function scrollToSlide(index: number) {
-		if (!railEl) return;
-		const clamped = Math.max(0, Math.min(projects.length - 1, index));
-		const cards = railEl.querySelectorAll<HTMLElement>('.project-card');
-		const target = cards[clamped];
-		if (!target) return;
-		const targetLeft = target.offsetLeft - (railEl.clientWidth - target.clientWidth) / 2;
-		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		railEl.scrollTo({
-			left: Math.max(0, targetLeft),
-			behavior: reduced ? 'auto' : 'smooth'
-		});
-		activeSlide = clamped;
-	}
-
-	/**
-	 * When the horizontal carousel is active (mobile / narrow viewports),
-	 * scroll the Projects section into view and center the requested project card.
-	 * Returns true if carousel scrolling was handled, false for desktop grid mode.
-	 */
 	export function focusProject(projectIndex: string): boolean {
 		const idx = projects.findIndex((p) => p.index === projectIndex);
-		if (idx === -1 || !railEl) return false;
-		const isHorizontalCarousel = railEl.scrollWidth > railEl.clientWidth + 4;
-		if (!isHorizontalCarousel) return false;
-
-		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		sectionEl?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-		scrollToSlide(idx);
-		return true;
-	}
-
-	onMount(() => {
-		const syncFromHash = () => {
-			const match = window.location.hash.match(/^#project-(\d+)$/);
-			if (!match) return;
-			const idx = projects.findIndex((p) => p.index === match[1]);
-			if (idx !== -1 && railEl && railEl.scrollWidth > railEl.clientWidth + 4) {
-				scrollToSlide(idx);
-			}
-		};
-
-		syncFromHash();
-		window.addEventListener('hashchange', syncFromHash);
-		return () => window.removeEventListener('hashchange', syncFromHash);
-	});
-
-	function openCaseStudy(idx: number) {
-		openIndex = idx;
+		if (idx === -1) return false;
+		const card = document.getElementById(`project-${projectIndex}`);
+		if (card) {
+			card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			return true;
+		}
+		return false;
 	}
 
 	function closeCaseStudy() {
 		openIndex = null;
+		lastFocusedEl?.focus?.();
+		lastFocusedEl = null;
 	}
 
 	$effect(() => {
 		if (openIndex === null) return;
 		const prevOverflow = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
-		pauseSmoothScroll();
+
+		tick().then(() => {
+			closeBtnEl?.focus();
+		});
 
 		const onKeyDown = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
-				openIndex = null;
+				closeCaseStudy();
 			} else if (e.key === 'ArrowRight' && openIndex !== null && openIndex < projects.length - 1) {
 				openIndex += 1;
 			} else if (e.key === 'ArrowLeft' && openIndex !== null && openIndex > 0) {
@@ -124,181 +61,135 @@
 		window.addEventListener('keydown', onKeyDown);
 		return () => {
 			document.body.style.overflow = prevOverflow;
-			resumeSmoothScroll();
 			window.removeEventListener('keydown', onKeyDown);
 		};
 	});
 </script>
 
-<section class="projects-section" id="projects" bind:this={sectionEl} aria-labelledby="projects-title">
+<section class="work-section" id="projects" aria-labelledby="projects-title">
 	<div class="wrap">
-		<div class="projects-head reveal">
-			<div class="section-heading">
-				<p class="eyebrow">{t('Selected work', 'Proyek pilihan')}</p>
-				<h2 class="section-title" id="projects-title">
-					Built to solve,
-					<em>not to show off.</em>
+		<div class="work-head">
+			<div class="work-head-left">
+				<p class="eyebrow">
+					<span class="eyebrow-mark" aria-hidden="true"></span>
+					<span>{t('Selected work', 'Proyek pilihan')}</span>
+				</p>
+				<h2 class="section-h2" id="projects-title">
+					{t('Real software for real needs.', 'Produk nyata untuk kebutuhan nyata.')}
 				</h2>
 			</div>
-			<p class="projects-lead">
-				{t(
-					'A full-stack web application with a live demo, alongside two shipped mobile apps built for children with special needs.',
-					'Satu aplikasi web full-stack yang sudah bisa dicoba langsung, bersama dua aplikasi Android untuk anak berkebutuhan khusus yang telah selesai diserahkan ke klien.'
-				)}
-			</p>
+
+			<div class="work-head-right">
+				<p class="work-lead">
+					{t(
+						'One live full-stack web application and two shipped Android apps for children with special needs. Every card opens a full case study.',
+						'Satu aplikasi web full-stack yang sudah live dan dua aplikasi Android untuk anak berkebutuhan khusus yang telah diserahkan ke klien. Setiap kartu membuka studi kasus lengkap.'
+					)}
+				</p>
+				<a
+					class="arrow-link"
+					href={contact.github}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					<span>{t('View GitHub profile', 'Lihat profil GitHub')}</span>
+					<ArrowRight size={15} aria-hidden="true" />
+				</a>
+			</div>
 		</div>
 
-		<!-- Ordered 01 -> 02 -> 03: Desktop spotlight + pair, Mobile horizontal swipe carousel -->
-		<div
-			class="projects-rail reveal"
-			bind:this={railEl}
-			onscroll={handleRailScroll}
-			role="region"
-			aria-label={t('Project showcase list', 'Daftar proyek pilihan')}
-		>
+		<div class="work-grid">
 			{#each projects as project, idx}
 				{@const isFeatured = idx === 0}
 				<article
-					class="project-card"
+					class="folder-card"
 					class:is-featured={isFeatured}
 					id={`project-${project.index}`}
 				>
-					<div class="card-media">
-						<figure class="card-stage">
-							<button
-								type="button"
-								class="card-viewport"
-								onclick={() => openCaseStudy(idx)}
-								aria-label={`${t('Read case study for', 'Baca detail proyek')} ${project.name}`}
-							>
-								<img
-									class="card-img"
-									src={asset(project.image.src)}
-									alt={loc(project.image.alt)}
-									width={project.image.width}
-									height={project.image.height}
-									loading="lazy"
-									decoding="async"
-								/>
-							</button>
-						</figure>
-
-						<div class="media-bar">
-							<span class="media-caption">{mediaCaption(project)}</span>
-							<span class="media-meta">{mediaMeta(project)}</span>
-						</div>
+					<div class="folder-stage">
+						<button
+							type="button"
+							class="folder-media-btn"
+							onclick={() => openProject(idx)}
+							aria-label={`${t('Read case study for', 'Baca studi kasus')} ${project.name}`}
+						>
+							<img
+								src={asset(project.image.src)}
+								alt={loc(project.image.alt)}
+								width={project.image.width}
+								height={project.image.height}
+								loading="lazy"
+								decoding="async"
+							/>
+						</button>
 					</div>
 
-					<div class="card-body">
-						<div class="card-meta-row">
-							<span class="card-index">
-								{project.index} /
-								{isFeatured
-									? t('Featured web app', 'Aplikasi web utama')
-									: t('Android app', 'Aplikasi Android')}
-							</span>
+					<div class="folder-sleeve">
+						<div class="folder-tab-row">
+							<span class="folder-index">{project.index} · {loc(project.kind)}</span>
 							{#if project.status === 'In progress'}
-								<span class="status status-live">
-									<span class="status-dot" aria-hidden="true"></span>
-									{t('In progress · Live demo', 'Aktif dikembangkan · Live demo')}
+								<span class="status-pill status-live">
+									<span class="status-live-dot" aria-hidden="true"></span>
+									{t('Live demo', 'Live demo')}
 								</span>
 							{:else}
-								<span class="status">{t('Shipped to client', 'Selesai untuk klien')}</span>
+								<span class="status-pill">{t('Shipped', 'Selesai')}</span>
 							{/if}
 						</div>
 
-						<h3 class="card-title">{project.name}</h3>
-						<p class="card-copy">{loc(project.description)}</p>
-
-						{#if isFeatured}
-							<dl class="card-specs">
-								<div class="spec-item">
-									<dt>{t('Role', 'Peran')}</dt>
-									<dd>{loc(project.role)}</dd>
-								</div>
-								<div class="spec-item">
-									<dt>{t('Platform', 'Platform')}</dt>
-									<dd>{t('Full-stack web application', 'Aplikasi web full-stack')}</dd>
-								</div>
-							</dl>
-						{:else}
-							<p class="card-role">
-								<strong>{t('Role', 'Peran')}</strong> — {loc(project.role)}
-							</p>
-						{/if}
-
-						<div class="tags">
-							{#each project.tags as tag}<span class="tag">{tag}</span>{/each}
+						<div class="folder-main">
+							<h3 class="folder-title">{project.name}</h3>
+							<p class="folder-desc">{loc(project.description)}</p>
 						</div>
 
-						<div class="card-actions">
-							{#if project.demo}
-								<a class="btn btn-primary" href={project.demo} target="_blank" rel="noopener noreferrer">
-									<span>{t('Open live demo', 'Buka live demo')}</span>
-									<ExternalLink size={14} aria-hidden="true" />
+						<ul class="folder-tags" aria-label={t('Technologies', 'Teknologi')}>
+							{#each project.tags.slice(0, isFeatured ? 7 : 5) as tag}
+								<li class="folder-tag">{tag}</li>
+							{/each}
+						</ul>
+
+						<div class="folder-foot">
+							<div class="folder-links">
+								{#if project.demo}
+									<a
+										class="btn-demo"
+										href={project.demo}
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										<span>{t('Open live demo', 'Buka live demo')}</span>
+										<ExternalLink size={14} aria-hidden="true" />
+									</a>
+								{/if}
+								<a
+									class="btn-source"
+									href={project.source}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<BrandIcon name="github" size={14} />
+									<span>{t('Source code', 'Kode sumber')}</span>
 								</a>
-							{/if}
-							<button type="button" class="btn btn-detail" onclick={() => openCaseStudy(idx)}>
-								<span>{t('Case study', 'Lihat detail')}</span>
-								<ArrowUpRight size={14} aria-hidden="true" />
+							</div>
+
+							<button
+								type="button"
+								class="folder-orb-btn"
+								onclick={() => openProject(idx)}
+								aria-label={`${t('Open case study for', 'Buka studi kasus')} ${project.name}`}
+								title={t('Open case study', 'Buka studi kasus')}
+							>
+								<ArrowRight size={17} aria-hidden="true" />
 							</button>
-							<a class="btn btn-secondary" href={project.source} target="_blank" rel="noopener noreferrer">
-								<span>{t('Source', 'Kode')}</span>
-								<BrandIcon name="github" size={14} />
-							</a>
 						</div>
 					</div>
 				</article>
 			{/each}
 		</div>
-
-		<!-- Mobile swipe controls & 01 / 03 indicator -->
-		<div class="rail-controls" aria-label={t('Project slider controls', 'Kontrol geser proyek')}>
-			<span class="rail-counter">
-				<strong>{String(activeSlide + 1).padStart(2, '0')}</strong>
-				<span class="rail-slash">/</span>
-				<span>{String(projects.length).padStart(2, '0')}</span>
-				<span class="rail-hint">· {t('Swipe', 'Geser')}</span>
-			</span>
-
-			<div class="rail-dots" role="tablist" aria-label={t('Select project', 'Pilih proyek')}>
-				{#each projects as project, idx}
-					<button
-						type="button"
-						class="rail-dot"
-						class:is-active={activeSlide === idx}
-						aria-label={`${project.index} ${project.name}`}
-						aria-current={activeSlide === idx ? 'true' : undefined}
-						onclick={() => scrollToSlide(idx)}
-					></button>
-				{/each}
-			</div>
-
-			<div class="rail-nav">
-				<button
-					type="button"
-					class="rail-arrow"
-					aria-label={t('Previous project', 'Proyek sebelumnya')}
-					disabled={activeSlide === 0}
-					onclick={() => scrollToSlide(activeSlide - 1)}
-				>
-					<ChevronLeft size={16} aria-hidden="true" />
-				</button>
-				<button
-					type="button"
-					class="rail-arrow"
-					aria-label={t('Next project', 'Proyek berikutnya')}
-					disabled={activeSlide === projects.length - 1}
-					onclick={() => scrollToSlide(activeSlide + 1)}
-				>
-					<ChevronRight size={16} aria-hidden="true" />
-				</button>
-			</div>
-		</div>
 	</div>
 </section>
 
-<!-- Accessible Case Study Modal / Mobile Sheet -->
+<!-- Accessible Case Study Dialog -->
 {#if activeProject && openIndex !== null}
 	<div
 		class="case-backdrop"
@@ -314,9 +205,7 @@
 			aria-labelledby="case-study-title"
 		>
 			<div class="case-top">
-				<div class="case-top-meta">
-					<span class="card-index">{activeProject.index} / {loc(activeProject.kind)}</span>
-				</div>
+				<span class="case-index">{activeProject.index} / {loc(activeProject.kind)}</span>
 				<div class="case-top-actions">
 					<button
 						type="button"
@@ -325,7 +214,7 @@
 						disabled={openIndex === 0}
 						onclick={() => (openIndex = Math.max(0, (openIndex ?? 0) - 1))}
 					>
-						<ChevronLeft size={16} aria-hidden="true" />
+						<ChevronLeft size={17} aria-hidden="true" />
 					</button>
 					<button
 						type="button"
@@ -334,87 +223,89 @@
 						disabled={openIndex === projects.length - 1}
 						onclick={() => (openIndex = Math.min(projects.length - 1, (openIndex ?? 0) + 1))}
 					>
-						<ChevronRight size={16} aria-hidden="true" />
+						<ChevronRight size={17} aria-hidden="true" />
 					</button>
 					<button
 						type="button"
-						class="case-icon-btn case-close"
-						aria-label={t('Close case study', 'Tutup detail proyek')}
+						class="case-icon-btn case-close-btn"
+						bind:this={closeBtnEl}
+						aria-label={t('Close case study', 'Tutup studi kasus')}
 						onclick={closeCaseStudy}
 					>
-						<X size={17} aria-hidden="true" />
+						<X size={18} aria-hidden="true" />
 					</button>
 				</div>
 			</div>
 
-			<div class="case-content" data-lenis-prevent>
-				<div class="case-hero-media">
-					<img
-						src={asset(activeProject.image.src)}
-						alt={loc(activeProject.image.alt)}
-						width={activeProject.image.width}
-						height={activeProject.image.height}
-					/>
-				</div>
-
-				<div class="case-header">
-					<div class="case-title-row">
+			<div class="case-body">
+				<div class="case-hero">
+					<div class="case-hero-copy">
 						<h3 id="case-study-title" class="case-title">{activeProject.name}</h3>
-						{#if activeProject.status === 'In progress'}
-							<span class="status status-live">
-								<span class="status-dot" aria-hidden="true"></span>
-								{t('In progress · Live demo', 'Aktif dikembangkan · Live demo')}
-							</span>
-						{:else}
-							<span class="status">{t('Shipped to client', 'Selesai untuk klien')}</span>
-						{/if}
+						<p class="case-summary">{loc(activeProject.description)}</p>
+						<p class="case-role">
+							<span>{t('Role', 'Peran')}</span>
+							<strong>{loc(activeProject.role)}</strong>
+						</p>
 					</div>
-					<p class="case-role">
-						<strong>{t('Role', 'Peran')}</strong> — {loc(activeProject.role)}
-					</p>
+					<div class="case-media">
+						<img
+							src={asset(activeProject.image.src)}
+							alt={loc(activeProject.image.alt)}
+							width={activeProject.image.width}
+							height={activeProject.image.height}
+						/>
+					</div>
 				</div>
 
-				<div class="case-grid">
-					<section class="case-block">
-						<p class="case-label">01 · {t('Problem', 'Masalah')}</p>
-						<p class="case-text">{loc(activeProject.caseStudy.problem)}</p>
-					</section>
-
-					<section class="case-block">
-						<p class="case-label">02 · {t('Approach', 'Pendekatan')}</p>
-						<p class="case-text">{loc(activeProject.caseStudy.approach)}</p>
-					</section>
+				<div class="case-details">
+					<div class="case-block">
+						<h4>{t('Problem', 'Masalah')}</h4>
+						<p>{loc(activeProject.caseStudy.problem)}</p>
+					</div>
+					<div class="case-block">
+						<h4>{t('Approach', 'Pendekatan')}</h4>
+						<p>{loc(activeProject.caseStudy.approach)}</p>
+					</div>
 				</div>
 
-				<section class="case-block case-highlights">
-					<p class="case-label">03 · {t('Key highlights', 'Poin utama')}</p>
-					<ul class="case-list">
+				<div class="case-highlights">
+					<h4>{t('Key implementation highlights', 'Poin utama implementasi')}</h4>
+					<ul>
 						{#each activeProject.caseStudy.highlights as item}
 							<li>{loc(item)}</li>
 						{/each}
 					</ul>
-				</section>
+				</div>
 
-				<section class="case-block case-outcome">
-					<p class="case-label">04 · {t('Outcome', 'Hasil')}</p>
-					<p class="case-text">{loc(activeProject.caseStudy.outcome)}</p>
-				</section>
+				<div class="case-outcome">
+					<h4>{t('Outcome', 'Hasil')}</h4>
+					<p>{loc(activeProject.caseStudy.outcome)}</p>
+				</div>
 
-				<div class="case-foot">
-					<div class="tags case-tags">
-						{#each activeProject.tags as tag}<span class="tag">{tag}</span>{/each}
-					</div>
+				<div class="case-footer">
+					<ul class="folder-tags" aria-label={t('Tech stack', 'Teknologi')}>
+						{#each activeProject.tags as tag}
+							<li class="folder-tag">{tag}</li>
+						{/each}
+					</ul>
 
-					<div class="case-links">
+					<div class="case-cta-row">
 						{#if activeProject.demo}
-							<a class="btn btn-primary" href={activeProject.demo} target="_blank" rel="noopener noreferrer">
-								<span>{t('Open live demo', 'Buka live demo')}</span>
-								<ExternalLink size={14} aria-hidden="true" />
+							<a class="pill-cta" href={activeProject.demo} target="_blank" rel="noopener noreferrer">
+								<span class="pill-cta-label">{t('Open live demo', 'Buka live demo')}</span>
+								<span class="pill-cta-orb" aria-hidden="true">
+									<ExternalLink size={16} />
+								</span>
 							</a>
 						{/if}
-						<a class="btn btn-secondary" href={activeProject.source} target="_blank" rel="noopener noreferrer">
-							<span>{t('View source on GitHub', 'Lihat kode di GitHub')}</span>
-							<BrandIcon name="github" size={14} />
+						<a
+							class="btn-source case-source-btn"
+							href={activeProject.source}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<BrandIcon name="github" size={15} />
+							<span>{t('View on GitHub', 'Lihat di GitHub')}</span>
 						</a>
 					</div>
 				</div>
@@ -424,818 +315,544 @@
 {/if}
 
 <style>
-	.projects-section {
-		position: relative;
-		isolation: isolate;
-		overflow: clip;
-		padding-block: clamp(4.5rem, 8vw, 7rem) clamp(5rem, 8.5vw, 7.5rem);
-		background: transparent;
+	.work-section {
+		padding-block: clamp(4.5rem, 8vw, 7.5rem);
+		background: var(--color-bg);
 	}
 
-	.projects-section::before {
-		content: "";
-		position: absolute;
-		z-index: -1;
-		inset: 0 -10% auto -10%;
-		height: 480px;
-		background: radial-gradient(
-			ellipse 62% 68% at 86% 48%,
-			rgba(220, 231, 255, 0.48) 0%,
-			rgba(220, 231, 255, 0.14) 48%,
-			transparent 76%
-		);
-		-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 100%);
-		mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 100%);
-		pointer-events: none;
-	}
-
-	:global([data-theme='dark']) .projects-section::before {
-		background: radial-gradient(
-			ellipse 62% 68% at 86% 48%,
-			rgba(29, 78, 216, 0.14) 0%,
-			transparent 74%
-		);
-	}
-
-	.projects-head {
+	.work-head {
 		display: grid;
-		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		gap: clamp(1.5rem, 4vw, 4rem);
 		align-items: end;
-		gap: clamp(1.5rem, 4vw, 3.5rem);
-		margin-bottom: clamp(2.5rem, 4.5vw, 3.5rem);
+		margin-bottom: clamp(2.5rem, 4.5vw, 3.75rem);
 	}
 
-	.section-heading {
+	.work-head-left {
 		display: flex;
 		flex-direction: column;
-		gap: 0.85rem;
+		gap: 0.9rem;
 	}
 
 	.eyebrow {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.55rem;
-		color: var(--color-text-muted);
-		font: 500 0.68rem var(--font-mono);
+		font: 500 0.74rem/1 var(--font-mono);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
+		color: var(--color-accent);
 	}
 
-	.eyebrow::before {
-		content: "";
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
+	.eyebrow-mark {
+		width: 8px;
+		height: 8px;
+		border-radius: 2px;
 		background: var(--color-accent);
+		flex-shrink: 0;
 	}
 
-	.section-title {
-		font: 600 clamp(2.3rem, 4.2vw, 3.65rem)/1.03 var(--font-display);
-		letter-spacing: -0.055em;
+	.section-h2 {
+		max-width: 15ch;
+		font: 500 clamp(2.1rem, 3.9vw, 3.5rem)/1.03 var(--font-display);
+		letter-spacing: -0.035em;
 		color: var(--color-text);
 	}
 
-	.section-title em {
-		color: var(--color-accent);
-		font-family: var(--font-editorial);
-		font-weight: 400;
-		font-style: italic;
-		letter-spacing: -0.025em;
+	.work-head-right {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.85rem;
 	}
 
-	.projects-lead {
-		color: var(--color-text-muted);
-		font-size: 0.96rem;
-		line-height: 1.66;
+	.work-lead {
 		max-width: 44ch;
-		justify-self: end;
+		font-size: 1rem;
+		line-height: 1.6;
+		color: var(--color-text-muted);
 	}
 
-	/* Desktop Grid: 01 full-width spotlight, 02 & 03 balanced side-by-side */
-	.projects-rail {
-		position: relative;
+	/* 1 featured wide card + 2-column paired folder cards */
+	.work-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1.35rem;
+		gap: clamp(1.25rem, 2.2vw, 1.75rem);
 	}
 
-	.project-card {
+	.folder-card {
 		display: flex;
 		flex-direction: column;
-		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
-		background: var(--color-surface);
-		overflow: hidden;
-		box-shadow: 0 18px 40px -34px rgba(15, 23, 42, 0.32);
-		transition: border-color var(--duration), box-shadow var(--duration), transform var(--duration) var(--ease-out);
-		scroll-margin-top: 6rem;
+		background: var(--color-surface-muted);
+		border: 1px solid var(--color-border);
+		padding: clamp(0.9rem, 1.6vw, 1.25rem);
+		gap: 0.9rem;
+		transition:
+			transform var(--dur-micro) var(--ease-out),
+			border-color var(--dur-micro) var(--ease-out);
 	}
 
-	.project-card.is-featured {
+	.folder-card:hover {
+		transform: translateY(-2px);
+		border-color: var(--color-border-strong);
+	}
+
+	.folder-card.is-featured {
 		grid-column: 1 / -1;
 		display: grid;
-		grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.82fr);
-		box-shadow: 0 20px 44px -34px rgba(15, 23, 42, 0.34);
-	}
-
-	@media (hover: hover) {
-		.project-card:hover {
-			border-color: var(--color-border-strong);
-			box-shadow: 0 24px 48px -32px rgba(15, 23, 42, 0.4);
-		}
-
-		.project-card:not(.is-featured):hover {
-			transform: translateY(-2px);
-		}
-	}
-
-	.card-media {
-		display: flex;
-		flex-direction: column;
-		background: var(--color-bg-secondary);
-		border-bottom: 1px solid var(--color-border);
-	}
-
-	.project-card.is-featured .card-media {
-		border-bottom: 0;
-		border-right: 1px solid var(--color-border);
-	}
-
-	.card-stage {
-		padding: clamp(0.85rem, 1.8vw, 1.25rem);
-		flex: 1;
-		display: flex;
+		grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+		gap: clamp(1rem, 2vw, 1.5rem);
 		align-items: center;
 	}
 
-	.project-card.is-featured .card-stage {
-		padding: clamp(0.9rem, 2vw, 1.4rem);
+	.folder-stage {
+		position: relative;
+		overflow: hidden;
+		border-radius: var(--radius-md);
+		background: var(--color-surface-subtle);
 	}
 
-	.card-viewport {
-		position: relative;
+	.folder-media-btn {
 		display: block;
 		width: 100%;
 		padding: 0;
-		aspect-ratio: 16 / 9;
-		overflow: hidden;
-		border: 1px solid var(--color-border);
-		border-radius: 12px;
-		background: var(--color-surface);
-		box-shadow: 0 12px 26px -22px rgba(11, 18, 33, 0.4);
+		border: 0;
+		background: transparent;
 		cursor: pointer;
+		overflow: hidden;
+		aspect-ratio: 16 / 9;
 	}
 
-	.card-viewport:focus-visible {
-		outline: 2px solid var(--color-accent);
-		outline-offset: 3px;
-	}
-
-	.project-card.is-featured .card-viewport {
-		background: #0B1221;
-		box-shadow: 0 14px 30px -22px rgba(11, 18, 33, 0.45);
-	}
-
-	.card-img {
-		display: block;
+	.folder-media-btn img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		object-position: center;
-		transition: transform 520ms var(--ease-out);
+		transition: transform var(--dur-ui) var(--ease-out);
 	}
 
-	@media (hover: hover) {
-		.project-card:hover .card-img {
-			transform: scale(1.018);
-		}
+	.folder-card:hover .folder-media-btn img {
+		transform: scale(1.03);
 	}
 
-	.media-bar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-		padding: 0.72rem clamp(1rem, 2vw, 1.45rem);
-		border-top: 1px solid var(--color-border);
-		background: var(--color-surface);
-	}
-
-	.media-caption,
-	.media-meta {
-		color: var(--color-text-muted);
-		font: 500 0.64rem var(--font-mono);
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-	}
-
-	.card-body {
+	/* Tactile crisp sleeve panel inspired by Atlas folder card */
+	.folder-sleeve {
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		padding: clamp(1.3rem, 2.5vw, 1.75rem);
+		gap: 1rem;
+		padding: clamp(1.15rem, 2vw, 1.5rem);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		box-shadow: var(--shadow-card);
 	}
 
-	.project-card.is-featured .card-body {
-		padding: clamp(1.5rem, 3vw, 2.25rem);
-	}
-
-	.card-meta-row {
+	.folder-tab-row {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
+		gap: 0.6rem;
 	}
 
-	.card-index {
-		color: var(--color-text-muted);
-		font: 500 0.66rem var(--font-mono);
-		letter-spacing: 0.05em;
+	.folder-index {
+		font: 500 0.72rem/1.2 var(--font-mono);
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
+		color: var(--color-text-subtle);
 	}
 
-	.status {
+	.status-pill {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		padding: 0.24rem 0.6rem;
-		border: 1px solid var(--color-border);
-		border-radius: 999px;
-		background: var(--color-bg);
-		color: var(--color-text-muted);
-		font: 500 0.62rem var(--font-mono);
-		text-transform: uppercase;
-		letter-spacing: 0.03em;
+		padding: 0.28rem 0.65rem;
+		border-radius: var(--radius-pill);
+		background: var(--color-surface-muted);
+		color: var(--color-text-secondary);
+		font: 500 0.7rem/1 var(--font-mono);
 	}
 
 	.status-live {
-		border-color: rgba(29, 78, 216, 0.3);
 		background: var(--color-accent-tint);
 		color: var(--color-accent);
 	}
 
-	.status-dot {
+	.status-live-dot {
 		width: 6px;
 		height: 6px;
 		border-radius: 50%;
 		background: var(--color-accent);
 	}
 
-	.card-title {
-		margin-top: 0.85rem;
-		font: 600 clamp(1.35rem, 2vw, 1.7rem)/1.14 var(--font-display);
-		letter-spacing: -0.035em;
+	.folder-main {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
 	}
 
-	.project-card.is-featured .card-title {
-		margin-top: 0.9rem;
-		font: 600 clamp(1.75rem, 2.6vw, 2.35rem)/1.08 var(--font-display);
-		letter-spacing: -0.04em;
-	}
-
-	.card-copy {
-		margin-top: 0.6rem;
-		color: var(--color-text-muted);
-		font-size: 0.92rem;
-		line-height: 1.62;
-	}
-
-	.card-specs {
-		margin-top: 1.25rem;
-		border-top: 1px solid var(--color-border);
-	}
-
-	.spec-item {
-		display: grid;
-		grid-template-columns: 5.5rem 1fr;
-		gap: 0.75rem;
-		padding-block: 0.65rem;
-		border-bottom: 1px solid var(--color-border);
-		font-size: 0.84rem;
-		align-items: baseline;
-	}
-
-	.spec-item dt {
-		color: var(--color-text-muted);
-		font: 500 0.64rem var(--font-mono);
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-
-	.spec-item dd {
+	.folder-title {
+		font: 500 clamp(1.45rem, 2vw, 1.8rem)/1.12 var(--font-display);
+		letter-spacing: -0.025em;
 		color: var(--color-text);
-		font-weight: 500;
 	}
 
-	.card-role {
-		margin-top: 0.85rem;
+	.folder-desc {
+		font-size: 0.94rem;
+		line-height: 1.58;
 		color: var(--color-text-muted);
-		font-size: 0.83rem;
-		line-height: 1.5;
 	}
 
-	.card-role strong {
-		color: var(--color-text);
-		font-weight: 600;
-	}
-
-	.tags {
+	.folder-tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.38rem;
-		margin-top: 1.1rem;
+		gap: 0.4rem;
 	}
 
-	.tag {
-		padding: 0.25rem 0.58rem;
+	.folder-tag {
+		padding: 0.3rem 0.65rem;
+		border-radius: var(--radius-pill);
 		border: 1px solid var(--color-border);
-		border-radius: 999px;
 		background: var(--color-bg);
-		color: var(--color-text-muted);
-		font: 500 0.64rem var(--font-mono);
+		color: var(--color-text-secondary);
+		font: 500 0.72rem/1.1 var(--font-mono);
 	}
 
-	.card-actions {
+	.folder-foot {
+		margin-top: auto;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--color-border);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.folder-links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.55rem;
-		margin-top: auto;
-		padding-top: 1.35rem;
+		align-items: center;
+		gap: 0.5rem;
 	}
 
-	.btn {
-		min-height: 42px;
+	.btn-demo {
+		min-height: 40px;
 		display: inline-flex;
 		align-items: center;
-		justify-content: center;
-		gap: 0.45rem;
-		padding: 0.56rem 1.05rem;
-		border-radius: 999px;
-		border: 1px solid var(--color-border-strong);
-		font-size: 0.82rem;
-		font-weight: 600;
-		cursor: pointer;
+		gap: 0.42rem;
+		padding: 0 0.95rem;
+		border-radius: var(--radius-pill);
+		background: var(--color-cta-bg);
+		color: var(--color-cta-ink);
+		font: 500 0.82rem/1 var(--font-body);
 		transition:
-			transform var(--duration) var(--ease-out),
-			background-color var(--duration),
-			border-color var(--duration),
-			color var(--duration);
+			background-color var(--dur-micro) var(--ease-out),
+			transform var(--dur-micro) var(--ease-out);
 	}
 
-	.btn:hover {
+	.btn-demo:hover {
+		background: var(--color-cta-hover);
 		transform: translateY(-1px);
 	}
 
-	.btn-primary {
-		border-color: var(--color-accent);
-		background: var(--color-accent);
-		color: #FFFFFF;
-	}
-
-	.btn-primary:hover {
-		border-color: var(--color-accent-hover);
-		background: var(--color-accent-hover);
-	}
-
-	.btn-detail {
-		border-color: rgba(29, 78, 216, 0.28);
-		background: var(--color-accent-tint);
-		color: var(--color-accent);
-	}
-
-	.btn-detail:hover {
-		border-color: var(--color-accent);
-		background: var(--color-accent);
-		color: #FFFFFF;
-	}
-
-	.btn-secondary {
-		background: transparent;
+	.btn-source {
+		min-height: 40px;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.42rem;
+		padding: 0 0.9rem;
+		border-radius: var(--radius-pill);
+		border: 1px solid var(--color-border);
+		background: var(--color-bg);
 		color: var(--color-text);
+		font: 500 0.82rem/1 var(--font-body);
+		transition:
+			border-color var(--dur-micro) var(--ease-out),
+			color var(--dur-micro) var(--ease-out),
+			transform var(--dur-micro) var(--ease-out);
 	}
 
-	.btn-secondary:hover {
+	.btn-source:hover {
 		border-color: var(--color-accent);
 		color: var(--color-accent);
+		transform: translateY(-1px);
 	}
 
-	/* Mobile-only horizontal swipe bar */
-	.rail-controls {
-		display: none;
-	}
-
-	/* ==========================================================
-	   CASE STUDY MODAL / SHEET
-	   ========================================================== */
-	.case-backdrop {
-		position: fixed;
-		inset: 0;
-		z-index: 120;
+	.folder-orb-btn {
+		width: 44px;
+		height: 44px;
+		flex-shrink: 0;
 		display: grid;
 		place-items: center;
-		padding: clamp(0.75rem, 3vw, 2rem);
-		background: rgba(8, 14, 26, 0.72);
+		border: 0;
+		border-radius: 50%;
+		background: var(--color-navy);
+		color: #F7F9FC;
+		cursor: pointer;
+		transition:
+			background-color var(--dur-micro) var(--ease-out),
+			color var(--dur-micro) var(--ease-out),
+			transform var(--dur-micro) var(--ease-out);
+	}
+
+	:global([data-theme='dark']) .folder-orb-btn {
+		background: #F1F5FB;
+		color: #0B1221;
+	}
+
+	.folder-orb-btn:hover {
+		background: var(--color-cta-bg);
+		color: var(--color-cta-ink);
+		transform: translateX(2px);
+	}
+
+	/* Case Study Modal */
+	.case-backdrop {
+		position: fixed;
+		z-index: 200;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		padding: clamp(0.75rem, 2.5vw, 2rem);
+		background: rgba(11, 11, 11, 0.7);
 		backdrop-filter: blur(8px);
 		-webkit-backdrop-filter: blur(8px);
-		animation: caseFade 200ms var(--ease-out);
 	}
 
 	.case-dialog {
-		width: min(780px, 100%);
-		max-height: min(90svh, 880px);
+		width: min(920px, 100%);
+		max-height: min(90dvh, 860px);
 		display: flex;
 		flex-direction: column;
-		border: 1px solid var(--color-border-strong);
-		border-radius: 22px;
-		background: var(--color-surface);
-		color: var(--color-text);
 		overflow: hidden;
-		box-shadow: 0 32px 80px -24px rgba(4, 9, 20, 0.62);
-		animation: caseRise 240ms var(--ease-out);
-	}
-
-	@keyframes caseFade {
-		from { opacity: 0; }
-		to { opacity: 1; }
-	}
-
-	@keyframes caseRise {
-		from { opacity: 0; transform: translateY(14px) scale(0.985); }
-		to { opacity: 1; transform: translateY(0) scale(1); }
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		box-shadow: 0 32px 72px -24px rgba(0, 0, 0, 0.55);
 	}
 
 	.case-top {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
-		padding: 0.9rem clamp(1.1rem, 2.5vw, 1.75rem);
+		gap: 1rem;
+		padding: 0.9rem 1.25rem;
 		border-bottom: 1px solid var(--color-border);
-		background: var(--color-surface);
-		flex-shrink: 0;
+		background: var(--color-bg);
+	}
+
+	.case-index {
+		font: 500 0.74rem/1.2 var(--font-mono);
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: var(--color-text-muted);
 	}
 
 	.case-top-actions {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
 		gap: 0.4rem;
 	}
 
 	.case-icon-btn {
-		width: 38px;
-		height: 38px;
+		width: 40px;
+		height: 40px;
 		display: grid;
 		place-items: center;
-		border-radius: 50%;
 		border: 1px solid var(--color-border);
-		background: var(--color-bg);
+		border-radius: 50%;
+		background: var(--color-surface);
 		color: var(--color-text);
 		cursor: pointer;
-		transition: border-color var(--duration), color var(--duration), background-color var(--duration), opacity var(--duration);
-	}
-
-	.case-icon-btn:hover:not(:disabled) {
-		border-color: var(--color-accent);
-		color: var(--color-accent);
+		transition:
+			background-color var(--dur-micro),
+			border-color var(--dur-micro),
+			color var(--dur-micro);
 	}
 
 	.case-icon-btn:disabled {
 		opacity: 0.35;
-		cursor: default;
+		cursor: not-allowed;
 	}
 
-	.case-close {
-		margin-left: 0.25rem;
+	.case-icon-btn:not(:disabled):hover {
+		border-color: var(--color-accent);
+		color: var(--color-accent);
 	}
 
-	.case-content {
-		flex: 1;
-		min-height: 0;
+	.case-close-btn {
+		background: var(--color-navy);
+		border-color: var(--color-navy);
+		color: #F7F9FC;
+	}
+
+	.case-close-btn:hover {
+		background: var(--color-cta-bg);
+		border-color: var(--color-cta-bg);
+		color: var(--color-cta-ink);
+	}
+
+	.case-body {
 		overflow-y: auto;
-		padding: clamp(1.1rem, 2.6vw, 1.85rem);
-	}
-
-	.case-content > * + * {
-		margin-top: 1.35rem;
-	}
-
-	.case-hero-media {
-		width: 100%;
-		aspect-ratio: 16 / 9;
-		border-radius: 14px;
-		overflow: hidden;
-		border: 1px solid var(--color-border);
-		background: var(--color-bg-secondary);
-	}
-
-	.case-hero-media img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.case-header {
+		padding: clamp(1.25rem, 2.5vw, 2rem);
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: 1.5rem;
 	}
 
-	.case-title-row {
-		display: flex;
-		flex-wrap: wrap;
+	.case-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		gap: 1.5rem;
 		align-items: center;
-		justify-content: space-between;
+	}
+
+	.case-hero-copy {
+		display: flex;
+		flex-direction: column;
 		gap: 0.75rem;
 	}
 
 	.case-title {
-		font: 600 clamp(1.65rem, 3vw, 2.2rem)/1.08 var(--font-display);
-		letter-spacing: -0.04em;
+		font: 500 clamp(1.75rem, 2.8vw, 2.35rem)/1.05 var(--font-display);
+		letter-spacing: -0.03em;
+		color: var(--color-text);
+	}
+
+	.case-summary {
+		font-size: 0.98rem;
+		line-height: 1.6;
+		color: var(--color-text-muted);
 	}
 
 	.case-role {
-		color: var(--color-text-muted);
-		font-size: 0.88rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+		padding-top: 0.6rem;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.case-role span {
+		font: 500 0.7rem/1 var(--font-mono);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-accent);
 	}
 
 	.case-role strong {
+		font: 500 0.92rem/1.4 var(--font-body);
 		color: var(--color-text);
-		font-weight: 600;
 	}
 
-	.case-grid {
+	.case-media {
+		overflow: hidden;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--color-border);
+		background: var(--color-surface-muted);
+	}
+
+	.case-media img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+	}
+
+	.case-details {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 1rem;
 	}
 
-	.case-block {
-		padding: 1.1rem 1.2rem;
-		border: 1px solid var(--color-border);
+	.case-block,
+	.case-highlights,
+	.case-outcome {
+		padding: 1.15rem 1.25rem;
 		border-radius: var(--radius-md);
 		background: var(--color-bg);
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
+		border: 1px solid var(--color-border);
 	}
 
-	.case-label {
-		color: var(--color-accent);
-		font: 500 0.65rem var(--font-mono);
+	.case-body h4 {
+		margin-bottom: 0.55rem;
+		font: 500 0.72rem/1 var(--font-mono);
 		letter-spacing: 0.07em;
 		text-transform: uppercase;
+		color: var(--color-accent);
 	}
 
-	.case-text {
-		color: var(--color-text);
-		font-size: 0.91rem;
-		line-height: 1.64;
+	.case-body p {
+		font-size: 0.94rem;
+		line-height: 1.62;
+		color: var(--color-text-secondary);
 	}
 
-	.case-list {
+	.case-highlights ul {
 		display: flex;
 		flex-direction: column;
 		gap: 0.6rem;
-		list-style: none;
 	}
 
-	.case-list li {
+	.case-highlights li {
 		position: relative;
-		padding-left: 1rem;
-		color: var(--color-text);
-		font-size: 0.9rem;
-		line-height: 1.6;
+		padding-left: 1.15rem;
+		font-size: 0.93rem;
+		line-height: 1.58;
+		color: var(--color-text-secondary);
 	}
 
-	.case-list li::before {
+	.case-highlights li::before {
 		content: "";
 		position: absolute;
 		left: 0;
-		top: 0.62em;
-		width: 5px;
-		height: 5px;
+		top: 0.6rem;
+		width: 6px;
+		height: 6px;
 		border-radius: 50%;
 		background: var(--color-accent);
 	}
 
-	.case-outcome {
-		background: var(--color-bg-secondary);
-	}
-
-	.case-foot {
+	.case-footer {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding-top: 0.25rem;
+		gap: 1.1rem;
+		padding-top: 1rem;
 		border-top: 1px solid var(--color-border);
 	}
 
-	.case-tags {
-		margin-top: 0.75rem;
-	}
-
-	.case-links {
+	.case-cta-row {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem;
+		align-items: center;
+		gap: 0.75rem;
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.case-backdrop,
-		.case-dialog {
-			animation: none;
-		}
+	.case-source-btn {
+		min-height: 48px;
+		padding-inline: 1.2rem;
 	}
 
-	@media (max-width: 1024px) {
-		.projects-head {
+	@media (max-width: 960px) {
+		.work-head {
 			grid-template-columns: 1fr;
-			gap: 1rem;
+			gap: 1.25rem;
 		}
 
-		.projects-lead {
-			justify-self: start;
-		}
-
-		.project-card.is-featured {
+		.folder-card.is-featured {
 			grid-template-columns: 1fr;
 		}
 
-		.project-card.is-featured .card-media {
-			border-right: 0;
-			border-bottom: 1px solid var(--color-border);
-		}
-	}
-
-	@media (max-width: 760px) {
-		.projects-rail {
-			display: flex;
-			flex-direction: row;
-			align-items: stretch;
-			gap: 0.9rem;
-			overflow-x: auto;
-			overscroll-behavior-x: contain;
-			scroll-snap-type: x mandatory;
-			scroll-padding-inline: 1rem;
-			margin-inline: -1rem;
-			padding: 0.15rem 1rem 0.75rem;
-			scrollbar-width: none;
-			-webkit-overflow-scrolling: touch;
-		}
-
-		.projects-rail::-webkit-scrollbar {
-			display: none;
-		}
-
-		.project-card,
-		.project-card.is-featured {
-			flex: 0 0 86%;
-			display: flex;
-			flex-direction: column;
-			scroll-snap-align: center;
-		}
-
-		.project-card.is-featured .card-stage {
-			flex: 0 0 auto;
-			padding: 0.85rem;
-		}
-
-		.project-card.is-featured .card-body {
-			padding: 1.25rem;
-		}
-
-		.project-card.is-featured .card-title {
-			font-size: 1.45rem;
-		}
-
-		.card-body {
-			padding: 1.25rem;
-		}
-
-		.card-specs {
-			display: none;
-		}
-
-		.rail-controls {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: 0.75rem;
-			margin-top: 0.5rem;
-		}
-
-		.rail-counter {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.25rem;
-			color: var(--color-text-muted);
-			font: 500 0.7rem var(--font-mono);
-			letter-spacing: 0.05em;
-			text-transform: uppercase;
-			font-variant-numeric: tabular-nums;
-		}
-
-		.rail-counter strong {
-			color: var(--color-text);
-			font-weight: 600;
-		}
-
-		.rail-slash,
-		.rail-hint {
-			opacity: 0.72;
-		}
-
-		.rail-dots {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.42rem;
-		}
-
-		.rail-dot {
-			width: 8px;
-			height: 8px;
-			padding: 0;
-			border: 0;
-			border-radius: 999px;
-			background: var(--color-border-strong);
-			cursor: pointer;
-			transition: width var(--duration) var(--ease-out), background-color var(--duration);
-		}
-
-		.rail-dot.is-active {
-			width: 24px;
-			background: var(--color-accent);
-		}
-
-		.rail-nav {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.4rem;
-		}
-
-		.rail-arrow {
-			width: 38px;
-			height: 38px;
-			display: grid;
-			place-items: center;
-			border-radius: 50%;
-			border: 1px solid var(--color-border);
-			background: var(--color-surface);
-			color: var(--color-text);
-			cursor: pointer;
-			transition: border-color var(--duration), color var(--duration), opacity var(--duration);
-		}
-
-		.rail-arrow:hover:not(:disabled) {
-			border-color: var(--color-accent);
-			color: var(--color-accent);
-		}
-
-		.rail-arrow:disabled {
-			opacity: 0.35;
-			cursor: default;
-		}
-	}
-
-	@media (max-width: 640px) {
-		.case-backdrop {
-			align-items: end;
-			padding: 0;
-		}
-
-		.case-dialog {
-			max-height: 92svh;
-			border-radius: 20px 20px 0 0;
-			border-bottom: 0;
-		}
-
-		.case-grid {
+		.case-hero,
+		.case-details {
 			grid-template-columns: 1fr;
 		}
-
-		.case-links {
-			flex-direction: column;
-		}
-
-		.case-links .btn {
-			width: 100%;
-		}
 	}
 
-	@media (max-width: 520px) {
-		.projects-section {
-			padding-block: 4rem;
-		}
-
-		.card-actions {
-			flex-direction: column;
-		}
-
-		.btn {
-			width: 100%;
+	@media (max-width: 720px) {
+		.work-grid {
+			grid-template-columns: 1fr;
 		}
 	}
 </style>

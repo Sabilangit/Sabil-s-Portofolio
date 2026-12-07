@@ -1,46 +1,95 @@
 /*
- * Coastal Horizon — Palette 1: Coastal Indigo & Mist
+ * Coastal Indigo & Mist Palette — Applied to Atlas Editorial Product System
+ * Canvas: #F7F9FC | Ink: #0F172A | Cobalt: #1D4ED8 | Navy: #0B1221 / #0F2352 | Sky: #60A5FA
  */
 :root {
 	--color-bg: #F7F9FC;
-	--color-bg-secondary: #EDF1F7;
+	--color-surface: #FFFFFF;
+	--color-surface-muted: #EDF1F7;
+	--color-surface-subtle: #E3EAF4;
+	--color-surface-warm: #F1F5FA;
+
+	--color-ink: #0F172A;
+	--color-ink-deep: #0B1221;
 	--color-text: #0F172A;
+	--color-text-secondary: #263348;
 	--color-text-muted: #4B596E;
+	--color-text-subtle: #627187;
+	--color-text-on-dark: #F7F9FC;
+	--color-text-on-dark-muted: #C7D6EE;
+
 	--color-accent: #1D4ED8;
 	--color-accent-hover: #1E40AF;
 	--color-accent-tint: #DCE7FF;
-	--color-surface: #FFFFFF;
+	--color-accent-wash: rgba(220, 231, 255, 0.82);
+
+	--color-cta-bg: #1D4ED8;
+	--color-cta-hover: #1E40AF;
+	--color-cta-ink: #FFFFFF;
+
 	--color-navy: #0B1221;
 	--color-navy-elevated: #111B30;
+	--color-navy-band: #0F2352;
+	--color-sky: #60A5FA;
+	--color-sky-hover: #93C5FD;
+	--color-sky-ink: #0B1221;
+
 	--color-border: #D8E0EC;
 	--color-border-strong: #B8C6DA;
+	--color-border-dark: rgba(220, 231, 255, 0.16);
+	--color-focus: #1D4ED8;
 
-	--font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-	--font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-	--font-editorial: "Newsreader", Georgia, serif;
-	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+	--font-display: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+	--font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+	--font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
-	--container: 1200px;
-	--radius-sm: 10px;
-	--radius-md: 16px;
-	--radius-lg: 20px;
-	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-	--duration: 220ms;
-	--duration-slow: 560ms;
+	--container: 1280px;
+	--gutter: clamp(1.25rem, 3vw, 2.5rem);
+	--radius-sm: 12px;
+	--radius-md: 18px;
+	--radius-lg: 24px;
+	--radius-pill: 9999px;
+
+	--shadow-nav: 0 14px 34px -14px rgba(11, 18, 33, 0.56);
+	--shadow-card: 0 8px 24px -14px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.04);
+	--shadow-cta: 0 10px 26px -10px rgba(29, 78, 216, 0.45);
+
+	--dur-micro: 240ms;
+	--dur-ui: 400ms;
+	--dur-reveal: 720ms;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	color-scheme: light;
 }
 
 [data-theme='dark'] {
 	--color-bg: #0B1221;
-	--color-bg-secondary: #10192D;
+	--color-surface: #131E34;
+	--color-surface-muted: #10192D;
+	--color-surface-subtle: #182540;
+	--color-surface-warm: #0E172A;
+
 	--color-text: #F1F5FB;
+	--color-text-secondary: #CBD5E1;
 	--color-text-muted: #A3B3CA;
+	--color-text-subtle: #8799B3;
+
 	--color-accent: #60A5FA;
 	--color-accent-hover: #93C5FD;
 	--color-accent-tint: rgba(96, 165, 250, 0.16);
-	--color-surface: #131E34;
+	--color-accent-wash: rgba(96, 165, 250, 0.22);
+
+	--color-cta-bg: #60A5FA;
+	--color-cta-hover: #93C5FD;
+	--color-cta-ink: #0B1221;
+
 	--color-navy: #080E1A;
 	--color-navy-elevated: #0E172A;
+	--color-navy-band: #0D1D44;
+
 	--color-border: rgba(216, 224, 236, 0.14);
 	--color-border-strong: rgba(216, 224, 236, 0.26);
+	--color-focus: #93C5FD;
+	--shadow-card: 0 14px 32px -16px rgba(4, 9, 20, 0.72), 0 0 0 1px rgba(216, 224, 236, 0.06);
+	--shadow-cta: 0 10px 26px -10px rgba(96, 165, 250, 0.36);
 	color-scheme: dark;
 }

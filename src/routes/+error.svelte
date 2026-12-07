@@ -13,8 +13,6 @@
 </svelte:head>
 
 <main class="error-page">
-	<div class="error-aura" aria-hidden="true"></div>
-
 	<div class="wrap error-inner">
 		<p class="error-code">
 			<span class="error-dot" aria-hidden="true"></span>
@@ -23,19 +21,17 @@
 
 		<h1 class="error-title">
 			{#if isNotFound}
-				{t('This page drifted', 'Halaman ini tidak')}
-				<em>{t('out to sea.', 'ditemukan.')}</em>
+				{t('Page not found.', 'Halaman tidak ditemukan.')}
 			{:else}
-				{t('Something went', 'Terjadi kendala')}
-				<em>{t('off course.', 'tak terduga.')}</em>
+				{t('Unexpected error.', 'Terjadi kendala tak terduga.')}
 			{/if}
 		</h1>
 
 		<p class="error-copy">
 			{#if isNotFound}
 				{t(
-					'The URL you followed does not exist or may have moved. Head back to the portfolio homepage to explore my projects.',
-					'Alamat yang kamu buka tidak tersedia atau mungkin sudah dipindahkan. Kembali ke beranda portofolio untuk melihat proyek saya.'
+					'The URL you opened does not exist or has moved. Return to the portfolio homepage to view projects and contact details.',
+					'Alamat yang kamu buka tidak tersedia atau sudah dipindahkan. Kembali ke beranda portofolio untuk melihat proyek dan informasi kontak.'
 				)}
 			{:else}
 				{page.error?.message ||
@@ -46,37 +42,27 @@
 			{/if}
 		</p>
 
-		<div class="error-actions">
-			<a class="error-btn" href={resolve('/')}>
-				<ArrowLeft size={16} aria-hidden="true" />
-				<span>{t('Back to portfolio', 'Kembali ke beranda')}</span>
-			</a>
-		</div>
+		<a class="pill-cta error-cta" href={resolve('/')}>
+			<span class="pill-cta-orb" aria-hidden="true">
+				<ArrowLeft size={16} />
+			</span>
+			<span class="pill-cta-label">{t('Back to portfolio', 'Kembali ke beranda')}</span>
+		</a>
 	</div>
 </main>
 
 <style>
 	.error-page {
-		position: relative;
 		min-height: 100svh;
 		display: grid;
 		place-items: center;
-		overflow: hidden;
-		isolation: isolate;
-		background: var(--color-navy);
-		color: #F7F9FC;
+		background: var(--color-navy-band);
+		background-image:
+			linear-gradient(to right, rgba(220, 231, 255, 0.06) 1px, transparent 1px),
+			linear-gradient(to bottom, rgba(220, 231, 255, 0.06) 1px, transparent 1px);
+		background-size: 72px 72px;
+		color: var(--color-text-on-dark);
 		padding-block: 4rem;
-	}
-
-	.error-aura {
-		position: absolute;
-		z-index: -1;
-		inset: -10%;
-		background:
-			radial-gradient(ellipse 68% 52% at 24% 80%, rgba(59, 130, 246, 0.34) 0%, transparent 72%),
-			radial-gradient(ellipse 60% 48% at 80% 24%, rgba(29, 78, 216, 0.28) 0%, transparent 70%),
-			linear-gradient(165deg, #080E1A 0%, #0E1B3A 56%, #142B63 100%);
-		pointer-events: none;
 	}
 
 	.error-inner {
@@ -84,84 +70,47 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 1.25rem;
-		max-width: 40rem;
+		max-width: 42rem;
 	}
 
 	.error-code {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.55rem;
-		padding: 0.36rem 0.78rem;
-		border: 1px solid rgba(247, 249, 252, 0.18);
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.05);
-		font: 500 0.7rem var(--font-mono);
+		font: 500 0.75rem/1 var(--font-mono);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: #DCE7FF;
+		color: var(--color-sky);
 	}
 
 	.error-dot {
-		width: 7px;
-		height: 7px;
+		width: 8px;
+		height: 8px;
 		border-radius: 50%;
-		background: #60A5FA;
-		box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.22);
+		background: var(--color-sky);
 	}
 
 	.error-title {
-		font: 600 clamp(2.5rem, 6vw, 4.5rem)/1.03 var(--font-display);
-		letter-spacing: -0.055em;
-		color: #FFFFFF;
-	}
-
-	.error-title em {
-		display: block;
-		margin-top: 0.06em;
-		font-family: var(--font-editorial);
-		font-weight: 400;
-		font-style: italic;
-		letter-spacing: -0.025em;
-		color: #93C5FD;
+		font: 500 clamp(2.5rem, 6vw, 4.5rem)/1 var(--font-display);
+		letter-spacing: -0.035em;
+		color: #F7F9FC;
 	}
 
 	.error-copy {
-		max-width: 44ch;
-		color: rgba(247, 249, 252, 0.76);
-		font-size: 0.98rem;
-		line-height: 1.68;
+		max-width: 46ch;
+		color: var(--color-text-on-dark-muted);
+		font-size: 1rem;
+		line-height: 1.65;
 	}
 
-	.error-actions {
-		margin-top: 0.5rem;
+	.error-cta :global(.pill-cta-label),
+	.error-cta :global(.pill-cta-orb) {
+		background: var(--color-sky);
+		color: var(--color-sky-ink);
 	}
 
-	.error-btn {
-		min-height: 46px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.55rem;
-		padding: 0.68rem 1.35rem;
-		border-radius: 999px;
-		border: 1px solid #FFFFFF;
-		background: #FFFFFF;
-		color: #0B1221;
-		font-size: 0.86rem;
-		font-weight: 600;
-		transition:
-			transform var(--duration) var(--ease-out),
-			background-color var(--duration),
-			border-color var(--duration);
-	}
-
-	.error-btn:hover {
-		background: #DCE7FF;
-		border-color: #DCE7FF;
-		transform: translateY(-2px);
-	}
-
-	.error-btn:active {
-		transform: translateY(0) scale(0.98);
+	.error-cta:hover :global(.pill-cta-label),
+	.error-cta:hover :global(.pill-cta-orb) {
+		background: var(--color-sky-hover);
 	}
 </style>
