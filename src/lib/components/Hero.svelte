@@ -4,9 +4,14 @@
 	import { asset } from '$app/paths';
 	import { clock, useWitaClock } from '#lib/clock.svelte';
 	import { projects } from '#lib/data';
+	import { createWordCycler } from '#lib/typewriter.svelte';
 	import { ui, t } from '#lib/ui.svelte';
 
 	let { onOpenProject }: { onOpenProject?: (index: number) => void } = $props();
+
+	const heroWordsEn = ['Ship.', 'Last.', 'Scale.', 'Work.'] as const;
+	const heroWordsId = ['Siap Pakai.', 'Rapi.', 'Cepat.', 'Andal.'] as const;
+	const heroCycler = createWordCycler(() => (ui.lang === 'id' ? heroWordsId : heroWordsEn));
 
 	onMount(() => useWitaClock());
 
@@ -43,12 +48,12 @@
 			{#if ui.lang === 'id'}
 				Aplikasi Web &amp; Mobile
 				<span class="hero-line-break">
-					yang <span class="hero-accent">Siap Pakai.</span>
+					yang <span class="sr-only">Siap Pakai.</span><span class="hero-accent" aria-hidden="true">{heroCycler.text}</span>
 				</span>
 			{:else}
 				Web &amp; Mobile Apps
 				<span class="hero-line-break">
-					Built to <span class="hero-accent">Ship.</span>
+					Built to <span class="sr-only">Ship.</span><span class="hero-accent" aria-hidden="true">{heroCycler.text}</span>
 				</span>
 			{/if}
 		</h1>
@@ -191,11 +196,15 @@
 	.hero-line-break {
 		display: block;
 		margin-top: 0.06em;
+		min-height: 1.08em;
 	}
 
 	.hero-accent {
 		position: relative;
 		display: inline-block;
+		min-width: 0.25ch;
+		min-height: 1.02em;
+		vertical-align: bottom;
 		padding: 0 0.14em 0.04em 0.08em;
 		color: var(--color-accent);
 		background: linear-gradient(90deg, rgba(220, 231, 255, 0.22) 0%, var(--color-accent-wash) 100%);

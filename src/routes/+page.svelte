@@ -9,7 +9,12 @@
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
 	import { contact } from '#lib/data';
 	import { clock, useWitaClock } from '#lib/clock.svelte';
+	import { createWordCycler } from '#lib/typewriter.svelte';
 	import { ui, t } from '#lib/ui.svelte';
+
+	const contactWordsEn = ["Let's build it.", "Let's ship it.", "Let's design it.", "Let's talk."] as const;
+	const contactWordsId = ['Mari bangun.', 'Mari rilis.', 'Mari rancang.', 'Mari diskusi.'] as const;
+	const contactCycler = createWordCycler(() => (ui.lang === 'id' ? contactWordsId : contactWordsEn));
 
 	let copied = $state(false);
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -223,10 +228,14 @@
 					<h2 class="contact-title" id="contact-title">
 						{#if ui.lang === 'id'}
 							Punya proyek?
-							<span class="contact-accent">Mari bangun.</span>
+							<span class="contact-line-break">
+								<span class="sr-only">Mari bangun.</span><span class="contact-accent" aria-hidden="true">{contactCycler.text}</span>
+							</span>
 						{:else}
 							Have a project?
-							<span class="contact-accent">Let’s build it.</span>
+							<span class="contact-line-break">
+								<span class="sr-only">Let’s build it.</span><span class="contact-accent" aria-hidden="true">{contactCycler.text}</span>
+							</span>
 						{/if}
 					</h2>
 
@@ -653,11 +662,31 @@
 		color: var(--color-text);
 	}
 
+	.contact-line-break {
+		display: block;
+		margin-top: 0.08em;
+		min-height: 1.08em;
+	}
+
 	.contact-accent {
 		display: inline-block;
-		padding: 0 0.12em;
+		min-width: 0.25ch;
+		min-height: 1.02em;
+		vertical-align: bottom;
+		padding: 0 0.14em 0.04em 0.08em;
 		color: var(--color-accent);
 		background: linear-gradient(90deg, rgba(220, 231, 255, 0.22) 0%, var(--color-accent-wash) 100%);
+		border-right: 2.5px solid var(--color-accent);
+		animation: contactCaretBlink 1.15s steps(2, start) infinite;
+	}
+
+	@keyframes contactCaretBlink {
+		0%, 49% {
+			border-right-color: var(--color-accent);
+		}
+		50%, 100% {
+			border-right-color: transparent;
+		}
 	}
 
 	.contact-copy {
