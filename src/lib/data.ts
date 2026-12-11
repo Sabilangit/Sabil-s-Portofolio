@@ -42,7 +42,7 @@ export const projects: Project[] = [
 			en: 'A group assignment web app that tracks member progress and peer reviews, so no one carries the team alone.',
 			id: 'Aplikasi web tugas kelompok untuk memantau progres anggota dan penilaian rekan secara objektif, agar beban kerja tidak menumpuk di satu orang.'
 		},
-		role: { en: 'Sole developer', id: 'Solo developer' },
+		role: { en: 'Co-developer · Full-stack web (team of 2)', id: 'Co-developer · Web full-stack (tim 2 orang)' },
 		tags: ['HTML', 'CSS', 'JavaScript', 'Express', 'Firestore', 'Cloudinary', 'Docker'],
 		source: 'https://github.com/Sabilangit/KontribusiQ',
 		demo: 'https://kontribusi-q.vercel.app',

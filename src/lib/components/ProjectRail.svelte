@@ -1,87 +1,69 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { tick } from 'svelte';
 	import {
 		ArrowRight,
 		ArrowUpRight,
 		ChevronLeft,
 		ChevronRight,
+		Cpu,
 		ExternalLink,
+		Eye,
 		Laptop,
-		RotateCcw,
+		Layers,
+		MoveHorizontal,
 		Smartphone,
-		Undo2,
-		X,
-		ZoomIn,
-		ZoomOut
+		X
 	} from '@lucide/svelte';
 	import { asset } from '$app/paths';
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
 	import { contact, projects } from '#lib/data';
-	import type { StudioController, StudioState } from '#lib/studio3d/engine';
+	import { projectBlueprints } from '#lib/projectBlueprints';
 	import { ui, t } from '#lib/ui.svelte';
 
-	let canvasHostEl = $state<HTMLDivElement | null>(null);
-	let studioReady = $state(false);
-	let webglFailed = $state(false);
-	let studioCtrl: StudioController | null = null;
-
-	let studioState = $state<StudioState>({
-		hovered: null,
-		hoveredDeskDevice: false,
-		active: null,
-		zoomed: false,
-		busy: false,
-		phase: 'idle'
-	});
+	let activeIndex = $state(0);
+	let split = $state(74);
+	let isDragging = $state(false);
+	let viewportEl = $state<HTMLDivElement | null>(null);
 
 	// Full deep-dive Case Study modal
 	let modalIndex = $state<number | null>(null);
 	let closeBtnEl = $state<HTMLButtonElement | null>(null);
 	let lastFocusedEl: HTMLElement | null = null;
 
-	const activeProject = $derived(
-		studioState.active !== null ? projects[studioState.active] : null
-	);
+	let touchStartPoint: { id: number; x: number; y: number } | null = null;
+
+	const activeMode = $derived(split >= 92 ? 'preview' : split <= 8 ? 'blueprint' : 'xray');
+	const uiPct = $derived(Math.round(split));
+	const blueprintPct = $derived(Math.round(100 - split));
 	const modalProject = $derived(modalIndex !== null ? projects[modalIndex] : null);
 
 	function loc(obj: { en: string; id: string }) {
 		return ui.lang === 'id' ? obj.id : obj.en;
 	}
 
-	function selectShelf(idx: number | null) {
-		if (studioCtrl) {
-			studioCtrl.selectShelf(idx);
-		} else {
-			studioState = { ...studioState, active: idx };
-		}
+	function selectProject(idx: number) {
+		if (idx < 0 || idx >= projects.length) return;
+		activeIndex = idx;
 	}
 
-	function hoverShelf(idx: number | null) {
-		studioCtrl?.setHoveredShelf(idx);
-	}
-
-	function resetDeskAngle() {
-		studioCtrl?.resetInspection();
-	}
-
-	function toggleScreenZoom() {
-		studioCtrl?.setZoomed(!studioState.zoomed);
+	function setSplit(next: number) {
+		split = Math.max(0, Math.min(100, next));
 	}
 
 	export function openProject(idx: number) {
 		if (idx < 0 || idx >= projects.length) return;
 		lastFocusedEl = document.activeElement as HTMLElement | null;
-		selectShelf(idx);
+		activeIndex = idx;
 		modalIndex = idx;
 	}
 
 	export function focusProject(projectIndex: string): boolean {
 		const idx = projects.findIndex((p) => p.index === projectIndex);
 		if (idx === -1) return false;
+		activeIndex = idx;
 		const section = document.getElementById('projects');
 		if (section) {
 			section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-			setTimeout(() => selectShelf(idx), 320);
 			return true;
 		}
 		return false;
@@ -98,69 +80,87 @@
 		lastFocusedEl = null;
 	}
 
-	// Sync light/dark theme to live 3D studio scene
-	$effect(() => {
-		const isDark = ui.theme === 'dark';
-		studioCtrl?.setDarkMode(isDark);
-	});
+	function updateSplitFromClientX(clientX: number) {
+		if (!viewportEl) return;
+		const rect = viewportEl.getBoundingClientRect();
+		if (rect.width <= 0) return;
+		const pct = ((clientX - rect.left) / rect.width) * 100;
+		setSplit(pct);
+	}
 
-	// Lazy-mount Three.js 3D Studio only when Selected Work approaches viewport
-	onMount(() => {
-		if (!canvasHostEl) return;
-		let alive = true;
-		let mounted = false;
+	function handleHandlePointerDown(event: PointerEvent) {
+		if (event.pointerType === 'mouse' && event.button !== 0) return;
+		event.stopPropagation();
+		isDragging = true;
+		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+		updateSplitFromClientX(event.clientX);
+	}
 
-		const initStudio = async () => {
-			if (mounted || !canvasHostEl || !alive) return;
-			mounted = true;
+	function handleHandlePointerMove(event: PointerEvent) {
+		if (!isDragging) return;
+		updateSplitFromClientX(event.clientX);
+	}
+
+	function handleHandlePointerUp(event: PointerEvent) {
+		if (!isDragging) return;
+		isDragging = false;
+		try {
+			(event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
+		} catch {}
+	}
+
+	function handleViewportPointerDown(event: PointerEvent) {
+		if (event.pointerType === 'mouse') {
+			if (event.button !== 0) return;
+			isDragging = true;
+			viewportEl?.setPointerCapture(event.pointerId);
+			updateSplitFromClientX(event.clientX);
+			return;
+		}
+		touchStartPoint = { id: event.pointerId, x: event.clientX, y: event.clientY };
+	}
+
+	function handleViewportPointerMove(event: PointerEvent) {
+		if (isDragging && event.pointerType === 'mouse') {
+			updateSplitFromClientX(event.clientX);
+		}
+	}
+
+	function handleViewportPointerUp(event: PointerEvent) {
+		if (event.pointerType === 'mouse') {
+			if (!isDragging) return;
+			isDragging = false;
 			try {
-				const { mountStudio3D } = await import('#lib/studio3d/engine');
-				if (!alive || !canvasHostEl) return;
+				viewportEl?.releasePointerCapture(event.pointerId);
+			} catch {}
+			return;
+		}
 
-				const items = projects.map((p, idx) => ({
-					index: p.index,
-					name: p.name,
-					imageUrl: asset(p.image.src),
-					kind: (idx === 0 ? 'laptop' : 'phone') as 'laptop' | 'phone'
-				}));
-
-				const ctrl = await mountStudio3D(canvasHostEl, items, {
-					dark: ui.theme === 'dark',
-					reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-					onStateChange: (next) => {
-						studioState = next;
-					}
-				});
-
-				if (!alive) {
-					ctrl.dispose();
-					return;
-				}
-				studioCtrl = ctrl;
-				studioReady = true;
-			} catch {
-				webglFailed = true;
+		if (touchStartPoint && touchStartPoint.id === event.pointerId) {
+			const dx = Math.abs(event.clientX - touchStartPoint.x);
+			const dy = Math.abs(event.clientY - touchStartPoint.y);
+			if (dx < 10 && dy < 10) {
+				updateSplitFromClientX(event.clientX);
 			}
-		};
+			touchStartPoint = null;
+		}
+	}
 
-		const io = new IntersectionObserver(
-			(entries) => {
-				if (entries[0]?.isIntersecting) {
-					io.disconnect();
-					initStudio();
-				}
-			},
-			{ rootMargin: '280px' }
-		);
-		io.observe(canvasHostEl);
-
-		return () => {
-			alive = false;
-			io.disconnect();
-			studioCtrl?.dispose();
-			studioCtrl = null;
-		};
-	});
+	function handleHandleKeyDown(event: KeyboardEvent) {
+		if (event.key === 'ArrowLeft') {
+			event.preventDefault();
+			setSplit(split - 10);
+		} else if (event.key === 'ArrowRight') {
+			event.preventDefault();
+			setSplit(split + 10);
+		} else if (event.key === 'Home') {
+			event.preventDefault();
+			setSplit(0);
+		} else if (event.key === 'End') {
+			event.preventDefault();
+			setSplit(100);
+		}
+	}
 
 	// Modal keyboard & body scroll lock
 	$effect(() => {
@@ -177,10 +177,10 @@
 				closeCaseStudy();
 			} else if (e.key === 'ArrowRight' && modalIndex !== null && modalIndex < projects.length - 1) {
 				modalIndex += 1;
-				selectShelf(modalIndex);
+				selectProject(modalIndex);
 			} else if (e.key === 'ArrowLeft' && modalIndex !== null && modalIndex > 0) {
 				modalIndex -= 1;
-				selectShelf(modalIndex);
+				selectProject(modalIndex);
 			}
 		};
 
@@ -208,8 +208,8 @@
 			<div class="work-head-right">
 				<p class="work-lead">
 					{t(
-						'Hover a shelf to peek inside, click to move the 3D device onto the desk, drag to rotate, or click the device screen to zoom in HD.',
-						'Arahkan kursor ke rak untuk mengintip, klik agar tangan menaruh perangkat 3D ke atas meja, geser untuk memutar, atau klik layarnya untuk zoom HD.'
+						'Pick an archive spine to open each app, then drag the X-Ray curtain to peel back the interface and inspect its engineering blueprint.',
+						'Pilih bilah proyek untuk membuka tiap aplikasi, lalu geser tirai X-Ray untuk mengintip cetak biru arsitektur di balik antarmukanya.'
 					)}
 				</p>
 				<a
@@ -224,231 +224,328 @@
 			</div>
 		</div>
 
-		<!-- Interactive 3D Studio Stage -->
-		<div class="studio-shell reveal-block">
-			<!-- Synced 3-Shelf Quick Selector & Live Status HUD -->
-			<div class="studio-hud">
-				<div class="shelf-tabs" role="group" aria-label={t('Archive shelves', 'Rak proyek')}>
-					{#each projects as project, idx}
-						{@const isSelected = studioState.active === idx}
-						{@const isHovered = studioState.hovered === idx}
-						<button
-							type="button"
-							class="shelf-tab"
-							class:is-active={isSelected}
-							class:is-hovered={isHovered && !isSelected}
-							id={`project-${project.index}`}
-							aria-pressed={isSelected}
-							onmouseenter={() => hoverShelf(idx)}
-							onmouseleave={() => hoverShelf(null)}
-							onfocus={() => hoverShelf(idx)}
-							onblur={() => hoverShelf(null)}
-							onclick={() => selectShelf(isSelected ? null : idx)}
-						>
-							<span class="shelf-tab-num">{project.index}</span>
-							<span class="shelf-tab-icon" aria-hidden="true">
-								{#if idx === 0}
-									<Laptop size={14} />
-								{:else}
-									<Smartphone size={14} />
-								{/if}
-							</span>
-							<span class="shelf-tab-name">{project.name}</span>
-						</button>
-					{/each}
-				</div>
-
-				<div class="studio-controls">
-					<span class="studio-status" class:is-busy={studioState.busy}>
-						<span class="status-led" aria-hidden="true"></span>
-						{#if studioState.phase === 'returning'}
-							{t('Returning to shelf...', 'Mengembalikan ke rak...')}
-						{:else if studioState.phase === 'picking' || studioState.phase === 'placing'}
-							{t('Placing on desk...', 'Menaruh di meja...')}
-						{:else if studioState.zoomed}
-							{t('HD screen view · Esc to exit', 'Tampilan HD · Esc untuk keluar')}
-						{:else if studioState.hoveredDeskDevice}
-							{t('Click device to zoom HD', 'Klik perangkat untuk zoom HD')}
-						{:else if studioState.active !== null}
-							{t('Click screen for HD · Drag to rotate', 'Klik layar HD · Geser untuk putar')}
+		<!-- Mobile & Tablet Segmented Project Tabs -->
+		<div
+			class="mobile-project-tabs reveal-block"
+			role="group"
+			aria-label={t('Select project', 'Pilih proyek')}
+		>
+			{#each projects as project, idx}
+				{@const isSelected = activeIndex === idx}
+				<button
+					type="button"
+					class="mobile-tab"
+					class:is-active={isSelected}
+					aria-pressed={isSelected}
+					onclick={() => selectProject(idx)}
+				>
+					<span class="mobile-tab-num">{project.index}</span>
+					<span class="mobile-tab-icon" aria-hidden="true">
+						{#if idx === 0}
+							<Laptop size={14} />
 						{:else}
-							{t('Ready · Pick a shelf', 'Siap · Pilih rak')}
+							<Smartphone size={14} />
 						{/if}
 					</span>
+					<span class="mobile-tab-name">{project.name}</span>
+				</button>
+			{/each}
+		</div>
 
-					{#if studioState.active !== null && !webglFailed}
-						<button
-							type="button"
-							class="hud-action-btn hud-zoom"
-							class:is-zoomed={studioState.zoomed}
-							onclick={toggleScreenZoom}
-						>
-							{#if studioState.zoomed}
-								<ZoomOut size={14} aria-hidden="true" />
-								<span>{t('Zoom out', 'Kembali')}</span>
-							{:else}
-								<ZoomIn size={14} aria-hidden="true" />
-								<span>{t('Zoom HD', 'Zoom HD')}</span>
-							{/if}
-						</button>
-						{#if !studioState.zoomed}
-							<button
-								type="button"
-								class="hud-action-btn"
-								onclick={resetDeskAngle}
-								title={t('Reset 3D angle', 'Reset sudut 3D')}
-								aria-label={t('Reset 3D angle', 'Reset sudut 3D')}
-							>
-								<RotateCcw size={14} aria-hidden="true" />
-							</button>
-						{/if}
-						<button
-							type="button"
-							class="hud-action-btn hud-putback"
-							onclick={() => selectShelf(null)}
-						>
-							<Undo2 size={14} aria-hidden="true" />
-							<span>{t('Put back', 'Simpan lagi')}</span>
-						</button>
-					{/if}
-				</div>
-			</div>
+		<!-- Expanding 2D Archive Spine Deck -->
+		<div class="spine-deck reveal-block">
+			{#each projects as project, idx}
+				{@const isActive = activeIndex === idx}
+				{@const bp = projectBlueprints[project.index]}
+				<div
+					class="deck-panel"
+					class:is-active={isActive}
+					id={`project-${project.index}`}
+				>
+					{#if isActive}
+						<div class="stage-card">
+							<!-- Top Chrome + Mode Switcher -->
+							<div class="stage-bar">
+								<div class="stage-chrome">
+									{#if bp.chromeKind === 'browser'}
+										<span class="chrome-dots" aria-hidden="true">
+											<span></span><span></span><span></span>
+										</span>
+									{:else}
+										<span class="chrome-mobile-icon" aria-hidden="true">
+											<Smartphone size={14} />
+										</span>
+									{/if}
+									<span class="chrome-label">{bp.chromeLabel}</span>
+									{#if project.status === 'In progress'}
+										<span class="chrome-live" aria-label={t('Live', 'Aktif')}>
+											<span class="live-dot" aria-hidden="true"></span>
+											<span>LIVE</span>
+										</span>
+									{/if}
+								</div>
 
-			<!-- Real-Time Three.js WebGL Canvas -->
-			{#if !webglFailed}
-				<div class="canvas-stage">
-					<div
-						class="canvas-host"
-						bind:this={canvasHostEl}
-						role="img"
-						aria-label={t(
-							'Interactive 3D archive cabinet with 3 shelves holding a 3D laptop for KontribusiQ and 3D smartphones for MUSA and KOMPAK, an articulated precision arm, and an inspection desk.',
-							'Lemari arsip 3D interaktif dengan 3 rak berisi laptop 3D KontribusiQ serta smartphone 3D MUSA dan KOMPAK, lengan presisi 3D, dan meja inspeksi.'
-						)}
-					></div>
-
-					{#if !studioReady}
-						<div class="canvas-loading" role="status" aria-busy="true">
-							<span class="loading-spinner" aria-hidden="true"></span>
-							<span>{t('Preparing 3D studio...', 'Menyiapkan studio 3D...')}</span>
-						</div>
-					{/if}
-
-					<!-- Subtle Corner Legend Chips -->
-					<div class="canvas-corners" aria-hidden="true">
-						<span class="corner-chip">
-							{#if studioState.zoomed}
-								{t('HD Display · True pixel clarity', 'Layar HD · Tampilan jernih')}
-							{:else}
-								{t('Cabinet · 3 shelves', 'Lemari · 3 rak')}
-							{/if}
-						</span>
-						<span class="corner-chip">
-							{#if studioState.zoomed}
-								{t('Click anywhere or press Esc to zoom back out', 'Klik di mana saja atau tekan Esc untuk keluar')}
-							{:else if studioState.active !== null}
-								{t('Click laptop/phone to zoom HD · Drag to rotate 3D', 'Klik laptop/HP untuk zoom HD · Geser untuk putar 3D')}
-							{:else}
-								{t('Click any shelf to place on desk', 'Klik rak untuk taruh di meja')}
-							{/if}
-						</span>
-					</div>
-				</div>
-			{:else}
-				<!-- Graceful No-WebGL Fallback -->
-				<div class="fallback-grid">
-					{#each projects as project, idx}
-						<button
-							type="button"
-							class="fallback-card"
-							class:is-active={studioState.active === idx}
-							onclick={() => selectShelf(idx)}
-						>
-							<img src={asset(project.image.src)} alt={loc(project.image.alt)} />
-							<span>{project.index} · {project.name}</span>
-						</button>
-					{/each}
-				</div>
-			{/if}
-
-			<!-- Synced Project Dossier Panel below 3D Desk -->
-			{#if activeProject && studioState.active !== null}
-				{@const activeIdx = studioState.active}
-				{#key activeProject.index}
-					<article class="dossier-panel" aria-label={activeProject.name}>
-						<div class="dossier-main">
-							<div class="dossier-meta">
-								<span class="dossier-index">{activeProject.index} / {loc(activeProject.kind)}</span>
-								{#if activeProject.status === 'In progress'}
-									<span class="status-pill status-live">
-										<span class="live-dot" aria-hidden="true"></span>
-										{t('Live demo', 'Live demo')}
-									</span>
-								{:else}
-									<span class="status-pill">{t('Shipped to client', 'Selesai untuk klien')}</span>
-								{/if}
+								<div
+									class="mode-switch"
+									role="group"
+									aria-label={t('Inspection view mode', 'Mode tampilan inspeksi')}
+								>
+									<button
+										type="button"
+										class="mode-btn"
+										class:is-active={activeMode === 'preview'}
+										aria-pressed={activeMode === 'preview'}
+										onclick={() => setSplit(100)}
+									>
+										<Eye size={13} aria-hidden="true" />
+										<span>{t('Preview', 'Tampilan')}</span>
+									</button>
+									<button
+										type="button"
+										class="mode-btn"
+										class:is-active={activeMode === 'xray'}
+										aria-pressed={activeMode === 'xray'}
+										onclick={() => setSplit(52)}
+									>
+										<Layers size={13} aria-hidden="true" />
+										<span>X-Ray</span>
+									</button>
+									<button
+										type="button"
+										class="mode-btn"
+										class:is-active={activeMode === 'blueprint'}
+										aria-pressed={activeMode === 'blueprint'}
+										onclick={() => setSplit(0)}
+									>
+										<Cpu size={13} aria-hidden="true" />
+										<span>{t('Blueprint', 'Cetak Biru')}</span>
+									</button>
+								</div>
 							</div>
 
-							<h3 class="dossier-title">{activeProject.name}</h3>
-							<p class="dossier-desc">{loc(activeProject.description)}</p>
+							<!-- 2D Dual-Layer X-Ray Viewport -->
+							<!-- svelte-ignore a11y_no_static_element_interactions -->
+							<div
+								class="xray-viewport"
+								class:is-dragging={isDragging}
+								bind:this={viewportEl}
+								onpointerdown={handleViewportPointerDown}
+								onpointermove={handleViewportPointerMove}
+								onpointerup={handleViewportPointerUp}
+								onpointercancel={handleViewportPointerUp}
+							>
+								<!-- Bottom Layer: Deep Maritime Indigo Architectural Blueprint -->
+								<div class="blueprint-layer" aria-hidden={activeMode === 'preview'}>
+									<span class="bp-tick bp-tick-tl" aria-hidden="true"></span>
+									<span class="bp-tick bp-tick-tr" aria-hidden="true"></span>
+									<span class="bp-tick bp-tick-bl" aria-hidden="true"></span>
+									<span class="bp-tick bp-tick-br" aria-hidden="true"></span>
 
-							<ul class="folder-tags" aria-label={t('Technologies', 'Teknologi')}>
-								{#each activeProject.tags as tag}
-									<li class="folder-tag">{tag}</li>
-								{/each}
-							</ul>
-						</div>
+									<div class="bp-head">
+										<div class="bp-head-left">
+											<span class="bp-code">{bp.code} · {project.name.toUpperCase()}</span>
+											<span class="bp-platform">{loc(bp.platformBadge)}</span>
+										</div>
+										<span class="bp-metric">{loc(bp.summaryMetric)}</span>
+									</div>
 
-						<div class="dossier-side">
-							<p class="dossier-role">
-								<span>{t('Role', 'Peran')}</span>
-								<strong>{loc(activeProject.role)}</strong>
-							</p>
+									<div class="bp-flow">
+										{#each bp.nodes as node, nodeIdx}
+											<div class="bp-node">
+												<div class="bp-node-eyebrow">
+													<span class="bp-step">{node.step}</span>
+													<span class="bp-sep" aria-hidden="true">/</span>
+													<span class="bp-layer-name">{loc(node.layer)}</span>
+												</div>
+												<h4 class="bp-node-title">{loc(node.title)}</h4>
+												<p class="bp-node-detail">{loc(node.detail)}</p>
+												<ul class="bp-chips">
+													{#each node.chips as chip}
+														<li>{chip}</li>
+													{/each}
+												</ul>
+											</div>
 
-							<div class="dossier-actions">
-								{#if activeProject.demo}
-									<a
-										class="btn-demo"
-										href={activeProject.demo}
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<span>{t('Open live demo', 'Buka live demo')}</span>
-										<ExternalLink size={14} aria-hidden="true" />
-									</a>
-								{/if}
+											{#if nodeIdx < bp.nodes.length - 1}
+												<div class="bp-connector" aria-hidden="true">
+													<svg viewBox="0 0 28 16" width="28" height="16" fill="none">
+														<path
+															d="M2 8H24M24 8L18.5 2.5M24 8L18.5 13.5"
+															stroke="currentColor"
+															stroke-width="1.6"
+															stroke-linecap="round"
+															stroke-linejoin="round"
+														/>
+													</svg>
+												</div>
+											{/if}
+										{/each}
+									</div>
+
+									<div class="bp-foot" aria-hidden="true">
+										<span>{t('Architecture schematic', 'Skema arsitektur')}</span>
+										<span>{t('Drag handle right to restore UI', 'Geser handle ke kanan untuk kembali ke UI')}</span>
+									</div>
+								</div>
+
+								<!-- Top Layer: Clipped Real Project UI Showcase -->
+								<div
+									class="ui-layer"
+									style={`clip-path: inset(0 ${100 - split}% 0 0);`}
+								>
+									<img
+										src={asset(project.image.src)}
+										alt={loc(project.image.alt)}
+										width={project.image.width}
+										height={project.image.height}
+										draggable="false"
+									/>
+								</div>
+
+								<!-- Draggable 2D X-Ray Divider & Handle -->
+								<div class="xray-line" style={`left: ${split}%;`} aria-hidden="true"></div>
 								<button
 									type="button"
-									class="btn-case"
-									class:is-primary={!activeProject.demo}
-									onclick={() => openCaseStudy(activeIdx)}
+									class="xray-handle"
+									style={`left: clamp(22px, ${split}%, calc(100% - 22px));`}
+									role="slider"
+									aria-label={t(
+										`Adjust UI and blueprint split for ${project.name}`,
+										`Atur perbandingan UI dan cetak biru untuk ${project.name}`
+									)}
+									aria-valuemin={0}
+									aria-valuemax={100}
+									aria-valuenow={uiPct}
+									aria-valuetext={`${uiPct}% UI, ${blueprintPct}% Blueprint`}
+									onpointerdown={handleHandlePointerDown}
+									onpointermove={handleHandlePointerMove}
+									onpointerup={handleHandlePointerUp}
+									onpointercancel={handleHandlePointerUp}
+									onkeydown={handleHandleKeyDown}
 								>
-									<span>{t('Read case study', 'Baca studi kasus')}</span>
-									<ArrowUpRight size={14} aria-hidden="true" />
+									<MoveHorizontal size={16} aria-hidden="true" />
 								</button>
-								<a
-									class="btn-source"
-									href={activeProject.source}
-									target="_blank"
-									rel="noopener noreferrer"
+								<span
+									class="xray-readout"
+									style={`left: clamp(72px, ${split}%, calc(100% - 72px));`}
+									aria-hidden="true"
 								>
-									<BrandIcon name="github" size={14} />
-									<span>{t('Source code', 'Kode sumber')}</span>
-								</a>
+									UI {uiPct}% · ARCH {blueprintPct}%
+								</span>
 							</div>
+
+							<!-- Synced Project Dossier Footer -->
+							{#key project.index}
+								<article class="dossier-panel" aria-label={project.name}>
+									<div class="dossier-main">
+										<div class="dossier-meta">
+											<span class="dossier-index">{project.index} / {loc(project.kind)}</span>
+											{#if project.status === 'In progress'}
+												<span class="status-pill status-live">
+													<span class="live-dot" aria-hidden="true"></span>
+													{t('Live demo', 'Live demo')}
+												</span>
+											{:else}
+												<span class="status-pill">{t('Shipped to client', 'Selesai untuk klien')}</span>
+											{/if}
+										</div>
+
+										<h3 class="dossier-title">{project.name}</h3>
+										<p class="dossier-desc">{loc(project.description)}</p>
+
+										<ul class="folder-tags" aria-label={t('Technologies', 'Teknologi')}>
+											{#each project.tags as tag}
+												<li class="folder-tag">{tag}</li>
+											{/each}
+										</ul>
+									</div>
+
+									<div class="dossier-side">
+										<p class="dossier-role">
+											<span>{t('Role', 'Peran')}</span>
+											<strong>{loc(project.role)}</strong>
+										</p>
+
+										<div class="dossier-actions">
+											{#if project.demo}
+												<a
+													class="btn-demo"
+													href={project.demo}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													<span>{t('Open live demo', 'Buka live demo')}</span>
+													<ExternalLink size={14} aria-hidden="true" />
+												</a>
+											{/if}
+											<button
+												type="button"
+												class="btn-case"
+												class:is-primary={!project.demo}
+												onclick={() => openCaseStudy(idx)}
+											>
+												<span>{t('Read case study', 'Baca studi kasus')}</span>
+												<ArrowUpRight size={14} aria-hidden="true" />
+											</button>
+											<a
+												class="btn-source"
+												href={project.source}
+												target="_blank"
+												rel="noopener noreferrer"
+											>
+												<BrandIcon name="github" size={14} />
+												<span>{t('Source code', 'Kode sumber')}</span>
+											</a>
+										</div>
+									</div>
+								</article>
+							{/key}
 						</div>
-					</article>
-				{/key}
-			{:else}
-				<div class="dossier-empty">
-					<p>
-						{t(
-							'Select shelf 01 (KontribusiQ laptop), 02 (MUSA phone), or 03 (KOMPAK phone) above or directly inside the 3D cabinet to place it onto the desk.',
-							'Pilih rak 01 (laptop KontribusiQ), 02 (HP MUSA), atau 03 (HP KOMPAK) di atas atau klik langsung di lemari 3D untuk menaruhnya di atas meja.'
-						)}
-					</p>
+					{:else}
+						<!-- Collapsed Desktop Spine -->
+						<button
+							type="button"
+							class="spine-trigger"
+							aria-label={`${t('Inspect project', 'Lihat proyek')} ${project.index} ${project.name}`}
+							onclick={() => selectProject(idx)}
+						>
+							<img
+								class="spine-backdrop"
+								src={asset(project.image.src)}
+								alt=""
+								loading="lazy"
+								decoding="async"
+								aria-hidden="true"
+							/>
+							<span class="spine-scrim" aria-hidden="true"></span>
+
+							<span class="spine-top">
+								<span class="spine-index">{project.index}</span>
+								<span
+									class="spine-dot"
+									class:is-live={project.status === 'In progress'}
+									aria-hidden="true"
+								></span>
+							</span>
+
+							<span class="spine-mid">
+								<span class="spine-icon" aria-hidden="true">
+									{#if idx === 0}
+										<Laptop size={15} />
+									{:else}
+										<Smartphone size={15} />
+									{/if}
+								</span>
+								<span class="spine-title">{project.name}</span>
+							</span>
+
+							<span class="spine-orb" aria-hidden="true">
+								<ArrowUpRight size={15} />
+							</span>
+						</button>
+					{/if}
 				</div>
-			{/if}
+			{/each}
 		</div>
 	</div>
 </section>
@@ -478,7 +575,7 @@
 						disabled={modalIndex === 0}
 						onclick={() => {
 							modalIndex = Math.max(0, (modalIndex ?? 0) - 1);
-							selectShelf(modalIndex);
+							selectProject(modalIndex);
 						}}
 					>
 						<ChevronLeft size={17} aria-hidden="true" />
@@ -490,7 +587,7 @@
 						disabled={modalIndex === projects.length - 1}
 						onclick={() => {
 							modalIndex = Math.min(projects.length - 1, (modalIndex ?? 0) + 1);
-							selectShelf(modalIndex);
+							selectProject(modalIndex);
 						}}
 					>
 						<ChevronRight size={17} aria-hidden="true" />
@@ -595,7 +692,7 @@
 		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
 		gap: clamp(1.5rem, 4vw, 4rem);
 		align-items: end;
-		margin-bottom: clamp(2rem, 4vw, 3rem);
+		margin-bottom: clamp(1.85rem, 3.5vw, 2.75rem);
 	}
 
 	.work-head-left {
@@ -644,270 +741,608 @@
 	}
 
 	/* ==========================================================
-	   UNIFIED 3D STUDIO SHELL
+	   MOBILE & TABLET SEGMENTED TABS (< 1024px)
 	   ========================================================== */
-	.studio-shell {
-		border-radius: var(--radius-lg);
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		box-shadow: var(--shadow-card);
-		overflow: hidden;
-	}
-
-	.studio-hud {
-		display: flex;
+	.mobile-project-tabs {
+		display: none;
 		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.85rem;
-		padding: 0.9rem clamp(1rem, 2vw, 1.4rem);
-		border-bottom: 1px solid var(--color-border);
-		background: var(--color-surface-muted);
-	}
-
-	.shelf-tabs {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
 		gap: 0.5rem;
+		margin-bottom: 1rem;
 	}
 
-	.shelf-tab {
-		min-height: 40px;
+	.mobile-tab {
+		min-height: 44px;
+		flex: 1 1 auto;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.48rem;
+		justify-content: center;
+		gap: 0.45rem;
 		padding: 0 0.9rem;
 		border-radius: var(--radius-pill);
 		border: 1px solid var(--color-border);
 		background: var(--color-surface);
 		color: var(--color-text);
-		font: 500 0.82rem/1 var(--font-body);
+		font: 500 0.84rem/1 var(--font-body);
 		cursor: pointer;
 		transition:
-			background-color 220ms var(--ease-out),
-			border-color 220ms var(--ease-out),
-			color 220ms var(--ease-out),
-			transform 220ms var(--ease-out);
+			background-color var(--dur-micro) var(--ease-out),
+			border-color var(--dur-micro) var(--ease-out),
+			color var(--dur-micro) var(--ease-out);
 	}
 
-	.shelf-tab:hover,
-	.shelf-tab.is-hovered {
+	.mobile-tab:hover {
 		border-color: var(--color-accent);
 		color: var(--color-accent);
-		transform: translateY(-1px);
 	}
 
-	.shelf-tab.is-active {
+	.mobile-tab.is-active {
 		background: var(--color-cta-bg);
 		border-color: var(--color-cta-bg);
 		color: var(--color-cta-ink);
 	}
 
-	.shelf-tab-num {
-		font: 600 0.7rem/1 var(--font-mono);
-		opacity: 0.75;
+	.mobile-tab-num {
+		font: 600 0.72rem/1 var(--font-mono);
+		opacity: 0.78;
 	}
 
-	.shelf-tab-icon {
+	.mobile-tab-icon {
 		display: inline-grid;
 		place-items: center;
-		opacity: 0.85;
+		opacity: 0.88;
 	}
 
-	.studio-controls {
+	/* ==========================================================
+	   EXPANDING 2D ARCHIVE SPINE DECK
+	   ========================================================== */
+	.spine-deck {
 		display: flex;
-		flex-wrap: wrap;
+		align-items: stretch;
+		gap: 14px;
+	}
+
+	.deck-panel {
+		flex: 0 0 92px;
+		min-width: 0;
+		display: flex;
+		border-radius: var(--radius-lg);
+		border: 1px solid var(--color-border);
+		background: var(--color-surface);
+		overflow: hidden;
+		transition:
+			border-color var(--dur-micro) var(--ease-out),
+			box-shadow var(--dur-micro) var(--ease-out);
+	}
+
+	.deck-panel.is-active {
+		flex: 1 1 0%;
+		box-shadow: var(--shadow-card);
+	}
+
+	.deck-panel:not(.is-active):hover {
+		border-color: var(--color-accent);
+	}
+
+	/* Collapsed Spine Button */
+	.spine-trigger {
+		position: relative;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: space-between;
+		padding: 1.35rem 0.65rem;
+		border: 0;
+		background: transparent;
+		color: var(--color-text);
+		cursor: pointer;
+		overflow: hidden;
+		transition: transform var(--dur-micro) var(--ease-out);
+	}
+
+	.spine-backdrop {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0.14;
+		transition:
+			opacity 320ms var(--ease-out),
+			transform 420ms var(--ease-out);
+	}
+
+	.spine-scrim {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			180deg,
+			rgba(255, 255, 255, 0.92) 0%,
+			rgba(255, 255, 255, 0.82) 50%,
+			rgba(255, 255, 255, 0.94) 100%
+		);
+	}
+
+	:global([data-theme='dark']) .spine-scrim {
+		background: linear-gradient(
+			180deg,
+			rgba(19, 30, 52, 0.92) 0%,
+			rgba(19, 30, 52, 0.8) 50%,
+			rgba(19, 30, 52, 0.94) 100%
+		);
+	}
+
+	.spine-trigger:hover .spine-backdrop {
+		opacity: 0.28;
+		transform: scale(1.04);
+	}
+
+	.spine-top,
+	.spine-mid,
+	.spine-orb {
+		position: relative;
+		z-index: 1;
+	}
+
+	.spine-top {
+		display: flex;
+		flex-direction: column;
 		align-items: center;
 		gap: 0.5rem;
 	}
 
-	.studio-status {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-		padding: 0.42rem 0.78rem;
-		border-radius: var(--radius-pill);
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		font: 500 0.72rem/1 var(--font-mono);
+	.spine-index {
+		font: 600 0.76rem/1 var(--font-mono);
+		letter-spacing: 0.06em;
 		color: var(--color-text-muted);
 	}
 
-	.status-led {
+	.spine-dot {
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
+		background: var(--color-border-strong);
+	}
+
+	.spine-dot.is-live {
 		background: var(--color-accent);
 		animation: radarPulse 2.4s ease-out infinite;
 	}
 
-	.studio-status.is-busy .status-led {
-		background: #3B82F6;
-	}
-
-	.hud-action-btn {
-		min-height: 36px;
-		min-width: 36px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.4rem;
-		padding: 0 0.65rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--color-border);
-		background: var(--color-surface);
-		color: var(--color-text);
-		font: 500 0.78rem/1 var(--font-body);
-		cursor: pointer;
-		transition:
-			border-color 200ms var(--ease-out),
-			color 200ms var(--ease-out),
-			background-color 200ms var(--ease-out);
-	}
-
-	.hud-action-btn:hover {
-		border-color: var(--color-accent);
-		color: var(--color-accent);
-	}
-
-	.hud-zoom {
-		padding-inline: 0.85rem;
-		border-color: var(--color-accent);
-		color: var(--color-accent);
-		background: var(--color-accent-tint);
-	}
-
-	.hud-zoom:hover,
-	.hud-zoom.is-zoomed {
-		background: var(--color-cta-bg);
-		border-color: var(--color-cta-bg);
-		color: var(--color-cta-ink);
-	}
-
-	.hud-putback {
-		background: var(--color-navy);
-		border-color: var(--color-navy);
-		color: #F7F9FC;
-		padding-inline: 0.85rem;
-	}
-
-	:global([data-theme='dark']) .hud-putback {
-		background: #F1F5FB;
-		border-color: #F1F5FB;
-		color: #0B1221;
-	}
-
-	.hud-putback:hover {
-		background: var(--color-cta-bg);
-		border-color: var(--color-cta-bg);
-		color: var(--color-cta-ink);
-	}
-
-	/* 3D Canvas Viewport */
-	.canvas-stage {
-		position: relative;
-		width: 100%;
-		height: clamp(360px, 52vw, 560px);
-		background: #EEF3FA;
-		overflow: hidden;
-	}
-
-	:global([data-theme='dark']) .canvas-stage {
-		background: #0D1527;
-	}
-
-	.canvas-host {
-		width: 100%;
-		height: 100%;
-	}
-
-	.canvas-loading {
-		position: absolute;
-		inset: 0;
+	.spine-mid {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		justify-content: center;
 		gap: 0.75rem;
-		font: 500 0.8rem/1 var(--font-mono);
-		color: var(--color-text-muted);
-		background: inherit;
 	}
 
-	.loading-spinner {
-		width: 24px;
-		height: 24px;
+	.spine-icon {
+		display: grid;
+		place-items: center;
+		color: var(--color-accent);
+	}
+
+	.spine-title {
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+		font: 500 1.08rem/1 var(--font-display);
+		letter-spacing: -0.02em;
+		color: var(--color-text);
+		white-space: nowrap;
+	}
+
+	.spine-orb {
+		width: 36px;
+		height: 36px;
+		display: grid;
+		place-items: center;
 		border-radius: 50%;
-		border: 2.5px solid var(--color-border-strong);
-		border-top-color: var(--color-accent);
-		animation: spin 800ms linear infinite;
+		border: 1px solid var(--color-border);
+		background: var(--color-surface);
+		color: var(--color-text);
+		transition:
+			background-color var(--dur-micro) var(--ease-out),
+			border-color var(--dur-micro) var(--ease-out),
+			color var(--dur-micro) var(--ease-out),
+			transform var(--dur-micro) var(--ease-out);
 	}
 
-	@keyframes spin {
-		to {
-			transform: rotate(360deg);
-		}
+	.spine-trigger:hover .spine-orb {
+		background: var(--color-cta-bg);
+		border-color: var(--color-cta-bg);
+		color: var(--color-cta-ink);
+		transform: translateY(-2px);
 	}
 
-	.canvas-corners {
+	/* ==========================================================
+	   EXPANDED ACTIVE STAGE & CHROME BAR
+	   ========================================================== */
+	.stage-card {
+		width: 100%;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.stage-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.85rem clamp(1rem, 2vw, 1.4rem);
+		border-bottom: 1px solid var(--color-border);
+		background: var(--color-surface-muted);
+	}
+
+	.stage-chrome {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.65rem;
+		min-width: 0;
+	}
+
+	.chrome-dots {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+	}
+
+	.chrome-dots span {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--color-border-strong);
+	}
+
+	.chrome-mobile-icon {
+		display: inline-grid;
+		place-items: center;
+		color: var(--color-accent);
+	}
+
+	.chrome-label {
+		font: 500 0.76rem/1.2 var(--font-mono);
+		color: var(--color-text-secondary);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.chrome-live {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.24rem 0.55rem;
+		border-radius: var(--radius-pill);
+		background: var(--color-accent-tint);
+		color: var(--color-accent);
+		font: 600 0.65rem/1 var(--font-mono);
+		letter-spacing: 0.05em;
+	}
+
+	.mode-switch {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 3px;
+		border-radius: var(--radius-pill);
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+	}
+
+	.mode-btn {
+		min-height: 36px;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.38rem;
+		padding: 0 0.78rem;
+		border: 0;
+		border-radius: var(--radius-pill);
+		background: transparent;
+		color: var(--color-text-muted);
+		font: 500 0.78rem/1 var(--font-body);
+		cursor: pointer;
+		transition:
+			background-color 200ms var(--ease-out),
+			color 200ms var(--ease-out);
+	}
+
+	.mode-btn:hover {
+		color: var(--color-text);
+	}
+
+	.mode-btn.is-active {
+		background: var(--color-cta-bg);
+		color: var(--color-cta-ink);
+	}
+
+	/* ==========================================================
+	   2D DUAL-LAYER X-RAY VIEWPORT
+	   ========================================================== */
+	.xray-viewport {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		background: #0F2352;
+		overflow: hidden;
+		user-select: none;
+		touch-action: pan-y;
+		cursor: ew-resize;
+	}
+
+	/* Bottom Layer: Deep Maritime Indigo Blueprint */
+	.blueprint-layer {
+		position: relative;
+		width: 100%;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: clamp(0.85rem, 1.8vw, 1.35rem);
+		padding: clamp(1rem, 2.5vw, 1.85rem);
+		background:
+			linear-gradient(to right, rgba(96, 165, 250, 0.09) 1px, transparent 1px),
+			linear-gradient(to bottom, rgba(96, 165, 250, 0.09) 1px, transparent 1px),
+			linear-gradient(155deg, #0B193C 0%, #0F2352 55%, #0B1633 100%);
+		background-size: 28px 28px, 28px 28px, 100% 100%;
+		color: #F7F9FC;
+	}
+
+	.bp-tick {
 		position: absolute;
-		left: 14px;
-		right: 14px;
-		bottom: 14px;
+		width: 12px;
+		height: 12px;
+		border-color: rgba(147, 197, 253, 0.36);
+		border-style: solid;
+		border-width: 0;
+		pointer-events: none;
+	}
+
+	.bp-tick-tl {
+		top: 10px;
+		left: 10px;
+		border-top-width: 1.5px;
+		border-left-width: 1.5px;
+	}
+
+	.bp-tick-tr {
+		top: 10px;
+		right: 10px;
+		border-top-width: 1.5px;
+		border-right-width: 1.5px;
+	}
+
+	.bp-tick-bl {
+		bottom: 10px;
+		left: 10px;
+		border-bottom-width: 1.5px;
+		border-left-width: 1.5px;
+	}
+
+	.bp-tick-br {
+		bottom: 10px;
+		right: 10px;
+		border-bottom-width: 1.5px;
+		border-right-width: 1.5px;
+	}
+
+	.bp-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+	}
+
+	.bp-head-left {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.65rem;
+	}
+
+	.bp-code {
+		font: 600 0.72rem/1 var(--font-mono);
+		letter-spacing: 0.08em;
+		color: #93C5FD;
+	}
+
+	.bp-platform {
+		font: 500 0.72rem/1 var(--font-mono);
+		color: #C7D6EE;
+		opacity: 0.85;
+	}
+
+	.bp-metric {
+		padding: 0.32rem 0.72rem;
+		border-radius: var(--radius-pill);
+		background: rgba(96, 165, 250, 0.14);
+		border: 1px solid rgba(96, 165, 250, 0.3);
+		color: #DCE7FF;
+		font: 500 0.7rem/1 var(--font-mono);
+	}
+
+	.bp-flow {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+		align-items: stretch;
+		gap: clamp(0.45rem, 1vw, 0.85rem);
+		margin-block: auto;
+	}
+
+	.bp-node {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		padding: clamp(0.8rem, 1.5vw, 1.2rem);
+		border-radius: var(--radius-md);
+		background: rgba(11, 18, 33, 0.56);
+		border: 1px solid rgba(96, 165, 250, 0.24);
+	}
+
+	.bp-node-eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font: 600 0.68rem/1 var(--font-mono);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #60A5FA;
+	}
+
+	.bp-sep {
+		opacity: 0.45;
+	}
+
+	.bp-node-title {
+		font: 500 clamp(0.98rem, 1.35vw, 1.18rem)/1.2 var(--font-display);
+		letter-spacing: -0.02em;
+		color: #F7F9FC;
+	}
+
+	.bp-node-detail {
+		font-size: clamp(0.78rem, 1.05vw, 0.86rem);
+		line-height: 1.48;
+		color: #C7D6EE;
+	}
+
+	.bp-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.32rem;
+		margin-top: auto;
+		padding-top: 0.35rem;
+	}
+
+	.bp-chips li {
+		padding: 0.24rem 0.52rem;
+		border-radius: var(--radius-pill);
+		background: rgba(96, 165, 250, 0.14);
+		border: 1px solid rgba(96, 165, 250, 0.28);
+		color: #DCE7FF;
+		font: 500 0.66rem/1 var(--font-mono);
+	}
+
+	.bp-connector {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: #60A5FA;
+		opacity: 0.78;
+	}
+
+	.bp-foot {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem;
+		padding-top: 0.65rem;
+		border-top: 1px solid rgba(96, 165, 250, 0.18);
+		font: 500 0.68rem/1.2 var(--font-mono);
+		color: rgba(199, 214, 238, 0.75);
+	}
+
+	/* Top Layer: Clipped UI Preview */
+	.ui-layer {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		background: var(--color-surface-muted);
 		pointer-events: none;
+		transition: clip-path 380ms var(--ease-out);
 	}
 
-	.corner-chip {
-		padding: 0.34rem 0.7rem;
-		border-radius: var(--radius-pill);
-		background: rgba(11, 18, 33, 0.76);
-		border: 1px solid rgba(220, 231, 255, 0.18);
-		color: #E2ECFF;
-		font: 500 0.68rem/1 var(--font-mono);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
+	.xray-viewport.is-dragging .ui-layer {
+		transition: none;
 	}
 
-	/* Fallback Grid (No WebGL) */
-	.fallback-grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1rem;
-		padding: 1.25rem;
-	}
-
-	.fallback-card {
-		display: flex;
-		flex-direction: column;
-		gap: 0.6rem;
-		padding: 0.75rem;
-		border-radius: var(--radius-md);
-		border: 1px solid var(--color-border);
-		background: var(--color-bg);
-		cursor: pointer;
-		text-align: left;
-		font: 500 0.86rem/1.2 var(--font-display);
-	}
-
-	.fallback-card.is-active {
-		border-color: var(--color-accent);
-	}
-
-	.fallback-card img {
+	.ui-layer img {
 		width: 100%;
-		aspect-ratio: 16 / 9;
+		height: 100%;
 		object-fit: cover;
-		border-radius: 10px;
+		display: block;
+	}
+
+	/* Draggable 2D X-Ray Divider & Handle */
+	.xray-line {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		z-index: 4;
+		width: 2px;
+		transform: translateX(-50%);
+		background: #60A5FA;
+		box-shadow: 0 0 12px rgba(96, 165, 250, 0.85);
+		pointer-events: none;
+		transition: left 380ms var(--ease-out);
+	}
+
+	.xray-handle {
+		position: absolute;
+		top: 50%;
+		z-index: 5;
+		width: 44px;
+		height: 44px;
+		transform: translate(-50%, -50%);
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		border: 2px solid #93C5FD;
+		background: #0B1221;
+		color: #F7F9FC;
+		box-shadow: 0 8px 22px rgba(11, 18, 33, 0.45);
+		cursor: ew-resize;
+		pointer-events: auto;
+		touch-action: none;
+		transition:
+			left 380ms var(--ease-out),
+			transform 200ms var(--ease-out),
+			background-color 200ms var(--ease-out),
+			border-color 200ms var(--ease-out);
+	}
+
+	.xray-handle:hover,
+	.xray-viewport.is-dragging .xray-handle {
+		background: var(--color-accent);
+		border-color: #FFFFFF;
+		transform: translate(-50%, -50%) scale(1.08);
+	}
+
+	.xray-readout {
+		position: absolute;
+		z-index: 5;
+		bottom: 12px;
+		transform: translateX(-50%);
+		padding: 0.3rem 0.62rem;
+		border-radius: var(--radius-pill);
+		background: rgba(11, 18, 33, 0.88);
+		border: 1px solid rgba(147, 197, 253, 0.35);
+		color: #DCE7FF;
+		font: 500 0.66rem/1 var(--font-mono);
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		transition:
+			left 380ms var(--ease-out),
+			opacity 200ms var(--ease-out);
+	}
+
+	.xray-viewport.is-dragging .xray-line,
+	.xray-viewport.is-dragging .xray-handle,
+	.xray-viewport.is-dragging .xray-readout {
+		transition: none;
+	}
+
+	.xray-viewport:hover .xray-readout,
+	.xray-viewport.is-dragging .xray-readout,
+	.xray-handle:focus-visible + .xray-readout {
+		opacity: 1;
 	}
 
 	/* ==========================================================
-	   SYNCED PROJECT DOSSIER BELOW DESK
+	   SYNCED PROJECT DOSSIER FOOTER
 	   ========================================================== */
 	.dossier-panel {
 		display: grid;
@@ -1021,18 +1456,6 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.55rem;
-	}
-
-	.dossier-empty {
-		padding: 1.1rem clamp(1rem, 2vw, 1.5rem);
-		border-top: 1px solid var(--color-border);
-		background: var(--color-bg);
-		text-align: center;
-	}
-
-	.dossier-empty p {
-		font-size: 0.88rem;
-		color: var(--color-text-muted);
 	}
 
 	.folder-tags {
@@ -1351,26 +1774,127 @@
 		padding-inline: 1.2rem;
 	}
 
-	@media (max-width: 960px) {
+	/* ==========================================================
+	   RESPONSIVE BREAKPOINTS
+	   ========================================================== */
+	@media (max-width: 1180px) {
+		.deck-panel {
+			flex: 0 0 82px;
+		}
+	}
+
+	@media (max-width: 1023px) {
 		.work-head,
 		.dossier-panel,
 		.case-hero,
 		.case-details {
 			grid-template-columns: 1fr;
 		}
-	}
 
-	@media (max-width: 640px) {
-		.canvas-stage {
-			height: 360px;
+		.mobile-project-tabs {
+			display: flex;
 		}
 
-		.corner-chip:first-child {
+		.spine-deck {
+			display: block;
+		}
+
+		.deck-panel:not(.is-active) {
+			display: none;
+		}
+	}
+
+	@media (max-width: 679px) {
+		.stage-bar {
+			padding: 0.75rem 0.9rem;
+		}
+
+		.mode-switch {
+			width: 100%;
+			justify-content: space-between;
+		}
+
+		.mode-btn {
+			flex: 1 1 0;
+			justify-content: center;
+			min-height: 40px;
+			padding: 0 0.5rem;
+			font-size: 0.75rem;
+		}
+
+		.xray-viewport {
+			aspect-ratio: auto;
+			min-height: 320px;
+		}
+
+		.blueprint-layer {
+			min-height: 320px;
+			gap: 0.75rem;
+			padding: 1rem 0.9rem;
+		}
+
+		.bp-flow {
+			grid-template-columns: 1fr;
+			gap: 0.55rem;
+		}
+
+		.bp-connector {
 			display: none;
 		}
 
-		.fallback-grid {
-			grid-template-columns: 1fr;
+		.bp-node {
+			padding: 0.72rem 0.85rem;
+			gap: 0.3rem;
+		}
+
+		.bp-foot {
+			display: none;
+		}
+
+		.ui-layer {
+			padding: 0.75rem;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background-color: var(--color-surface-muted);
+			background-image: radial-gradient(rgba(29, 78, 216, 0.14) 1px, transparent 1px);
+			background-size: 16px 16px;
+		}
+
+		:global([data-theme='dark']) .ui-layer {
+			background-image: radial-gradient(rgba(96, 165, 250, 0.2) 1px, transparent 1px);
+		}
+
+		.ui-layer img {
+			width: 100%;
+			height: auto;
+			max-height: 100%;
+			aspect-ratio: 16 / 9;
+			object-fit: cover;
+			border-radius: var(--radius-sm);
+			border: 1px solid var(--color-border);
+			box-shadow: var(--shadow-card);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ui-layer,
+		.xray-line,
+		.xray-handle,
+		.xray-readout,
+		.spine-trigger,
+		.spine-backdrop,
+		.spine-orb,
+		.dossier-panel,
+		.case-backdrop,
+		.case-dialog {
+			transition: none !important;
+			animation: none !important;
+		}
+
+		.live-dot,
+		.spine-dot.is-live {
+			animation: none !important;
 		}
 	}
 </style>
