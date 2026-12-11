@@ -1,29 +1,41 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import NumberFlow, { NumberFlowGroup } from '@number-flow/svelte';
 	import {
 		ArrowRight,
-		ArrowUpRight,
 		ChevronLeft,
 		ChevronRight,
-		Cpu,
-		ExternalLink,
-		Eye,
 		Laptop,
-		Layers,
 		MoveHorizontal,
 		Smartphone,
 		X
 	} from '@lucide/svelte';
+	import {
+		ArrowUpRight as AnimatedArrowUpRight,
+		Cpu,
+		Eye,
+		Layers,
+		SquareArrowOutUpRight
+	} from '@jis3r/icons';
 	import { asset } from '$app/paths';
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
 	import { contact, projects } from '#lib/data';
 	import { projectBlueprints } from '#lib/projectBlueprints';
 	import { ui, t } from '#lib/ui.svelte';
 
+	type GsapCore = typeof import('gsap').gsap;
+	type FlipPlugin = typeof import('gsap/Flip').Flip;
+
 	let activeIndex = $state(0);
 	let split = $state(74);
 	let isDragging = $state(false);
+	let hydrated = $state(false);
 	let viewportEl = $state<HTMLDivElement | null>(null);
+	let spineDeckEl = $state<HTMLDivElement | null>(null);
+
+	let hoveredMode = $state<'preview' | 'xray' | 'blueprint' | null>(null);
+	let hoveredDemo = $state(false);
+	let hoveredCase = $state(false);
 
 	// Full deep-dive Case Study modal
 	let modalIndex = $state<number | null>(null);
@@ -31,6 +43,10 @@
 	let lastFocusedEl: HTMLElement | null = null;
 
 	let touchStartPoint: { id: number; x: number; y: number } | null = null;
+	let gsapRef: GsapCore | null = null;
+	let FlipRef: FlipPlugin | null = null;
+	let reducedMotion = false;
+	let flipSeq = 0;
 
 	const activeMode = $derived(split >= 92 ? 'preview' : split <= 8 ? 'blueprint' : 'xray');
 	const uiPct = $derived(Math.round(split));
@@ -41,26 +57,132 @@
 		return ui.lang === 'id' ? obj.id : obj.en;
 	}
 
-	function selectProject(idx: number) {
-		if (idx < 0 || idx >= projects.length) return;
-		activeIndex = idx;
+	function scrambleBlueprintHeader(idx = activeIndex) {
+		if (reducedMotion || !gsapRef || !spineDeckEl) return;
+		const project = projects[idx];
+		const bp = project ? projectBlueprints[project.index] : undefined;
+		if (!project || !bp) return;
+
+		const activePanel = spineDeckEl.querySelector(`#project-${project.index}`);
+		if (!activePanel) return;
+
+		const codeEl = activePanel.querySelector<HTMLElement>('.bp-code');
+		const metricEl = activePanel.querySelector<HTMLElement>('.bp-metric');
+		const codeText = `${bp.code} · ${project.name.toUpperCase()}`;
+		const metricText = loc(bp.summaryMetric);
+
+		if (codeEl) {
+			gsapRef.killTweensOf(codeEl);
+			gsapRef.to(codeEl, {
+				duration: 0.42,
+				ease: 'none',
+				scrambleText: {
+					text: codeText,
+					chars: '0123456789/ABCDEF',
+					speed: 0.65,
+					revealDelay: 0.05
+				}
+			});
+		}
+
+		if (metricEl) {
+			gsapRef.killTweensOf(metricEl);
+			gsapRef.to(metricEl, {
+				duration: 0.42,
+				ease: 'none',
+				scrambleText: {
+					text: metricText,
+					chars: '0123456789/ABCDEF',
+					speed: 0.65,
+					revealDelay: 0.05
+				}
+			});
+		}
+	}
+
+	async function selectProject(idx: number) {
+		if (idx < 0 || idx >= projects.length || idx === activeIndex) return;
+		const seq = ++flipSeq;
+
+		if (
+			!reducedMotion &&
+			gsapRef &&
+			FlipRef &&
+			spineDeckEl &&
+			typeof window !== 'undefined' &&
+			window.innerWidth >= 1024
+		) {
+			const panels = Array.from(spineDeckEl.querySelectorAll<HTMLElement>('.deck-panel'));
+			const prevStage = spineDeckEl.querySelector<HTMLElement>('.deck-panel.is-active .stage-card');
+			const targetWidth = prevStage?.getBoundingClientRect().width ?? 0;
+
+			gsapRef.killTweensOf(panels);
+			spineDeckEl.querySelectorAll<HTMLElement>('.stage-card').forEach((el) => {
+				gsapRef?.killTweensOf(el);
+				gsapRef?.set(el, { clearProps: 'width' });
+			});
+
+			const state = FlipRef.getState(panels);
+			activeIndex = idx;
+			await tick();
+			if (seq !== flipSeq || !spineDeckEl || !gsapRef || !FlipRef) return;
+
+			const nextPanels = Array.from(spineDeckEl.querySelectorAll<HTMLElement>('.deck-panel'));
+			const nextStage = spineDeckEl.querySelector<HTMLElement>('.deck-panel.is-active .stage-card');
+			if (nextStage && targetWidth > 0) {
+				gsapRef.set(nextStage, { width: targetWidth });
+			}
+
+			FlipRef.from(state, {
+				targets: nextPanels,
+				duration: 0.48,
+				ease: 'power3.out',
+				scale: false,
+				simple: true,
+				prune: true,
+				onComplete: () => {
+					if (nextStage) gsapRef?.set(nextStage, { clearProps: 'width' });
+				}
+			});
+
+			if (nextStage) {
+				gsapRef.fromTo(
+					nextStage,
+					{ opacity: 0.35 },
+					{ opacity: 1, duration: 0.32, ease: 'power2.out' }
+				);
+			}
+		} else {
+			activeIndex = idx;
+			await tick();
+			if (seq !== flipSeq) return;
+		}
+
+		scrambleBlueprintHeader(idx);
 	}
 
 	function setSplit(next: number) {
 		split = Math.max(0, Math.min(100, next));
 	}
 
+	function applyModePreset(targetSplit: number, shouldScramble: boolean) {
+		setSplit(targetSplit);
+		if (shouldScramble) {
+			scrambleBlueprintHeader(activeIndex);
+		}
+	}
+
 	export function openProject(idx: number) {
 		if (idx < 0 || idx >= projects.length) return;
 		lastFocusedEl = document.activeElement as HTMLElement | null;
-		activeIndex = idx;
+		void selectProject(idx);
 		modalIndex = idx;
 	}
 
 	export function focusProject(projectIndex: string): boolean {
 		const idx = projects.findIndex((p) => p.index === projectIndex);
 		if (idx === -1) return false;
-		activeIndex = idx;
+		void selectProject(idx);
 		const section = document.getElementById('projects');
 		if (section) {
 			section.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -68,6 +190,37 @@
 		}
 		return false;
 	}
+
+	onMount(() => {
+		hydrated = true;
+		reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let alive = true;
+
+		(async () => {
+			try {
+				const [{ gsap }, { Flip }, { ScrambleTextPlugin }] = await Promise.all([
+					import('gsap'),
+					import('gsap/Flip'),
+					import('gsap/ScrambleTextPlugin')
+				]);
+				if (!alive) return;
+				gsap.registerPlugin(Flip, ScrambleTextPlugin);
+				gsapRef = gsap;
+				FlipRef = Flip;
+			} catch {
+				// Graceful fallback when GSAP plugins are unavailable
+			}
+		})();
+
+		return () => {
+			alive = false;
+			if (gsapRef && spineDeckEl) {
+				gsapRef.killTweensOf(
+					spineDeckEl.querySelectorAll('.deck-panel, .stage-card, .bp-code, .bp-metric')
+				);
+			}
+		};
+	});
 
 	function openCaseStudy(idx: number) {
 		lastFocusedEl = document.activeElement as HTMLElement | null;
@@ -253,7 +406,7 @@
 		</div>
 
 		<!-- Expanding 2D Archive Spine Deck -->
-		<div class="spine-deck reveal-block">
+		<div class="spine-deck reveal-block" bind:this={spineDeckEl}>
 			{#each projects as project, idx}
 				{@const isActive = activeIndex === idx}
 				{@const bp = projectBlueprints[project.index]}
@@ -295,9 +448,15 @@
 										class="mode-btn"
 										class:is-active={activeMode === 'preview'}
 										aria-pressed={activeMode === 'preview'}
-										onclick={() => setSplit(100)}
+										onclick={() => applyModePreset(100, false)}
+										onmouseenter={() => (hoveredMode = 'preview')}
+										onmouseleave={() => (hoveredMode = null)}
+										onfocus={() => (hoveredMode = 'preview')}
+										onblur={() => (hoveredMode = null)}
 									>
-										<Eye size={13} aria-hidden="true" />
+										<span class="mi-wrap" aria-hidden="true">
+											<Eye size={13} animate={hoveredMode === 'preview'} />
+										</span>
 										<span>{t('Preview', 'Tampilan')}</span>
 									</button>
 									<button
@@ -305,9 +464,15 @@
 										class="mode-btn"
 										class:is-active={activeMode === 'xray'}
 										aria-pressed={activeMode === 'xray'}
-										onclick={() => setSplit(52)}
+										onclick={() => applyModePreset(52, true)}
+										onmouseenter={() => (hoveredMode = 'xray')}
+										onmouseleave={() => (hoveredMode = null)}
+										onfocus={() => (hoveredMode = 'xray')}
+										onblur={() => (hoveredMode = null)}
 									>
-										<Layers size={13} aria-hidden="true" />
+										<span class="mi-wrap" aria-hidden="true">
+											<Layers size={13} animate={hoveredMode === 'xray'} />
+										</span>
 										<span>X-Ray</span>
 									</button>
 									<button
@@ -315,9 +480,15 @@
 										class="mode-btn"
 										class:is-active={activeMode === 'blueprint'}
 										aria-pressed={activeMode === 'blueprint'}
-										onclick={() => setSplit(0)}
+										onclick={() => applyModePreset(0, true)}
+										onmouseenter={() => (hoveredMode = 'blueprint')}
+										onmouseleave={() => (hoveredMode = null)}
+										onfocus={() => (hoveredMode = 'blueprint')}
+										onblur={() => (hoveredMode = null)}
 									>
-										<Cpu size={13} aria-hidden="true" />
+										<span class="mi-wrap" aria-hidden="true">
+											<Cpu size={13} animate={hoveredMode === 'blueprint'} />
+										</span>
 										<span>{t('Blueprint', 'Cetak Biru')}</span>
 									</button>
 								</div>
@@ -430,7 +601,13 @@
 									style={`left: clamp(72px, ${split}%, calc(100% - 72px));`}
 									aria-hidden="true"
 								>
-									UI {uiPct}% · ARCH {blueprintPct}%
+									{#if hydrated}
+										<NumberFlowGroup>
+											<span>UI&nbsp;</span><NumberFlow value={uiPct} suffix="%" animated={!isDragging} /><span>&nbsp;·&nbsp;ARCH&nbsp;</span><NumberFlow value={blueprintPct} suffix="%" animated={!isDragging} />
+										</NumberFlowGroup>
+									{:else}
+										UI {uiPct}% · ARCH {blueprintPct}%
+									{/if}
 								</span>
 							</div>
 
@@ -473,9 +650,15 @@
 													href={project.demo}
 													target="_blank"
 													rel="noopener noreferrer"
+													onmouseenter={() => (hoveredDemo = true)}
+													onmouseleave={() => (hoveredDemo = false)}
+													onfocus={() => (hoveredDemo = true)}
+													onblur={() => (hoveredDemo = false)}
 												>
 													<span>{t('Open live demo', 'Buka live demo')}</span>
-													<ExternalLink size={14} aria-hidden="true" />
+													<span class="mi-wrap" aria-hidden="true">
+														<SquareArrowOutUpRight size={14} animate={hoveredDemo} />
+													</span>
 												</a>
 											{/if}
 											<button
@@ -483,9 +666,15 @@
 												class="btn-case"
 												class:is-primary={!project.demo}
 												onclick={() => openCaseStudy(idx)}
+												onmouseenter={() => (hoveredCase = true)}
+												onmouseleave={() => (hoveredCase = false)}
+												onfocus={() => (hoveredCase = true)}
+												onblur={() => (hoveredCase = false)}
 											>
 												<span>{t('Read case study', 'Baca studi kasus')}</span>
-												<ArrowUpRight size={14} aria-hidden="true" />
+												<span class="mi-wrap" aria-hidden="true">
+													<AnimatedArrowUpRight size={14} animate={hoveredCase} />
+												</span>
 											</button>
 											<a
 												class="btn-source"
@@ -540,7 +729,9 @@
 							</span>
 
 							<span class="spine-orb" aria-hidden="true">
-								<ArrowUpRight size={15} />
+								<span class="mi-wrap">
+									<AnimatedArrowUpRight size={15} />
+								</span>
 							</span>
 						</button>
 					{/if}
@@ -661,7 +852,9 @@
 							<a class="pill-cta" href={modalProject.demo} target="_blank" rel="noopener noreferrer">
 								<span class="pill-cta-label">{t('Open live demo', 'Buka live demo')}</span>
 								<span class="pill-cta-orb" aria-hidden="true">
-									<ExternalLink size={16} />
+									<span class="mi-wrap">
+										<SquareArrowOutUpRight size={16} />
+									</span>
 								</span>
 							</a>
 						{/if}
@@ -1315,6 +1508,8 @@
 		z-index: 5;
 		bottom: 12px;
 		transform: translateX(-50%);
+		display: inline-flex;
+		align-items: baseline;
 		padding: 0.3rem 0.62rem;
 		border-radius: var(--radius-pill);
 		background: rgba(11, 18, 33, 0.88);

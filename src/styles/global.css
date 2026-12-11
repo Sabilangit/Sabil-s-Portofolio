@@ -262,6 +262,22 @@ section[id] {
 	transform: translateX(5px);
 }
 
+/* Moving Icons (@jis3r/icons) wrapper alignment inside flex buttons */
+.mi-wrap {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 0;
+	flex-shrink: 0;
+}
+
+.mi-wrap > div[role='img'] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 0;
+}
+
 /* Progressive scroll reveal utility (never stuck invisible) */
 .reveal-block.will-reveal {
 	opacity: 0;

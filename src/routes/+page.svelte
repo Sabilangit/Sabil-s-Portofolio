@@ -1,14 +1,17 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ArrowRight, ArrowUp, ArrowUpRight, Check, Copy } from '@lucide/svelte';
+	import NumberFlow from '@number-flow/svelte';
+	import { ArrowRight, ArrowUpRight } from '@lucide/svelte';
+	import { ArrowUp, Check, Copy } from '@jis3r/icons';
 	import Header from '#lib/components/Header.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import ProcessPath from '#lib/components/ProcessPath.svelte';
 	import ProjectRail from '#lib/components/ProjectRail.svelte';
 	import ToolkitFolders from '#lib/components/ToolkitFolders.svelte';
 	import BrandIcon from '#lib/components/BrandIcon.svelte';
+	import WitaClock from '#lib/components/WitaClock.svelte';
 	import { contact } from '#lib/data';
-	import { clock, useWitaClock } from '#lib/clock.svelte';
+	import { useWitaClock } from '#lib/clock.svelte';
 	import { createWordCycler } from '#lib/typewriter.svelte';
 	import { ui, t } from '#lib/ui.svelte';
 
@@ -17,6 +20,11 @@
 	const contactCycler = createWordCycler(() => (ui.lang === 'id' ? contactWordsId : contactWordsEn));
 
 	let copied = $state(false);
+	let copyHovered = $state(false);
+	let backTopHovered = $state(false);
+	let hydrated = $state(false);
+	let aboutMetricsEl = $state<HTMLUListElement | null>(null);
+	let aboutMetricsVisible = $state(false);
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 	let projectRail:
 		| { focusProject: (index: string) => boolean; openProject: (idx: number) => void }
@@ -60,10 +68,31 @@
 	});
 
 	onMount(() => {
+		hydrated = true;
 		const stopClock = useWitaClock();
 		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		let observer: IntersectionObserver | undefined;
+		let metricsObserver: IntersectionObserver | undefined;
 		let onScrollReveal: (() => void) | undefined;
+
+		if (reduced) {
+			aboutMetricsVisible = true;
+		} else if (aboutMetricsEl) {
+			if (aboutMetricsEl.getBoundingClientRect().top < window.innerHeight * 0.94) {
+				aboutMetricsVisible = true;
+			} else {
+				metricsObserver = new IntersectionObserver(
+					(entries) => {
+						if (entries[0]?.isIntersecting) {
+							aboutMetricsVisible = true;
+							metricsObserver?.disconnect();
+						}
+					},
+					{ rootMargin: '0px 0px -4% 0px', threshold: 0.2 }
+				);
+				metricsObserver.observe(aboutMetricsEl);
+			}
+		}
 
 		if (!reduced) {
 			const targets = Array.from(document.querySelectorAll<HTMLElement>('.reveal-block'));
@@ -111,6 +140,7 @@
 			stopClock();
 			clearTimeout(copyTimer);
 			observer?.disconnect();
+			metricsObserver?.disconnect();
 			if (onScrollReveal) window.removeEventListener('scroll', onScrollReveal);
 		};
 	});
@@ -168,13 +198,29 @@
 					)}
 				</p>
 
-				<ul class="about-metrics" aria-label={t('Portfolio highlights', 'Ringkasan karya')}>
+				<ul
+					class="about-metrics"
+					bind:this={aboutMetricsEl}
+					aria-label={t('Portfolio highlights', 'Ringkasan karya')}
+				>
 					<li>
-						<strong>02</strong>
+						<strong>
+							{#if hydrated}
+								<NumberFlow value={aboutMetricsVisible ? 2 : 0} format={{ minimumIntegerDigits: 2 }} />
+							{:else}
+								02
+							{/if}
+						</strong>
 						<span>{t('Shipped Android client apps', 'Aplikasi Android selesai untuk klien')}</span>
 					</li>
 					<li>
-						<strong>01</strong>
+						<strong>
+							{#if hydrated}
+								<NumberFlow value={aboutMetricsVisible ? 1 : 0} format={{ minimumIntegerDigits: 2 }} />
+							{:else}
+								01
+							{/if}
+						</strong>
 						<span>{t('Live full-stack web app', 'Aplikasi web full-stack aktif')}</span>
 					</li>
 				</ul>
@@ -184,7 +230,7 @@
 				<div class="facts-head">
 					<span class="facts-kicker">{t('Developer snapshot', 'Ringkasan profil')}</span>
 					<span class="facts-clock">
-						{#if clock.wita}{clock.wita} WITA{:else}WITA (UTC+8){/if}
+						<WitaClock showSeconds fallback="WITA (UTC+8)" />
 					</span>
 				</div>
 				<dl class="facts-grid">
@@ -259,12 +305,20 @@
 							class="copy-btn"
 							class:is-copied={copied}
 							onclick={copyEmail}
+							onmouseenter={() => (copyHovered = true)}
+							onmouseleave={() => (copyHovered = false)}
+							onfocus={() => (copyHovered = true)}
+							onblur={() => (copyHovered = false)}
 						>
 							{#if copied}
-								<span class="copy-check" aria-hidden="true"><Check size={15} /></span>
+								<span class="copy-check mi-wrap" aria-hidden="true">
+									<Check size={15} animate={copied} />
+								</span>
 								<span>{t('Email copied', 'Email disalin')}</span>
 							{:else}
-								<Copy size={15} aria-hidden="true" />
+								<span class="mi-wrap" aria-hidden="true">
+									<Copy size={15} animate={copyHovered} />
+								</span>
 								<span>{t('Copy email', 'Salin email')}</span>
 							{/if}
 						</button>
@@ -330,8 +384,7 @@
 				<div class="footer-brand-col">
 					<p class="footer-brand-title">Sabil Ahmad · Software Developer</p>
 					<p class="footer-brand-sub">
-						© 2026 · Banjarbaru, Indonesia
-						{#if clock.wita} · {clock.wita} WITA{/if}
+						© 2026 · Banjarbaru, Indonesia<WitaClock prefix=" · " />
 					</p>
 				</div>
 
@@ -390,9 +443,18 @@
 					</a>
 				</div>
 
-				<a class="footer-top" href="#top">
+				<a
+					class="footer-top"
+					href="#top"
+					onmouseenter={() => (backTopHovered = true)}
+					onmouseleave={() => (backTopHovered = false)}
+					onfocus={() => (backTopHovered = true)}
+					onblur={() => (backTopHovered = false)}
+				>
 					<span>{t('Back to top', 'Kembali ke atas')}</span>
-					<ArrowUp size={14} aria-hidden="true" />
+					<span class="mi-wrap" aria-hidden="true">
+						<ArrowUp size={14} animate={backTopHovered} />
+					</span>
 				</a>
 			</div>
 

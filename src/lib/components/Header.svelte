@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ArrowRight, Globe, Home, Menu, Moon, Sun, X } from '@lucide/svelte';
+	import { ArrowRight, Globe, Menu, Moon, X } from '@lucide/svelte';
+	import { ArrowRight as AnimatedArrowRight, House, Sun } from '@jis3r/icons';
 	import { ui, setLang, setTheme, t } from '#lib/ui.svelte';
 	import { contact } from '#lib/data';
 
 	let menuOpen = $state(false);
 	let activeId = $state('top');
 	let scrollProgress = $state(0);
+	let hoveredHome = $state(false);
+	let hoveredTheme = $state(false);
+	let hoveredCta = $state(false);
 
 	const navItems = [
 		{ id: 'top', en: 'Home', idLabel: 'Beranda' },
@@ -96,9 +100,15 @@
 					class="dock-link"
 					class:is-active={activeId === item.id}
 					aria-current={activeId === item.id ? 'true' : undefined}
+					onmouseenter={() => { if (item.id === 'top') hoveredHome = true; }}
+					onmouseleave={() => { if (item.id === 'top') hoveredHome = false; }}
+					onfocus={() => { if (item.id === 'top') hoveredHome = true; }}
+					onblur={() => { if (item.id === 'top') hoveredHome = false; }}
 				>
 					{#if item.id === 'top'}
-						<Home size={14} aria-hidden="true" />
+						<span class="mi-wrap" aria-hidden="true">
+							<House size={14} animate={hoveredHome} />
+						</span>
 					{/if}
 					<span>{t(item.en, item.idLabel)}</span>
 				</a>
@@ -132,12 +142,18 @@
 				type="button"
 				class="util-icon"
 				onclick={() => setTheme(ui.theme === 'dark' ? 'light' : 'dark')}
+				onmouseenter={() => (hoveredTheme = true)}
+				onmouseleave={() => (hoveredTheme = false)}
+				onfocus={() => (hoveredTheme = true)}
+				onblur={() => (hoveredTheme = false)}
 				aria-label={ui.theme === 'dark'
 					? t('Switch to light theme', 'Ganti ke tema terang')
 					: t('Switch to dark theme', 'Ganti ke tema gelap')}
 			>
 				{#if ui.theme === 'dark'}
-					<Sun size={15} aria-hidden="true" />
+					<span class="mi-wrap" aria-hidden="true">
+						<Sun size={15} animate={hoveredTheme} />
+					</span>
 				{:else}
 					<Moon size={15} aria-hidden="true" />
 				{/if}
@@ -164,10 +180,19 @@
 		<span class="dock-bridge dock-bridge-desktop" aria-hidden="true"></span>
 
 		<!-- Primary Action Pod (Desktop) -->
-		<a class="dock-cta" href="#contact">
+		<a
+			class="dock-cta"
+			href="#contact"
+			onmouseenter={() => (hoveredCta = true)}
+			onmouseleave={() => (hoveredCta = false)}
+			onfocus={() => (hoveredCta = true)}
+			onblur={() => (hoveredCta = false)}
+		>
 			<span class="dock-cta-pill">{t('Start a project', 'Diskusi proyek')}</span>
 			<span class="dock-cta-circle" aria-hidden="true">
-				<ArrowRight size={15} />
+				<span class="mi-wrap">
+					<AnimatedArrowRight size={15} animate={hoveredCta} />
+				</span>
 			</span>
 		</a>
 

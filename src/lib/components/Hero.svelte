@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { ArrowRight } from '@lucide/svelte';
 	import { asset } from '$app/paths';
+	import WitaClock from '#lib/components/WitaClock.svelte';
 	import { clock, useWitaClock } from '#lib/clock.svelte';
 	import { projects } from '#lib/data';
 	import { createWordCycler } from '#lib/typewriter.svelte';
@@ -38,7 +39,7 @@
 			{#if clock.wita}
 				<span class="status-time">
 					<span class="status-sep" aria-hidden="true">·</span>
-					{clock.wita} WITA
+					<WitaClock />
 				</span>
 			{/if}
 		</p>
