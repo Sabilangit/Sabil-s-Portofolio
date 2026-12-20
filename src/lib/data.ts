@@ -20,6 +20,13 @@ export type ProjectCaseStudy = {
 export type Project = {
 	index: string;
 	name: string;
+	showcase: {
+		scene: 'musa' | 'kompak' | 'kontribusiq';
+		category: L;
+		description: L;
+		role: L;
+		technologies: string[];
+	};
 	status: 'Shipped' | 'In progress';
 	kind: L;
 	description: L;
@@ -36,6 +43,16 @@ export const projects: Project[] = [
 	{
 		index: '01',
 		name: 'KontribusiQ',
+		showcase: {
+			scene: 'kontribusiq',
+			category: { en: 'Collaboration', id: 'Kolaborasi' },
+			description: {
+				en: 'How much did each teammate contribute? Pick a name to see their task scores, timeliness and peer reviews.',
+				id: 'Seberapa besar kontribusi tiap anggota kelompok? Pilih nama untuk melihat nilai tugas, ketepatan waktu, dan penilaian teman.'
+			},
+			role: { en: 'Full-stack developer · Team of two', id: 'Pengembang full-stack · Tim dua orang' },
+			technologies: ['JavaScript', 'Express', 'Firestore', 'Docker']
+		},
 		status: 'In progress',
 		kind: { en: 'Web app · In active development', id: 'Aplikasi web · Aktif dikembangkan' },
 		description: {
@@ -87,6 +104,16 @@ export const projects: Project[] = [
 	{
 		index: '02',
 		name: 'MUSA',
+		showcase: {
+			scene: 'musa',
+			category: { en: 'Education', id: 'Edukasi' },
+			description: {
+				en: 'Children learn to recognize Rupiah through pictures and sound. Tap a banknote to hear its value in Indonesian.',
+				id: 'Anak bisa belajar mengenal Rupiah lewat gambar dan suara. Ketuk uang di layar untuk mendengar nilainya.'
+			},
+			role: { en: 'UI design, development & audio', id: 'Desain UI, pengembangan & audio' },
+			technologies: ['Flutter', 'Dart', 'Material 3']
+		},
 		status: 'Shipped',
 		kind: { en: 'Android app · Shipped to client', id: 'Aplikasi Android · Selesai untuk klien' },
 		description: {
@@ -137,6 +164,16 @@ export const projects: Project[] = [
 	{
 		index: '03',
 		name: 'KOMPAK',
+		showcase: {
+			scene: 'kompak',
+			category: { en: 'Communication', id: 'Komunikasi' },
+			description: {
+				en: 'Children can express everyday needs with picture cards and a parent’s recorded voice, even offline.',
+				id: 'Anak bisa menyampaikan kebutuhan sehari-hari lewat kartu bergambar dan rekaman suara orang tua, bahkan saat offline.'
+			},
+			role: { en: 'UI design, development, audio & camera', id: 'Desain UI, pengembangan, audio & kamera' },
+			technologies: ['Flutter', 'Dart', 'SQLite']
+		},
 		status: 'Shipped',
 		kind: { en: 'Offline Android app · Shipped to client', id: 'Aplikasi Android offline · Selesai untuk klien' },
 		description: {
