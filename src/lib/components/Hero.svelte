@@ -1,94 +1,185 @@
 <script lang="ts">
-	import { ArrowDown, ArrowUpRight, MapPin } from '@lucide/svelte';
-	import { contact, projects } from '#lib/data';
-	import { bills, icons, metrics, needs, type ProjectLink, type Scene } from '#lib/showcase';
 	import { t } from '#lib/ui.svelte';
-	import Mark from './Mark.svelte';
-	import HintArrow from './HintArrow.svelte';
-	import Waveform from './Waveform.svelte';
-	let { active, bill, follow }: { active: Scene; bill: number; follow: ProjectLink } = $props();
-	let preview = $state<Scene>();
-	let shown = $derived(preview ?? active);
-	let index = $derived(projects.findIndex((p) => p.showcase.scene === shown));
+	import Crosshair from './Crosshair.svelte';
+	import WebGLHero from './WebGLHero.svelte';
+
+	let {
+		scrollProgress = 0,
+		entered = false,
+		onReady
+	}: {
+		scrollProgress?: number;
+		entered?: boolean;
+		onReady?: () => void;
+	} = $props();
 </script>
 
-<section id="hello" class="wrap" aria-labelledby="name">
-	<div class="intro">
-		<div class="location"><MapPin /> Banjarbaru, Indonesia</div>
-		<h1 id="name">Sabil<br /> Ahmad<span>.</span></h1>
-		<p>
-			{t(
-				'Software developer building apps for the web and Android.',
-				'Software developer yang membangun aplikasi web dan Android.'
-			)}
-		</p>
-		<div class="actions">
-			<a class="solid" href="#projects">{t('View work', 'Lihat proyek')} <ArrowDown /></a>
-			<a href={contact.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight /></a>
+<section id="top" class="l-hero" class:is-entered={entered} aria-labelledby="hero-title">
+	<div class="l-container hero-top l-grid">
+		<div class="hero-statement">
+			<h1 id="hero-title">
+				<span class="line-mask">
+					<span class="line-inner" style:--d="0.05s">
+						{t('We build web apps and', 'Membangun aplikasi web')}
+					</span>
+				</span>
+				<span class="line-mask">
+					<span class="line-inner" style:--d="0.14s">
+						{t('offline-first Android tools', 'dan Android offline-first')}
+					</span>
+				</span>
+				<span class="line-mask">
+					<span class="line-inner" style:--d="0.23s">
+						{t('made for real people.', 'untuk kebutuhan nyata.')}
+					</span>
+				</span>
+			</h1>
+		</div>
+		<div class="hero-meta">
+			<span class="mono-label">SABIL AHMAD</span>
+			<span class="mono-label meta-soft">
+				{t('Banjarbaru · Web & Android', 'Banjarbaru · Web & Android')}
+			</span>
 		</div>
 	</div>
-	<div class="object">
-		<div class="unit">
-			<svg class="cable" viewBox="0 0 500 180" aria-hidden="true" fill="none">
-				<defs><path id="wire" d="M8 181C8 100 125 190 249 135S360 100 502 95" /></defs>
-				<use href="#wire" stroke="#121310" stroke-width="16" /><use
-					href="#wire"
-					stroke="#494740"
-					stroke-width="6"
-					transform="translate(0,-3)"
-					style="filter:blur(1.6px)"
-				/>
-			</svg>
-			<div class="jack"></div>
-			<div class="console">
-				<div class="plate" aria-hidden="true">
-					<Mark /> Sabilangit <small>SA–03</small>
-					<div class="holes"></div>
-				</div>
-				<div class="lcd" aria-hidden="true">
-					<div class="readout">
-						<span>0{index + 1}　{projects[index].name}</span>
-						<b>
-							{shown === 'musa'
-								? 'Rp' + bills[bill].amount.toLocaleString('id-ID')
-								: shown === 'kompak'
-									? t('I WANT…', 'AKU MAU…')
-									: metrics.map((m) => m.weight).join('/')}
-						</b><em>▮▮▮</em>
-					</div>
-					<div class="trace" class:tr1={shown === 'kompak'} class:tr2={shown === 'kontribusiq'}>
-						{#if shown === 'musa'}<Waveform {bill} />
-						{:else if shown === 'kompak'}
-							{#each needs as need (need.id)}<need.icon />{/each}
-						{:else}
-							{#each metrics as metric (metric.id)}<span>{metric.weight}%</span>{/each}
-						{/if}
-					</div>
-				</div>
-				<div class="keys">
-					{#each projects as project, i (project.name)}
-						{@const scene = project.showcase.scene}
-						{@const Icon = icons[scene]}
-						<a
-							href={'#' + scene}
-							data-to={i}
-							aria-label={t('Try ', 'Coba ') + project.name}
-							onpointerenter={() => (preview = scene)}
-							onpointerleave={() => (preview = undefined)}
-							onfocus={() => (preview = scene)}
-							onblur={() => (preview = undefined)}
-							onclick={(event) => {
-								preview = undefined;
-								follow(event, scene);
-							}}
-						>
-							<span><small>0{i + 1}</small><Icon />{project.name}</span>
-						</a>
-					{/each}
-				</div>
-				<div class="engraved" aria-hidden="true"><i></i> BANJARBARU　/　ID <b></b>WEB + ANDROID</div>
-			</div>
+
+	<div class="l-container hero-stage-wrap">
+		<div class="hero-stage">
+			<WebGLHero {scrollProgress} {onReady} />
 		</div>
-		<div class="instruction">{t('Press a key', 'Tekan satu tombol')}<HintArrow /></div>
+	</div>
+
+	<div class="l-container hero-hud">
+		<Crosshair />
+		<span class="mono-label hud-center">
+			{t('Scroll to explore', 'Scroll untuk menjelajah')}
+		</span>
+		<span class="mono-label hud-sub">3°26'S · 114°49'E</span>
+		<Crosshair />
 	</div>
 </section>
+
+<style>
+	.l-hero {
+		position: relative;
+		min-height: 100svh;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding-top: clamp(84px, 8.5vw, 118px);
+		padding-bottom: clamp(16px, 2vw, 26px);
+		background: var(--l-bg);
+		color: var(--l-ink);
+		gap: clamp(16px, 2.2vh, 28px);
+		z-index: 2;
+	}
+
+	.hero-top {
+		align-items: end;
+		row-gap: 16px;
+	}
+
+	.hero-statement {
+		grid-column: 1 / span 9;
+	}
+
+	h1 {
+		font-family: var(--font-display);
+		font-size: clamp(28px, 3.15vw, 54px);
+		font-weight: 450;
+		line-height: 1.08;
+		letter-spacing: -0.03em;
+	}
+
+	.line-mask {
+		display: block;
+		overflow: hidden;
+		padding-bottom: 0.06em;
+	}
+	.line-inner {
+		display: block;
+		transform: translate3d(0, 115%, 0) rotate(2deg);
+		transform-origin: left bottom;
+		opacity: 0;
+		transition:
+			transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 0.5s ease;
+		transition-delay: var(--d, 0s);
+	}
+	.l-hero.is-entered .line-inner {
+		transform: translate3d(0, 0, 0) rotate(0deg);
+		opacity: 1;
+	}
+
+	.hero-meta {
+		grid-column: 10 / span 3;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		text-align: right;
+		gap: 4px;
+		padding-bottom: 6px;
+	}
+	.meta-soft {
+		color: var(--l-muted);
+	}
+
+	.hero-stage-wrap {
+		flex: 1 1 auto;
+		display: flex;
+		min-height: clamp(320px, 54svh, 640px);
+	}
+	.hero-stage {
+		position: relative;
+		width: 100%;
+		min-height: 100%;
+		border-radius: var(--l-radius-card);
+		overflow: hidden;
+		box-shadow: 0 24px 70px rgba(26, 47, 251, 0.08);
+		cursor: grab;
+	}
+	.hero-stage:active {
+		cursor: grabbing;
+	}
+
+	.hero-hud {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		padding-top: 4px;
+		color: var(--l-ink);
+	}
+	.hud-center {
+		font-weight: 600;
+		letter-spacing: 0.14em;
+	}
+	.hud-sub {
+		color: var(--l-muted);
+	}
+
+	@media (max-width: 812px) {
+		.hero-statement {
+			grid-column: 1 / span 6;
+		}
+		.hero-meta {
+			grid-column: 1 / span 6;
+			align-items: flex-start;
+			text-align: left;
+		}
+		.hud-sub {
+			display: none;
+		}
+		.hero-stage-wrap {
+			min-height: clamp(300px, 46svh, 480px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.line-inner {
+			transform: none;
+			opacity: 1;
+			transition: none;
+		}
+	}
+</style>
