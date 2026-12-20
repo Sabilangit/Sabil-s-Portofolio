@@ -1,3 +1,19 @@
+# Satu Ketukan — Sabil Ahmad
+
+The SA–03 console connects three actions that visitors can try. A banknote plays its Indonesian pronunciation, a picture card produces a sentence, and changing a team member recomputes a weighted contribution score. The hero keys and project selector share labels, icons and order.
+
+## Maintaining the design
+
+- Keep project content and both languages in `src/lib/data.ts`. Preserve each legacy index even when presentation order changes. New links use `#musa`, `#kompak` and `#kontribusiq`. The numeric links `#project-01`, `#project-02` and `#project-03` still resolve to KontribusiQ, MUSA and KOMPAK respectively.
+- Keep the console and demos consistent via `src/lib/showcase.ts`. Each array in `src/lib/peaks.json` contains 240 normalized waveform peaks from the corresponding MUSA recording, in banknote order. Audio only loads on user request. Keep the simulation label and distinguish sample scores from actual project outcomes.
+- Use the local Inter Tight face for names and section titles, Geist for text, Caveat for short gesture hints, and Fredoka inside the children's apps. Font licenses are in `static/fonts`.
+- The main column is 88% wide up to 1320 px. The hero uses 49/51 columns and the reading sections use 40/60. Mobile stacks the content, with a separate score breakdown. Keep the console cable clipped at the viewport edge.
+- Theme and responsive rules live in `src/styles/global.css`. Console and project styles live in the adjacent CSS files. Preserve the warm paper and charcoal color pair, with orange, yellow and charcoal keys. Use native scrolling and keep the reduced-motion path free of decorative transitions.
+- Run `npm run check` and `npm run build`, then test the static site at `/Sabil-s-Portofolio/`. Check both languages and themes at 320, 390, 768, 1024 and 1440 px. Include keyboard focus restoration, browser history, audio failure, and offline-friendly local assets.
+
+<details>
+<summary>Archived design notes from the previous version</summary>
+
 # Design System & Redesign Contract — Sabil Ahmad Portfolio
 
 > **Reference measured:** `https://atlasuiuxdesign.com/en/` (captured at `1440×900` via Playwright DOM & computed-style extraction)  
@@ -96,3 +112,5 @@ Layout, typography scale, spacing, radii, and elevation trace directly to `atlas
    - Never use violet/purple anywhere in the custom theme.
 4. **Motion restraint:** Hero enters cleanly once on load; hover micro-interactions use composite-only `transform`/`opacity` (`240ms`), buttons step/press subtly, cards lift `2px`, photos zoom `1.03` inside clipped frames. No scroll-jacking, no card tilt, no permanent invisible content when JS/reduced-motion is active.
 5. **Accessibility & Performance:** Semantic landmarks (`header`, `nav`, `main`, `section`, `footer`), skip-to-content link, `44px` minimum tap targets on mobile, full keyboard support for mobile drawer and Case Study dialog, `svelte-check` clean + `vite build` clean + Playwright visual verification across `1440`, `1024`, `768`, `390`, and `320`.
+
+</details>

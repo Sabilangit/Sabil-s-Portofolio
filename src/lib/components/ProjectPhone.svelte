@@ -1,48 +1,47 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { asset } from '$app/paths';
 	import {
-		Bath,
 		BatteryFull,
-		BookOpen,
 		ChevronLeft,
 		ChevronRight,
-		CupSoda,
-		Gamepad2,
 		MessageCircleHeart,
-		ShoppingBag,
 		Signal,
-		Utensils,
 		Volume2,
 		Wifi
 	} from '@lucide/svelte';
 	import { t } from '#lib/ui.svelte';
-
-	let { scene, active }: { scene: 'musa' | 'kompak'; active: boolean } = $props();
-
-	const bills = [
-		{ amount: 5000, spoken: 'Lima ribu rupiah' },
-		{ amount: 10000, spoken: 'Sepuluh ribu rupiah' },
-		{ amount: 50000, spoken: 'Lima puluh ribu rupiah' }
-	] as const;
-	const needs = [
-		{ icon: Utensils, en: 'Eat', id: 'Makan' },
-		{ icon: CupSoda, en: 'Drink', id: 'Minum' },
-		{ icon: Bath, en: 'Bathe', id: 'Mandi' },
-		{ icon: BookOpen, en: 'Study', id: 'Belajar' },
-		{ icon: Gamepad2, en: 'Play', id: 'Bermain' },
-		{ icon: ShoppingBag, en: 'Shop', id: 'Belanja' }
-	];
-
-	let billIndex = $state(0);
+	import { bills, needs } from '#lib/showcase';
+	import Waveform from './Waveform.svelte';
+	let {
+		scene,
+		active,
+		billIndex = $bindable(),
+		choice = $bindable()
+	}: {
+		scene: 'musa' | 'kompak';
+		active: boolean;
+		billIndex: number;
+		choice: number;
+	} = $props();
+	let selected = $derived(needs[choice]);
+	let phone: HTMLDivElement;
+	let progress = $state(0);
+	let frame: number;
 	let bill = $derived(bills[billIndex]);
 	let nominal = $derived('Rp' + bill.amount.toLocaleString('id-ID'));
-	let choice = $state<(typeof needs)[number]>();
+
 	let audio = $state.raw<HTMLAudioElement | null>(null);
 	let failed = $state(false);
 
 	function stop() {
-		audio?.pause();
+		if (!audio) return;
+		audio.onended = null;
+		audio.onerror = null;
+		audio.pause();
+		cancelAnimationFrame(frame);
+		progress = 0;
 		audio = null;
 	}
 
@@ -53,29 +52,49 @@
 	}
 
 	async function speak() {
-		stop();
+		if (audio) return stop();
 		failed = false;
 		const clip = new Audio(asset(`projects/${bill.amount}.mp3`));
 		audio = clip;
-		clip.onended = () => {
-			if (audio === clip) stop();
-		};
-		try {
-			await clip.play();
-		} catch {
+		clip.onended = stop;
+		function fail() {
 			if (audio === clip) {
 				stop();
 				failed = true;
 			}
 		}
+		clip.onerror = fail;
+		function animateWave() {
+			if (audio !== clip || prefersReducedMotion.current) return;
+			if (clip.duration) progress = clip.currentTime / clip.duration;
+			frame = requestAnimationFrame(animateWave);
+		}
+		try {
+			await clip.play();
+			animateWave();
+		} catch {
+			fail();
+		}
 	}
-
 	$effect(() => {
-		if (!active) stop();
+		if (!active || scene !== 'musa') stop();
+	});
+	$effect(() => {
+		const observer = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) stop();
+		});
+		observer.observe(phone);
+		return () => observer.disconnect();
 	});
 	onDestroy(stop);
 </script>
 
+<svelte:window
+	onpagehide={stop}
+	onkeydown={(event) => {
+		if (event.key === 'Escape') stop();
+	}}
+/>
 <svelte:document
 	onvisibilitychange={() => {
 		if (document.hidden) stop();
@@ -86,7 +105,7 @@
 	<div class="ripple" aria-hidden="true"></div>
 {/if}
 
-<div class="phone" class:kompak={scene === 'kompak'} class:playing={audio !== null}>
+<div bind:this={phone} class="phone" class:kompak={scene === 'kompak'} class:playing={audio !== null}>
 	<div class="glass">
 		<div class="screen">
 			<div class="status" aria-hidden="true">
@@ -94,7 +113,12 @@
 			</div>
 			{#if scene === 'musa'}
 				<div class="learn">
-					<img src={asset('projects/musa-logo.webp')} alt="MUSA, Media Uang yang Bersuara" />
+					<img
+						src={asset('projects/musa-logo.webp')}
+						width="340"
+						height="170"
+						alt="MUSA, Media Uang yang Bersuara"
+					/>
 					<h4>{t('Learn Money', 'Mengenal Uang')}</h4>
 					<button class="banknote" onclick={speak} aria-label={t('Listen to ', 'Dengarkan ') + nominal}>
 						{#key bill.amount}
@@ -111,6 +135,7 @@
 					</div>
 					<div class="listen">
 						<button
+							data-bill="-1"
 							onclick={() => changeBill(-1)}
 							aria-label={t('Previous banknote', 'Pecahan sebelumnya')}
 						>
@@ -118,17 +143,27 @@
 						</button>
 						<button
 							class="speak"
+							aria-pressed={audio !== null}
 							onclick={speak}
-							aria-label={t('Play pronunciation', 'Putar suara nominal')}
+							aria-label={audio
+								? t('Stop audio', 'Hentikan suara')
+								: t('Play pronunciation', 'Putar suara nominal')}
 						>
 							<Volume2 />
 						</button>
-						<button onclick={() => changeBill(1)} aria-label={t('Next banknote', 'Pecahan berikutnya')}>
+						<button
+							data-bill="1"
+							onclick={() => changeBill(1)}
+							aria-label={t('Next banknote', 'Pecahan berikutnya')}
+						>
 							<ChevronRight />
 						</button>
 					</div>
+					<div class="waveform" aria-hidden="true">
+						<Waveform bill={billIndex} count={60} {progress} />
+					</div>
 					<div class="dots" aria-hidden="true">
-						{#each bills as note}
+						{#each bills as note (note.amount)}
 							<i class:on={note === bill}></i>
 						{/each}
 					</div>
@@ -139,8 +174,8 @@
 					<h4>{t('Hi, Ica!', 'Halo, Ica!')}</h4>
 					<p>{t('What do you want?', 'Apa yang kamu mau?')}</p>
 					<div class="cards">
-						{#each needs as need}
-							<button onclick={() => (choice = need)} aria-pressed={choice?.id === need.id}>
+						{#each needs as need, i (need.id)}
+							<button data-need={i} onclick={() => (choice = i)} aria-pressed={choice === i}>
 								<need.icon aria-hidden="true" />
 								{t(need.en, need.id)}
 							</button>
@@ -149,8 +184,8 @@
 					<output aria-live="polite">
 						{#key choice}
 							<span>
-								{choice
-									? t(`I want to ${choice.en.toLowerCase()}!`, `Aku mau ${choice.id.toLowerCase()}!`)
+								{selected
+									? t(selected.phrase, `Aku mau ${selected.id.toLowerCase()}!`)
 									: t('I want…', 'Aku mau…')}
 							</span>
 						{/key}
@@ -244,7 +279,7 @@
 		border-radius: 12.3cqw;
 		color: #153e60;
 		background: linear-gradient(168deg, #f4fbff, #d9efff);
-		font-family: 'Fredoka', var(--font-display);
+		font-family: 'Fredoka', geist, sans-serif;
 		text-align: center;
 	}
 	.status {
@@ -252,7 +287,9 @@
 		gap: 0.95cqw;
 		justify-content: center;
 		align-items: center;
-		font: 680 4.15cqw/1 var(--font-display);
+		font:
+			680 4.15cqw/1 geist,
+			sans-serif;
 		padding: 3.7cqw 6.6cqw 0;
 	}
 	.status span {
@@ -293,8 +330,8 @@
 	}
 	.learn > img {
 		width: 50cqw;
+		height: auto;
 		margin: 5cqw auto 1.5cqw;
-		margin-top: 7cqw;
 	}
 	.screen h4 {
 		font-size: 8.2cqw;
@@ -343,12 +380,12 @@
 	}
 	.listen {
 		justify-content: space-between;
-		margin-top: 9cqw;
+		margin-top: 7cqw;
 	}
 	.listen button {
 		border-radius: 50%;
-		height: 18cqw;
-		width: 18cqw;
+		height: max(44px, 18cqw);
+		width: max(44px, 18cqw);
 		color: #1461a0;
 		background: white;
 		border: 1px solid #d2e6f8;
@@ -372,7 +409,7 @@
 	}
 	.dots {
 		gap: 2.5cqw;
-		margin-top: 7cqw;
+		margin-top: 3cqw;
 	}
 	.dots i {
 		border-radius: 5cqw;
@@ -434,7 +471,7 @@
 		line-height: 1.1;
 		padding: 4cqw 0;
 		border-radius: 5cqw;
-		background: var(--tint, #ffdfb3);
+		background: var(--card, #ffdfb3);
 		box-shadow: 0 1cqw 0 #761c3b16;
 		color: var(--tone, #944a10);
 	}
@@ -444,23 +481,23 @@
 		stroke-width: 2.3;
 	}
 	.cards button:nth-child(2) {
-		--tint: #d2eeff;
+		--card: #d2eeff;
 		--tone: #1a619d;
 	}
 	.cards button:nth-child(3) {
-		--tint: #c2f2eb;
+		--card: #c2f2eb;
 		--tone: #165f5a;
 	}
 	.cards button:nth-child(4) {
-		--tint: #faddff;
+		--card: #faddff;
 		--tone: #9643a1;
 	}
 	.cards button:nth-child(5) {
-		--tint: #f8e0e4;
-		--tone: #b53e64;
+		--card: #f8e0e4;
+		--tone: #993054;
 	}
 	.cards button:nth-child(6) {
-		--tint: #e1e2ff;
+		--card: #e1e2ff;
 		--tone: #5044b3;
 	}
 	.cards button[aria-pressed='true'] {
@@ -520,16 +557,16 @@
 			opacity: 0;
 		}
 	}
-	@media (max-width: 750px) {
+	@media (max-width: 900px) {
 		.phone {
-			transform: rotateZ(5deg);
+			transform: none;
 		}
 		.phone.kompak {
-			transform: rotateZ(-4deg);
+			transform: none;
 		}
 
 		.cards button {
-			padding: 4.6cqw 0;
+			padding: 4cqw 0;
 		}
 		.listen button {
 			position: relative;

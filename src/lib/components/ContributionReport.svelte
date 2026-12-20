@@ -6,53 +6,54 @@
 		{ name: 'Dika', values: [75, 80, 85] },
 		{ name: 'Rani', values: [85, 100, 80] }
 	];
-	const metrics = [
-		{ en: 'Tasks', id: 'Tugas', weight: 40 },
-		{ en: 'Timeliness', id: 'Tepat waktu', weight: 20 },
-		{ en: 'Peer review', id: 'Penilaian teman', weight: 40 }
-	];
-
-	let member = $state.raw(team[0]);
+	import { metrics } from '#lib/showcase';
+	let { personIndex = $bindable() }: { personIndex: number } = $props();
+	let member = $derived(team[personIndex]);
 	let score = $derived(
 		metrics.reduce((sum, metric, i) => sum + member.values[i] * metric.weight, 0) / 100
 	);
 </script>
 
-<div class="browser">
-	<div class="chrome" aria-hidden="true">
-		<i></i><i></i><i></i>
-		<span>kontribusi-q.vercel.app</span>
-	</div>
-	<div class="report">
-		<div class="report-title">
-			<span><i>Q</i> KontribusiQ</span>
-			<small>{t('Sample data', 'Data contoh')}</small>
+<div class="device">
+	<div class="browser">
+		<div class="chrome" aria-hidden="true">
+			<i></i><i></i><i></i>
+			<span>kontribusi-q.vercel.app</span>
 		</div>
-		<h4>{t('Contribution report', 'Laporan kontribusi')}</h4>
-		<div class="members" role="group" aria-label={t('Select member', 'Pilih anggota')}>
-			{#each team as person}
-				<button aria-pressed={person === member} onclick={() => (member = person)}>
-					<span aria-hidden="true">{person.name[0]}</span>{person.name}
-				</button>
-			{/each}
-		</div>
-		<div class="results" aria-live="polite" aria-atomic="true">
-			<div class="donut" style:--total={score + '%'}>
-				{#key member}
-					<div><b>{score}</b>{t(`${member.name}’s score`, `Skor ${member.name}`)}</div>
-				{/key}
+		<div class="report">
+			<div class="report-title">
+				<span><i>Q</i> KontribusiQ</span>
+				<small>{t('Sample data', 'Data contoh')}</small>
 			</div>
-			<div>
-				{#each metrics as metric, i}
-					<div class="metric">
-						{metric[ui.lang]} <small>× {metric.weight}%</small>
-						<b>{member.values[i]}</b>
-						<div><span style:width={member.values[i] + '%'}></span></div>
-					</div>
+			<h4>{t('Contribution report', 'Laporan kontribusi')}</h4>
+			<div class="members" role="group" aria-label={t('Select member', 'Pilih anggota')}>
+				{#each team as person, i (person.name)}
+					<button data-member={i} aria-pressed={person === member} onclick={() => (personIndex = i)}>
+						<span aria-hidden="true">{person.name[0]}</span>{person.name}
+					</button>
 				{/each}
 			</div>
+			<div class="results" aria-live="polite" aria-atomic="true">
+				<div class="donut" style:--total={score + '%'}>
+					{#key member}
+						<div><b>{score}</b>{t(`${member.name}’s score`, `Skor ${member.name}`)}</div>
+					{/key}
+				</div>
+				<div>
+					{#each metrics as metric, i (metric.en)}
+						<div class="metric">
+							{metric[ui.lang]} <small>× {metric.weight}%</small>
+							<b>{member.values[i]}</b>
+							<div><span style:transform={`scaleX(${member.values[i] / 100})`}></span></div>
+						</div>
+					{/each}
+				</div>
+			</div>
 		</div>
 	</div>
+</div>
+<div class="math" aria-live="polite">
+	{metrics.map((metric, i) => `${member.values[i]} × ${metric.weight}%`).join(' + ')} = {score}
 </div>
 
 <style>
@@ -64,9 +65,7 @@
 		box-shadow:
 			0 7cqw 14cqw #00052177,
 			0 0 0 0.4cqw #fff9;
-		transform: perspective(230cqw) rotateY(calc(-8deg + var(--angle-y, 0deg)))
-			rotateX(var(--angle-x, 0deg)) rotateZ(2.3deg);
-		transition: transform 0.55s var(--ease-out);
+		transform: perspective(230cqw) rotateY(-5deg) rotateZ(1.2deg);
 		--ink: #101929;
 		--soft: #556276;
 	}
@@ -236,7 +235,8 @@
 		height: 1.4cqw;
 		background: #2456fa;
 		border-radius: 1cqw;
-		transition: width 0.38s var(--ease);
+		transition: transform 0.38s var(--ease);
+		transform-origin: left;
 	}
 	.metric:nth-child(2) span {
 		background: #00ad8e;
@@ -254,39 +254,64 @@
 			transform: translateY(-1px) scale(1.04);
 		}
 	}
-	@media (max-width: 750px) {
-		.browser {
-			transform: rotateZ(0);
-		}
 
-		.report {
-			padding: 6cqw 4cqw;
+	.report-title small,
+	.metric small,
+	.chrome span {
+		font-size: max(12px, 2.24cqw);
+	}
+	.metric,
+	.donut div,
+	.members button {
+		font-size: max(13px, 2.65cqw);
+	}
+	.members button {
+		min-height: 44px;
+	}
+	@media (max-width: 700px) {
+		.browser {
+			transform: none;
+		}
+		.chrome span {
+			margin-left: auto;
+			margin-right: auto;
+			font-size: 11px;
+		}
+		.report-title span {
+			font-size: 14px;
+		}
+		.report-title i {
+			height: 24px;
+			width: 24px;
 		}
 		.report h4 {
-			font-size: 6cqw;
-			margin: 6cqw 0 4cqw;
-		}
-		.report-title span,
-		.members button {
-			font-size: 3.6cqw;
-		}
-		.report-title small,
-		.metric,
-		.metric small,
-		.donut div {
-			font-size: 3cqw;
-		}
-		.members button {
-			padding: 3cqw 0;
-		}
-		.members {
-			margin-bottom: 5cqw;
+			font-size: 19px;
 		}
 		.results {
-			padding: 4.5cqw 3cqw;
+			grid-template-columns: 1fr;
+			gap: 16px;
 		}
-		.metric + .metric {
-			margin-top: 4cqw;
+		.donut {
+			width: 35%;
+			margin: auto;
+			padding: 2cqw;
+		}
+		.donut b {
+			font-size: 8.5cqw;
+		}
+		.members span {
+			display: none;
+		}
+		.metric {
+			font-size: 14px;
+		}
+		.metric small {
+			font-size: 13px;
+		}
+	}
+	@media (max-width: 370px) {
+		.donut div {
+			font-size: 11px;
 		}
 	}
 </style>

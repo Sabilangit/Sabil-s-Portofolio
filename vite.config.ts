@@ -16,7 +16,9 @@ export default defineConfig({
 				entries: ['*']
 			},
 			paths: {
-				base: '/Sabil-s-Portofolio'
+				base: '/Sabil-s-Portofolio',
+				// CSS custom properties containing asset URLs must also resolve before hydration.
+				relative: false
 			},
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.

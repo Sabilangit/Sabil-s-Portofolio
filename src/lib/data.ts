@@ -41,67 +41,6 @@ export type Project = {
 
 export const projects: Project[] = [
 	{
-		index: '01',
-		name: 'KontribusiQ',
-		showcase: {
-			scene: 'kontribusiq',
-			category: { en: 'Collaboration', id: 'Kolaborasi' },
-			description: {
-				en: 'How much did each teammate contribute? Pick a name to see their task scores, timeliness and peer reviews.',
-				id: 'Seberapa besar kontribusi tiap anggota kelompok? Pilih nama untuk melihat nilai tugas, ketepatan waktu, dan penilaian teman.'
-			},
-			role: { en: 'Full-stack developer · Team of two', id: 'Pengembang full-stack · Tim dua orang' },
-			technologies: ['JavaScript', 'Express', 'Firestore', 'Docker']
-		},
-		status: 'In progress',
-		kind: { en: 'Web app · In active development', id: 'Aplikasi web · Aktif dikembangkan' },
-		description: {
-			en: 'A group assignment web app that tracks member progress and peer reviews, so no one carries the team alone.',
-			id: 'Aplikasi web tugas kelompok untuk memantau progres anggota dan penilaian rekan secara objektif, agar beban kerja tidak menumpuk di satu orang.'
-		},
-		role: { en: 'Co-developer · Full-stack web (team of 2)', id: 'Co-developer · Web full-stack (tim 2 orang)' },
-		tags: ['HTML', 'CSS', 'JavaScript', 'Express', 'Firestore', 'Cloudinary', 'Docker'],
-		source: 'https://github.com/Sabilangit/KontribusiQ',
-		demo: 'https://kontribusi-q.vercel.app',
-		image: {
-			src: 'projects/kontribusiq-showcase.jpg',
-			alt: {
-				en: 'KontribusiQ web app showcase featuring weighted 40/20/40 contribution reports and PDF/Excel export',
-				id: 'Pratinjau aplikasi web KontribusiQ yang menampilkan laporan kontribusi 40/20/40 berbobot serta ekspor PDF dan Excel'
-			},
-			width: 1024,
-			height: 576
-		},
-		caseStudy: {
-			problem: {
-				en: 'In university group assignments, uneven effort is difficult to document objectively — active members carry the workload while lecturers only see names listed on the final cover.',
-				id: 'Di tugas kelompok kuliah, ketimpangan kontribusi sering sulit dibuktikan secara objektif — anggota yang aktif menanggung beban kerja, sementara dosen hanya melihat daftar nama di halaman cover.'
-			},
-			approach: {
-				en: 'Built a full-stack web application that pairs weighted task assignments with proof-backed progress logs, anonymous peer reviews, and an explainable 40/20/40 score recommendation.',
-				id: 'Membangun aplikasi web full-stack yang memadukan pembagian tugas berbobot, catatan progres lengkap dengan bukti, penilaian rekan anonim, dan rekomendasi skor 40/20/40 yang transparan.'
-			},
-			highlights: [
-				{
-					en: 'Transparent 40/20/40 scoring model (40% weighted tasks, 20% timeliness, 40% anonymous peer review).',
-					id: 'Skema penilaian transparan 40/20/40 (40% tugas berbobot, 20% ketepatan waktu, 40% penilaian rekan anonim).'
-				},
-				{
-					en: 'Exportable PDF and Excel contribution reports so lecturers can review evidence while retaining final grading control.',
-					id: 'Laporan kontribusi bisa diunduh dalam format PDF dan Excel agar dosen mudah meninjau bukti sambil tetap memegang keputusan nilai akhir.'
-				},
-				{
-					en: 'Built end-to-end with Express, Firestore, Cloudinary media proofs, and Dockerized deployment.',
-					id: 'Dikembangkan dari frontend hingga backend dengan Express, Firestore, upload bukti lewat Cloudinary, dan deployment berbasis Docker.'
-				}
-			],
-			outcome: {
-				en: 'Live demo deployed online and actively refined with focus on clear contribution reporting for students, team leads, and lecturers.',
-				id: 'Live demo sudah online dan terus disempurnakan agar laporan kontribusi makin jelas untuk mahasiswa, ketua kelompok, dan dosen.'
-			}
-		}
-	},
-	{
 		index: '02',
 		name: 'MUSA',
 		showcase: {
@@ -120,7 +59,10 @@ export const projects: Project[] = [
 			en: 'An Android app that helps children with special needs learn Rupiah denominations using clear visual cards and audio cues.',
 			id: 'Aplikasi Android untuk membantu anak berkebutuhan khusus mengenal pecahan Rupiah lewat kartu visual yang jelas dan panduan suara.'
 		},
-		role: { en: 'Implementation, UI design, audio integration', id: 'Implementasi, desain UI, integrasi audio' },
+		role: {
+			en: 'Implementation, UI design, audio integration',
+			id: 'Implementasi, desain UI, integrasi audio'
+		},
 		tags: ['Flutter', 'Dart', 'Material 3', 'audioplayers', 'Android'],
 		source: 'https://github.com/Sabilangit/MUSA',
 		image: {
@@ -171,16 +113,25 @@ export const projects: Project[] = [
 				en: 'Children can express everyday needs with picture cards and a parent’s recorded voice, even offline.',
 				id: 'Anak bisa menyampaikan kebutuhan sehari-hari lewat kartu bergambar dan rekaman suara orang tua, bahkan saat offline.'
 			},
-			role: { en: 'UI design, development, audio & camera', id: 'Desain UI, pengembangan, audio & kamera' },
+			role: {
+				en: 'UI design, development, audio & camera',
+				id: 'Desain UI, pengembangan, audio & kamera'
+			},
 			technologies: ['Flutter', 'Dart', 'SQLite']
 		},
 		status: 'Shipped',
-		kind: { en: 'Offline Android app · Shipped to client', id: 'Aplikasi Android offline · Selesai untuk klien' },
+		kind: {
+			en: 'Offline Android app · Shipped to client',
+			id: 'Aplikasi Android offline · Selesai untuk klien'
+		},
 		description: {
 			en: 'An offline Android app that helps children express everyday needs through illustrated cards and recorded voice.',
 			id: 'Aplikasi Android offline untuk membantu anak menyampaikan kebutuhan sehari-hari lewat kartu bergambar dan rekaman suara orang tua.'
 		},
-		role: { en: 'Full implementation, UI design, audio and camera integration', id: 'Implementasi penuh, desain UI, integrasi audio & kamera' },
+		role: {
+			en: 'Full implementation, UI design, audio and camera integration',
+			id: 'Implementasi penuh, desain UI, integrasi audio & kamera'
+		},
 		tags: ['Flutter', 'SQLite', 'sqflite', 'record', 'image_cropper'],
 		source: 'https://github.com/Sabilangit/Kompak',
 		image: {
@@ -220,6 +171,70 @@ export const projects: Project[] = [
 				id: 'Diserahkan ke klien sebagai aplikasi komunikasi Android offline yang siap dipakai sehari-hari di rumah.'
 			}
 		}
+	},
+	{
+		index: '01',
+		name: 'KontribusiQ',
+		showcase: {
+			scene: 'kontribusiq',
+			category: { en: 'Collaboration', id: 'Kolaborasi' },
+			description: {
+				en: 'How much did each teammate contribute? Pick a name to see their task scores, timeliness and peer reviews.',
+				id: 'Seberapa besar kontribusi tiap anggota kelompok? Pilih nama untuk melihat nilai tugas, ketepatan waktu, dan penilaian teman.'
+			},
+			role: { en: 'Full-stack developer · Team of two', id: 'Pengembang full-stack · Tim dua orang' },
+			technologies: ['JavaScript', 'Express', 'Firestore', 'Docker']
+		},
+		status: 'In progress',
+		kind: { en: 'Web app · In active development', id: 'Aplikasi web · Aktif dikembangkan' },
+		description: {
+			en: 'A group assignment web app that tracks member progress and peer reviews, so no one carries the team alone.',
+			id: 'Aplikasi web tugas kelompok untuk memantau progres anggota dan penilaian rekan secara objektif, agar beban kerja tidak menumpuk di satu orang.'
+		},
+		role: {
+			en: 'Co-developer · Full-stack web (team of 2)',
+			id: 'Co-developer · Web full-stack (tim 2 orang)'
+		},
+		tags: ['HTML', 'CSS', 'JavaScript', 'Express', 'Firestore', 'Cloudinary', 'Docker'],
+		source: 'https://github.com/Sabilangit/KontribusiQ',
+		demo: 'https://kontribusi-q.vercel.app',
+		image: {
+			src: 'projects/kontribusiq-showcase.jpg',
+			alt: {
+				en: 'KontribusiQ web app showcase featuring weighted 40/20/40 contribution reports and PDF/Excel export',
+				id: 'Pratinjau aplikasi web KontribusiQ yang menampilkan laporan kontribusi 40/20/40 berbobot serta ekspor PDF dan Excel'
+			},
+			width: 1024,
+			height: 576
+		},
+		caseStudy: {
+			problem: {
+				en: 'In university group assignments, uneven effort is difficult to document objectively — active members carry the workload while lecturers only see names listed on the final cover.',
+				id: 'Di tugas kelompok kuliah, ketimpangan kontribusi sering sulit dibuktikan secara objektif — anggota yang aktif menanggung beban kerja, sementara dosen hanya melihat daftar nama di halaman cover.'
+			},
+			approach: {
+				en: 'Built a full-stack web application that pairs weighted task assignments with proof-backed progress logs, anonymous peer reviews, and an explainable 40/20/40 score recommendation.',
+				id: 'Membangun aplikasi web full-stack yang memadukan pembagian tugas berbobot, catatan progres lengkap dengan bukti, penilaian rekan anonim, dan rekomendasi skor 40/20/40 yang transparan.'
+			},
+			highlights: [
+				{
+					en: 'Transparent 40/20/40 scoring model (40% weighted tasks, 20% timeliness, 40% anonymous peer review).',
+					id: 'Skema penilaian transparan 40/20/40 (40% tugas berbobot, 20% ketepatan waktu, 40% penilaian rekan anonim).'
+				},
+				{
+					en: 'Exportable PDF and Excel contribution reports so lecturers can review evidence while retaining final grading control.',
+					id: 'Laporan kontribusi bisa diunduh dalam format PDF dan Excel agar dosen mudah meninjau bukti sambil tetap memegang keputusan nilai akhir.'
+				},
+				{
+					en: 'Built end-to-end with Express, Firestore, Cloudinary media proofs, and Dockerized deployment.',
+					id: 'Dikembangkan dari frontend hingga backend dengan Express, Firestore, upload bukti lewat Cloudinary, dan deployment berbasis Docker.'
+				}
+			],
+			outcome: {
+				en: 'Live demo deployed online and actively refined with focus on clear contribution reporting for students, team leads, and lecturers.',
+				id: 'Live demo sudah online dan terus disempurnakan agar laporan kontribusi makin jelas untuk mahasiswa, ketua kelompok, dan dosen.'
+			}
+		}
 	}
 ];
 
@@ -241,7 +256,10 @@ export type ToolkitGroup = {
 export const toolkit: ToolkitGroup[] = [
 	{
 		label: { en: 'Mobile', id: 'Mobile' },
-		note: { en: 'Accessible, offline-capable Android apps.', id: 'Aplikasi Android yang mudah diakses dan bisa berjalan offline.' },
+		note: {
+			en: 'Accessible, offline-capable Android apps.',
+			id: 'Aplikasi Android yang mudah diakses dan bisa berjalan offline.'
+		},
 		items: [
 			{ name: 'Flutter', icon: 'icons/flutter.svg' },
 			{ name: 'Dart', icon: 'icons/dart.svg' },
@@ -267,7 +285,10 @@ export const toolkit: ToolkitGroup[] = [
 	},
 	{
 		label: { en: 'Backend', id: 'Backend' },
-		note: { en: 'APIs, data and auth for real users.', id: 'API, database, dan autentikasi untuk kebutuhan pengguna nyata.' },
+		note: {
+			en: 'APIs, data and auth for real users.',
+			id: 'API, database, dan autentikasi untuk kebutuhan pengguna nyata.'
+		},
 		items: [
 			{ name: 'Node.js', icon: 'icons/nodejs.svg' },
 			{ name: 'Express', icon: 'icons/express.svg', invertDark: true },
@@ -278,7 +299,10 @@ export const toolkit: ToolkitGroup[] = [
 	},
 	{
 		label: { en: 'Workflow', id: 'Workflow' },
-		note: { en: 'Versioning, media and deployment.', id: 'Kontrol versi, manajemen media, dan deployment.' },
+		note: {
+			en: 'Versioning, media and deployment.',
+			id: 'Kontrol versi, manajemen media, dan deployment.'
+		},
 		items: [
 			{ name: 'Git', icon: 'icons/git.svg' },
 			{ name: 'GitHub', icon: 'icons/github.svg', invertDark: true },
@@ -291,11 +315,61 @@ export const toolkit: ToolkitGroup[] = [
 ];
 
 export const processSteps = [
-	{ en: ['Understand', 'Clarify the user, blocker, and useful outcome.'], id: ['Understand', 'Memahami kebutuhan pengguna, masalah utama, dan target yang ingin dicapai.'] },
-	{ en: ['Design', 'Map screens, data, and accessible interactions.'], id: ['Design', 'Menyusun alur layar, struktur data, dan interaksi yang mudah dipahami.'] },
-	{ en: ['Build', 'Implement the smallest complete, verifiable version.'], id: ['Build', 'Membangun versi inti terlebih dulu agar cepat rapi dan bisa langsung diuji.'] },
-	{ en: ['Test', 'Check edge cases, failures, and real usage.'], id: ['Test', 'Mengecek skenario pinggiran, potensi bug, dan pemakaian di kondisi nyata.'] },
-	{ en: ['Ship', 'Document, deliver, and improve from feedback.'], id: ['Ship', 'Merapikan dokumentasi, menyerahkan hasil, lalu menyempurnakannya dari masukan.'] }
+	{
+		id: [
+			'Pahami',
+			'Apa yang sulit dikenali anak? Di MUSA, titik awalnya adalah membedakan pecahan uang.'
+		],
+		en: [
+			'Understand',
+			'What is hard for a child to recognise? For MUSA, I started with telling banknotes apart.'
+		],
+		project: 'MUSA'
+	},
+	{
+		id: [
+			'Rancang',
+			'Satu kartu KOMPAK mewakili satu kebutuhan. Gambar membantu anak memilih, rekaman orang tua menyuarakan pilihannya.'
+		],
+		en: [
+			'Design',
+			'One KOMPAK card represents one need. Pictures help a child choose and a parent’s recording voices that choice.'
+		],
+		project: 'KOMPAK'
+	},
+	{
+		id: [
+			'Bangun',
+			'Di KOMPAK, data dan rekaman disimpan di perangkat supaya percakapan tetap bisa berlangsung tanpa internet.'
+		],
+		en: [
+			'Build',
+			'KOMPAK stores data and recordings on the device so the conversation can continue offline.'
+		],
+		project: 'KOMPAK'
+	},
+	{
+		id: [
+			'Uji',
+			'Di KontribusiQ, saya bisa memeriksa skor dengan menghitung ulang tiga komponen. Coba ganti anggota di simulasi.'
+		],
+		en: [
+			'Test',
+			'In KontribusiQ I can check a score by recalculating its three parts. Try switching members in the simulation.'
+		],
+		project: 'KontribusiQ'
+	},
+	{
+		id: [
+			'Rilis',
+			'MUSA dan KOMPAK sudah diserahkan ke klien. KontribusiQ punya demo web dan masih aktif dikembangkan.'
+		],
+		en: [
+			'Ship',
+			'MUSA and KOMPAK shipped to clients. KontribusiQ has a live web demo and remains in active development.'
+		],
+		project: 'KontribusiQ'
+	}
 ] as const;
 
 export const contact = {

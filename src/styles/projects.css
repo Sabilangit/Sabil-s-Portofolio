@@ -1,0 +1,179 @@
+/* Projects */
+#projects {
+	outline: none;
+	scroll-margin: 12px;
+}
+#switcher,
+.under {
+	justify-content: space-between;
+	gap: 12px;
+	border-top: 1px solid var(--line);
+	padding: 28px 0;
+}
+h2 {
+	font-size: clamp(40px, 4.5vw, 72px);
+}
+#switcher h2 {
+	font-size: clamp(30px, 3.2vw, 50px);
+}
+sup {
+	font: 500 0.33em monospace;
+	letter-spacing: 0;
+	vertical-align: top;
+	margin-left: 0.55em;
+	line-height: 1.8;
+}
+.tabs {
+	gap: 8px;
+}
+.tabs button {
+	scroll-margin-top: 110px;
+	padding: 13px 18px;
+	font-weight: 580;
+	min-height: 44px;
+	border-radius: 50px;
+}
+
+.stage article {
+	isolation: isolate;
+	display: grid;
+	position: relative;
+	grid-template-columns: 46% 54%;
+	align-items: center;
+	min-height: clamp(610px, 45vw, 690px);
+	background: var(--art) center / cover no-repeat #034cda;
+	border-radius: 24px;
+	overflow: hidden;
+	padding: 44px 5%;
+	color: white;
+	--ink: white;
+	--paper: #171916;
+}
+.stage article.kontribusiq {
+	background-color: #0e1843;
+}
+.stage article.kompak {
+	background-color: #fdd6d7;
+	color: #641932;
+	--ink: #641932;
+	--paper: white;
+}
+.copy h3 {
+	font-size: clamp(70px, 7.6vw, 120px);
+	margin: 0.22em 0;
+	letter-spacing: -0.055em;
+}
+.copy p {
+	max-width: 22em;
+	font-size: clamp(17px, 1.45vw, 23px);
+	line-height: 1.45;
+}
+.role {
+	margin-top: 30px;
+	font-size: 17px;
+	font-weight: 600;
+}
+.role small {
+	margin-bottom: 6px;
+}
+.copy .actions {
+	gap: 22px;
+}
+.kontribusiq .copy h3 {
+	font-size: clamp(44px, 5.45vw, 90px);
+}
+.demo {
+	display: grid;
+	place-items: center;
+	gap: 28px;
+	position: relative;
+}
+.device {
+	container-type: inline-size;
+	width: clamp(240px, 18vw, 295px);
+}
+.kontribusiq .device {
+	width: 98%;
+	--ink: #151d36;
+	--soft: #4b596e;
+}
+.math {
+	font: 600 clamp(14px, 1.24vw, 22px) monospace;
+	background: #131c32;
+	padding: 12px;
+	border-radius: 10px;
+}
+.hint {
+	top: 21%;
+	left: 41%;
+	transform: rotate(-9deg);
+}
+.kompak .hint {
+	top: 12%;
+}
+.under {
+	border: none;
+}
+.tech,
+.tech span,
+.statusline {
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.tech {
+	gap: 22px;
+}
+.tech img {
+	width: 21px;
+	height: 21px;
+	object-fit: contain;
+}
+.statusline {
+	font-size: 14px;
+	color: var(--soft);
+}
+
+/* Case studies */
+dialog {
+	width: min(100%, 740px);
+	max-width: 100%;
+	max-height: 100dvh;
+	height: 100dvh;
+	margin: 0 0 0 auto;
+	background: var(--paper);
+	color: var(--ink);
+	border: none;
+	overscroll-behavior: contain;
+}
+dialog::backdrop {
+	background: #10130ed6;
+}
+html:has(dialog[open]) {
+	overflow: hidden;
+}
+.bar {
+	position: sticky;
+	top: 0;
+	background: var(--paper);
+	padding: 14px 6%;
+	justify-content: space-between;
+	border-bottom: 1px solid var(--line);
+}
+.case {
+	padding: 6% 6% 12%;
+}
+.case h2 {
+	margin: 16px 0;
+}
+.case img {
+	height: auto;
+	margin: 32px 0 0;
+}
+.case h3 {
+	margin: 26px 0 10px;
+	letter-spacing: -0.04em;
+	font-size: 26px;
+}
+.case li {
+	margin: 15px 0 12px 20px;
+}
