@@ -13,8 +13,9 @@ type Triple = [number, number, number];
 type Frame = {
 	value: number;
 	idx: number;
-	mobile: boolean;
-	entry: number;
+	viewTop: number;
+	viewHeight: number;
+	fold: number;
 	x: number;
 	y: number;
 	beat: number;
@@ -216,6 +217,7 @@ export function createSculpture(
 	);
 
 	const point = new T.Vector3();
+	const identity = new T.Quaternion();
 	const smoothed = wave.slice();
 	const orange = new T.Color(1, 0.42, 0.15),
 		white = new T.Color(1, 1, 1);
@@ -231,8 +233,9 @@ export function createSculpture(
 	function draw({
 		value,
 		idx,
-		mobile,
-		entry: touch,
+		viewTop,
+		viewHeight,
+		fold,
 		x: px,
 		y: py,
 		beat: signal,
@@ -255,11 +258,14 @@ export function createSculpture(
 			h = height;
 			renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio));
 			renderer.setSize(w, h, false);
-			camera.aspect = w / h;
-			camera.updateProjectionMatrix();
 		}
+		// WebGL viewports start at the bottom, DOM coordinates at the top.
+		renderer.setViewport(0, h - viewTop - viewHeight, w, viewHeight);
+		camera.aspect = w / viewHeight;
+		camera.updateProjectionMatrix();
 		// Keep card hit targets stationary while the pointer moves between them.
-		const damp = idx === 2 ? 0 : 1;
+		const cardVisibility = clamp(1 - (Math.abs(value - 2) - 0.15) * 6);
+		const damp = 1 - cardVisibility;
 		const j = Math.min(3, Math.floor(value)),
 			f = value - j;
 		const ease = (x: number) => x * x * (3 - 2 * x),
@@ -271,12 +277,17 @@ export function createSculpture(
 		const blend = (arr: number[]) => arr[j] * (1 - m) + arr[j + 1] * m;
 		group.rotation.set(
 			blend(angle) + py * 0.2 * damp,
-			blend(yaw) + px * 0.31 * damp - touch * 0.19 + pulse * 0.4,
-			blend(roll) + pulse * 0.33 - touch * 0.1
+			blend(yaw) + px * 0.31 * damp + pulse * 0.4,
+			blend(roll) + pulse * 0.33
 		);
-		let fit = Math.min(w / h / (mobile ? (idx === 0 ? 0.99 : 1.125) : 1.235), 1.02);
-		group.scale.setScalar(fit * (blend([0.92, 0.86, 0.94, 0.82, 0.96]) + pulse * 0.1 - touch * 0.07));
+		const fit = Math.min(camera.aspect / blend([1.04, 1.235, 1.125, 1.235, 1.125]), 1.02);
+		// Pull the camera back as the score leaves, then open the same ribbon into the contact ring.
+		const retreat = ease(fold);
+		group.scale.setScalar(
+			fit * (blend([0.92, 0.86, 0.94, 0.82, 0.96]) + pulse * 0.1) * (1 - retreat * 0.44)
+		);
 		group.position.y = blend([0, 0, 0, 0.14, 0]);
+		group.rotation.y += retreat * 0.65;
 		for (let i = 0; i < N; i++) {
 			const a = sets[j][i],
 				b = sets[j + 1][i],
@@ -286,23 +297,32 @@ export function createSculpture(
 			tmp.position.z += pulse * Math.sin((5 * i) / N) * 0.53;
 			tmp.quaternion.slerpQuaternions(a.rot, b.rot, u);
 			col.copy(a.color).lerp(b.color, u);
+			if (retreat > 0) {
+				const t = i / (N - 1);
+				point.set((t - 0.5) * 6, 0.48 * Math.sin(t * Math.PI * 3), 0);
+				tmp.position.lerp(point, retreat);
+				point.set(0.09, 0.24 + wave[i] * 0.75, 0.23);
+				tmp.scale.lerp(point, retreat);
+				tmp.quaternion.slerp(identity, retreat);
+				col.lerp(orange, retreat);
+			}
 			if (idx === 0 && signal > 0 && signal < 1) {
 				const push = Math.exp(-Math.pow((signal * 1.52 - 0.26 - i / N) * 8, 2));
 				tmp.position.z += push * 0.66;
 				tmp.scale.y *= 1 + 0.16 * push;
 				col.lerp(orange, push * 0.9);
 			}
-			if (value > 0.83 && value < 1.17) {
+			if (j <= 1) {
 				const diff = waves[bill][i] - smoothed[i];
 				smoothed[i] += diff * 0.26;
 				if (Math.abs(diff) > 0.002) paint();
-				tmp.scale.y = 0.24 + smoothed[i] * 3.27;
+				tmp.scale.y += (smoothed[i] - wave[i]) * 3.27 * (j === 0 ? u : 1 - u);
 			}
 			if (idx === 2 && chosen >= 0 && Math.floor(i / 10) === chosen) {
-				tmp.position.z += 0.39 + card * 0.24;
-				tmp.position.y += 0.1 + card * 0.1;
-				col.lerp(white, 0.07);
-				tmp.scale.multiplyScalar(1.04);
+				tmp.position.z += (0.39 + card * 0.24) * cardVisibility;
+				tmp.position.y += (0.1 + card * 0.1) * cardVisibility;
+				col.lerp(white, 0.07 * cardVisibility);
+				tmp.scale.multiplyScalar(1 + 0.04 * cardVisibility);
 			}
 			if (idx === 3 && score > 0) tmp.position.y += Math.sin(i * 0.74) * score * 0.12;
 			if (idx === 1 && progress >= 0 && Math.abs(progress - i / N) < 0.035) {
@@ -310,14 +330,15 @@ export function createSculpture(
 				tmp.scale.y *= 1.16;
 			}
 			if (i % 10 === 9) {
-				const decal = decals[Math.floor(i / 10)].decal,
-					opacity = clamp(1 - (Math.abs(value - 2) - 0.15) * 6);
-				decal.visible = opacity > 0;
-				decal.material.opacity = opacity;
+				const decal = decals[Math.floor(i / 10)].decal;
+				decal.visible = cardVisibility > 0;
+				decal.material.opacity = cardVisibility;
 				decal.quaternion.copy(tmp.quaternion);
 				decal.position.copy(tmp.position);
 				decal.translateZ(0.04);
-				decal.scale.setScalar(idx === 2 && Math.floor(i / 10) === chosen ? 1.04 : 1);
+				decal.scale.setScalar(
+					idx === 2 && Math.floor(i / 10) === chosen ? 1 + 0.04 * cardVisibility : 1
+				);
 			}
 			tmp.updateMatrix();
 			mesh.setMatrixAt(i, tmp.matrix);
@@ -332,6 +353,7 @@ export function createSculpture(
 					.set((k - 1) * 1.96, -2.75, 0)
 					.applyMatrix4(group.matrixWorld)
 					.project(camera);
+				el.style.opacity = String(clamp((value - 2.72) / 0.16) * (1 - fold));
 				el.style.left = (point.x + 1) * 50 + '%';
 				el.style.top = (1 - point.y) * 50 + '%';
 			});
@@ -341,9 +363,9 @@ export function createSculpture(
 			decals.forEach(({ decal: d }, k) => {
 				d.getWorldPosition(point).project(camera);
 				const b = cards[k],
-					scale = (group.scale.x * h) / 5.92;
+					scale = (group.scale.x * viewHeight) / 5.92;
 				b.style.left = ((point.x + 1) * w) / 2 + 'px';
-				b.style.top = ((1 - point.y) * h) / 2 + 'px';
+				b.style.top = ((1 - point.y) * viewHeight) / 2 + 'px';
 				b.style.width = 1.48 * scale + 'px';
 				b.style.height = 1.8 * scale + 'px';
 			});

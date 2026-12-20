@@ -344,18 +344,18 @@ h2 {
 	pointer-events: none;
 }
 .art.ready .poster,
-.wide.rendering .stage .poster {
+.pinned.rendering .stage .poster {
 	display: none;
 }
 #live {
 	z-index: 0;
 	display: none;
 }
-.wide #live {
+.pinned #live {
 	display: block;
 }
 .art0.ready .pulse,
-.wide.rendering .pulse {
+.pinned.rendering .pulse {
 	display: flex;
 }
 .pulse {
@@ -446,6 +446,8 @@ h2 {
 	letter-spacing: -0.01em;
 }
 .bank img {
+	aspect-ratio: 540 / 237;
+	object-fit: contain;
 	display: block;
 	width: 100%;
 	border-radius: 4px;
@@ -647,33 +649,35 @@ h2 {
 	font-size: 0.76em;
 	margin-top: 7px;
 }
-.wide #story {
-	height: 400svh;
+.pinned #story {
+	height: calc(400svh + var(--overflow, 0px));
+	overflow-anchor: none;
 	position: relative;
 }
-.wide .stage {
+.pinned .stage {
 	position: sticky;
 	top: var(--head);
 }
-.wide .frame {
+.pinned .frame {
 	background: #0c0e16;
 	isolation: isolate;
-	overflow: hidden;
+	overflow: clip;
 	border-radius: clamp(17px, 1.7vw, 34px);
 	height: var(--stage);
 }
-.wide .frame .scene {
+.pinned .frame .scene {
 	z-index: 1;
 	position: absolute;
-	inset: 0;
-	padding-block: 0;
+	inset: 0 0 auto;
+	min-height: 100%;
+	padding-block: 16px;
 	background: none !important;
 	overflow: visible;
 }
-.wide .frame .scene:before {
+.pinned .frame .scene:before {
 	display: none;
 }
-.wide .scene[inert] {
+.pinned .scene[inert] {
 	visibility: hidden;
 	pointer-events: none;
 }
@@ -878,14 +882,14 @@ dialog::backdrop {
 .inside .pill {
 	margin: 1.8em 0;
 }
-html:not(.wide) .frame {
+html:not(.pinned) .frame {
 	display: grid;
 	gap: 20px;
 }
-html:not(.wide) .rail {
+html:not(.pinned) .rail {
 	display: none;
 }
-html:not(.wide) .scene {
+html:not(.pinned) .scene {
 	min-height: max(660px, var(--stage));
 }
 @media (max-width: 980px) {
@@ -951,10 +955,78 @@ html:not(.wide) .scene {
 	#theme {
 		min-width: 38px;
 	}
-	.rail {
+	.rail > .micro {
 		display: none;
 	}
-	html:not(.wide) .scene {
+	.rail nav {
+		position: static;
+		transform: none;
+		width: 100%;
+		justify-content: space-between;
+		gap: 4px;
+		font-size: clamp(11px, 3vw, 15px);
+	}
+	.pinned {
+		--rail: 52px;
+		--head: clamp(58px, 7.5svh, 70px);
+	}
+	.pinned #live {
+		width: 100%;
+	}
+	.pinned .frame .scene {
+		padding: clamp(14px, 2.5svh, 30px) 0;
+		align-items: center;
+	}
+	.pinned .frame .scene > :not(.art) {
+		width: 88%;
+	}
+	.pinned .frame .scene .art {
+		margin: 0;
+		width: 100%;
+		height: auto;
+		min-height: 0;
+		flex: 1 0 168px;
+	}
+	.pinned .frame .hero .art {
+		flex-basis: 210px;
+	}
+	.pinned .frame .scene .art2 {
+		flex-basis: 204px;
+	}
+	.pinned .frame .scene .art3 {
+		flex-basis: 170px;
+	}
+	.pinned .frame .art0 .poster {
+		height: calc(100% - 34px);
+	}
+	.pinned .work .demo {
+		margin: clamp(8px, 1.3svh, 16px) 0;
+	}
+	.pinned .bank {
+		width: 100%;
+		max-width: min(440px, 53svh);
+	}
+	.pinned .credits {
+		font-size: clamp(12px, 3.4vw, 16px);
+	}
+	.pinned .work .actions {
+		margin-top: 10px;
+	}
+	.pinned .scrub {
+		bottom: 1%;
+	}
+	.pinned .cards:not(.projected) {
+		inset: 5% 9%;
+	}
+	.pinned .cards svg {
+		width: 2.6em;
+		height: 2.6em;
+	}
+	.pinned .cards button > span {
+		gap: 4px;
+	}
+
+	html:not(.pinned) .scene {
 		padding: clamp(28px, 7vw, 54px) 6.3%;
 		min-height: 0;
 	}
@@ -1055,7 +1127,7 @@ html:not(.wide) .scene {
 	.hero .art {
 		flex: 1 0 auto;
 	}
-	html:not(.wide) .hero {
+	html:not(.pinned) .hero {
 		min-height: calc(100svh - 86px);
 	}
 	.cards {
@@ -1264,19 +1336,19 @@ main :is(article, section, a, button, summary) {
 	}
 }
 @media (min-width: 801px) and (min-aspect-ratio: 9/10) and (max-height: 770px) {
-	.wide .work .demo {
+	.pinned .work .demo {
 		margin: 18px 0;
 	}
-	.wide .work h2 {
+	.pinned .work h2 {
 		font-size: min(7.4vw, 12svh);
 	}
-	.wide #kontribusiq h2 {
+	.pinned #kontribusiq h2 {
 		font-size: min(6vw, 11svh);
 	}
-	.wide .work .txt p {
+	.pinned .work .txt p {
 		font-size: clamp(17px, 1.38vw, 20px);
 	}
-	.wide .bank {
+	.pinned .bank {
 		max-width: 420px;
 	}
 }
@@ -1284,7 +1356,7 @@ main :is(article, section, a, button, summary) {
 	html {
 		--head: 60px;
 	}
-	html:not(.wide) .hero {
+	html:not(.pinned) .hero {
 		padding-block: 19px;
 		min-height: calc(100svh - 71px);
 	}
@@ -1394,4 +1466,139 @@ summary {
 		opacity: 1;
 		transform: translateY(0);
 	}
+}
+
+@media (max-height: 690px) {
+	.pinned {
+		--rail: 48px;
+		--head: 56px;
+	}
+	.pinned .frame .work h2 {
+		margin: 0.15em 0;
+		font-size: min(8.5svh, 11vw);
+	}
+	.pinned .frame #kontribusiq h2 {
+		font-size: min(8.4svh, 10.8vw);
+	}
+	.pinned .frame .txt p {
+		font-size: clamp(14px, 2.45svh, 16px);
+	}
+	.pinned .frame .demo {
+		margin: 7px 0;
+	}
+	.pinned .members {
+		margin-bottom: 6px;
+	}
+	.pinned .reply {
+		margin-top: 8px;
+		font-size: 14px;
+	}
+	.pinned .frame .actions {
+		margin-top: 6px;
+	}
+	.pinned .pill {
+		min-height: 44px;
+		font-size: 13px;
+	}
+	.pinned .frame .metric {
+		padding: 0.24em 0;
+	}
+	.pinned .frame .bank {
+		max-width: 380px;
+	}
+	.pinned .frame .bank button {
+		gap: 5px;
+	}
+	.pinned .frame .work .micro {
+		font-size: 10px;
+	}
+}
+@media (max-height: 600px) and (max-width: 539px) {
+	.pinned .frame .scene {
+		padding-block: 10px;
+	}
+	.pinned .frame .scene .art2 {
+		flex-basis: 182px;
+	}
+	.pinned .frame .scene .art3 {
+		flex-basis: 150px;
+	}
+	.pinned .frame .demo {
+		margin: 5px 0;
+	}
+}
+@media (max-height: 490px) and (min-width: 540px) {
+	.pinned {
+		--rail: 0px;
+		--head: 52px;
+	}
+	.pinned .rail {
+		display: none;
+	}
+	.pinned .frame .scene {
+		padding: 10px 3%;
+		align-items: start;
+	}
+	.pinned .frame .scene .art,
+	.pinned #live {
+		position: absolute;
+		inset: 0 0 0 auto;
+		width: 51%;
+		height: 100%;
+		margin: 0;
+	}
+	.pinned .frame .scene > :not(.art) {
+		width: 48%;
+	}
+	.pinned .frame .scene .art0 {
+		padding-bottom: 0;
+	}
+	.pinned .frame .hero h1 {
+		font-size: 7.25vw;
+		margin: 0.17em 0;
+	}
+	.pinned .frame .work .demo {
+		max-width: 42vw;
+	}
+	.pinned .hero h1 br {
+		display: block;
+	}
+	.pinned .frame .work h2,
+	.pinned .frame #kontribusiq h2 {
+		font-size: min(6vw, 11svh);
+	}
+	.pinned .frame .calc {
+		font-size: 11px;
+		gap: 4%;
+	}
+	.pinned .score b {
+		font-size: 40px;
+	}
+	.pinned .members small {
+		font-size: 9px;
+	}
+	.pinned .members button {
+		font-size: 12px;
+		padding: 0 0.7em;
+	}
+	.pinned .actions {
+		gap: 9px;
+		font-size: 12px;
+	}
+	.pinned .frame .bank {
+		max-width: 285px;
+	}
+	.pinned .frame .bank button {
+		font-size: 11px;
+	}
+	.pinned .frame .credits {
+		font-size: 11px;
+	}
+	.pinned .frame .pill {
+		padding: 0 11px;
+		gap: 5px;
+	}
+}
+.pinned .frame .scene > :not(.art) {
+	translate: 0 var(--shift, 0px);
 }
