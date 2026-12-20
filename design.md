@@ -8,13 +8,16 @@ The S is a portrait of MUSA’s Rp5.000 recording. Its 60 blue slices open into 
 - `src/lib/showcase.ts` holds the banknote order, needs and scoring weights. Each row in `peaks.json` contains 240 amplitude peaks. Each slice takes the maximum of four consecutive peaks. Recording playback starts on request and stops when the demo leaves view or a dialog opens.
 - KOMPAK simulates six of the eight app cards. The DOM buttons supply the icon paths and keyboard interaction. The renderer projects their hit targets onto the front faces and keeps the camera still while selecting cards.
 - KontribusiQ uses sample data. The column heights represent fixed weights, 24, 12 and 24 slices. Switching people changes the weighted values in the report. Alya, Dika and Rani should score 94, 80 and 86.
-- `src/lib/stage.ts` coordinates native scrolling and reversible GSAP tweens. In wide view, the sticky stage follows scroll progress and settles at rest without moving the scrollbar. Narrow or short screens stack the scenes. A single canvas moves to the nearest visible artwork. Pointer movement, playback and transitions request frames. The contact ring forms on entry.
+- `src/lib/stage.ts` ties the shape, background and text to native scroll position on phones and desktops. Pausing mid-transition holds the pose. Scrolling back reverses it. Each chapter uses one small viewport height plus any distance needed to reach its last control. ResizeObserver measures the space for the artwork between the copy and the controls.
+- A single canvas stays in the sticky frame through the three projects. The score columns fold into a wave on exit, the line in About draws as it comes into view, and the canvas moves to Contact where the wave opens into a ring. GSAP handles interaction feedback.
 - Reduced motion skips the 3D module and uses the stacked layout. Without WebGL, the images in `static/resonance` and DOM buttons keep every demo usable. The numbering skips scene 2 because its fallback is the six functional HTML buttons.
 - `src/styles/global.css` defines the fluid layout and uses local Geist throughout. The reading surface follows the saved theme. The project backgrounds retain their own palettes.
 
 ## Release checks
 
 Run `npm run check` and `npm run build`, then use `npm run preview` at `/Sabil-s-Portofolio/`. Test ID and EN, both themes, touch and keyboard, reduced motion, disabled WebGL, audio failures, and closing a case study with Escape. Verify widths 320, 390, 768, 1024 and 1440 px.
+
+At 390 × 844 and 1280 × 650, pause partway through each transition for a second. The shape should hold its pose and return to it when scrolling back. Rotate the phone on KOMPAK and check that the same project stays in view. At 360 × 500, scroll and tab to each case study button before moving on.
 
 Check the named project anchors, browser history and the legacy links. `#project-01` goes to KontribusiQ, `#project-02` to MUSA and `#project-03` to KOMPAK. `#projects` and `#works` open the first project.
 

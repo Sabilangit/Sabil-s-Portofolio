@@ -18,7 +18,6 @@ export type Stage = ReturnType<typeof createStage>;
 export function createStage(stopAudio: () => void) {
 	const root = document.documentElement;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-	const mobile = matchMedia('(max-width:800px),(max-aspect-ratio:9/10)');
 	const story = document.getElementById('story')!;
 	const live = document.getElementById('live')!;
 	const frame = story.querySelector<HTMLElement>('.frame')!;
@@ -31,19 +30,22 @@ export function createStage(stopAudio: () => void) {
 	const total = document.getElementById('total')!;
 	const chapter = story.querySelector('.chapter')!;
 	const header = document.querySelector('header')!;
-	const motion = { p: 0, beat: 0, score: 0, card: 0, entry: 0 };
+	const motion = { beat: 0, score: 0, card: 0 };
+	// An oversized chapter consumes its overflow distance before the next morph.
+	const stops = scenes.map(() => ({ start: 0, overflow: 0, top: 0, height: 0 }));
+	let step = 0;
+	let position = 0;
+	let lastScroll = 0;
+	let pinned = false;
 	let sculpture: ReturnType<typeof createSculpture> | undefined;
 	let audio: HTMLAudioElement | null = null;
 	let bill = 0,
 		selected = -1,
-		active = -1,
-		previous = -1;
+		active = -1;
 	let language: Lang = 'id';
-	let wide = false,
-		disposed = false,
+	let disposed = false,
 		loading = false;
-	let raf = 0,
-		settle: number | undefined;
+	let raf = 0;
 	let host: HTMLElement | undefined;
 	let x = 0,
 		y = 0,
@@ -54,7 +56,7 @@ export function createStage(stopAudio: () => void) {
 	function paint() {
 		if (!disposed && !raf) raf = requestAnimationFrame(render);
 	}
-	function bounce(key: 'entry' | 'score' | 'card', duration: number) {
+	function bounce(key: 'score' | 'card', duration: number) {
 		if (!sculpture || reduced.matches) return;
 		gsap.fromTo(
 			motion,
@@ -71,48 +73,45 @@ export function createStage(stopAudio: () => void) {
 		if (total.textContent !== duration) total.textContent = duration;
 		scrub.style.transform = 'scaleX(' + ratio + ')';
 		if (audio && !audio.paused && !reduced.matches) paint();
-		if (wide) {
-			const i = Math.min(2, Math.floor(motion.p));
-			const factor = clamp((motion.p - i - 0.28) / 0.44);
-			frame.style.backgroundColor = gsap.utils.interpolate(colors[i], colors[i + 1], factor);
-		}
+		if (!pinned) return;
+		const i = Math.min(2, Math.floor(position));
+		const fraction = position - i;
+		const mix = clamp((fraction - 0.28) / 0.44);
+		frame.style.backgroundColor = gsap.utils.interpolate(colors[i], colors[i + 1], mix);
+
 		if (!sculpture) return;
-		// A single canvas stays pinned on desktop. In the stacked layout it follows
-		// the nearest visible illustration, leaving a poster behind.
-		let target: HTMLElement | undefined;
-		let idx = active;
-		if (wide && story.getBoundingClientRect().bottom > 0) target = live;
-		else {
-			let nearest = Infinity;
-			for (const [i, node] of art.entries()) {
-				if (wide && i < 4) continue;
-				const r = node.getBoundingClientRect();
-				const distance = Math.abs(r.top + r.height / 2 - innerHeight / 2);
-				if (distance < nearest && r.top < innerHeight && r.bottom > 0) {
-					nearest = distance;
-					idx = i;
-					target = node;
-				}
-			}
-		}
-		if (!target) return;
+		const frameBox = frame.getBoundingClientRect();
+		const contactBox = art[4].getBoundingClientRect();
+		const headerBottom = header.getBoundingClientRect().bottom;
+		const inStory = frameBox.bottom > headerBottom;
+		if (!inStory && contactBox.top >= innerHeight) return;
+		const target = inStory ? live : art[4];
 		if (host !== target) {
 			host?.classList.remove('ready');
 			host = target;
 			sculpture.attach(host);
 			root.classList.toggle('rendering', host === live);
 			host.classList.add('ready');
-			if (host !== live) bounce('entry', 0.8);
 		}
+		// The canvas stays the same size. Only its camera viewport follows the
+		// space between the heading and controls as each chapter takes over.
+		const progress = mix * mix * (3 - 2 * mix);
+		const lerp = (a: number, b: number) => a + (b - a) * progress;
+		const from = stops[i],
+			to = stops[i + 1];
+		const viewTop = lerp(from.top - pan(i), to.top - pan(i + 1));
+		const viewHeight = lerp(from.height, to.height);
+		const exit = clamp((headerBottom - frameBox.top) / (frameBox.height * 0.44));
+		const arrival = clamp((innerHeight - contactBox.top) / Math.max(1, contactBox.height * 0.85));
 		x += (mx - x) * 0.16;
 		y += (my - y) * 0.16;
 		if (Math.abs(mx - x) + Math.abs(my - y) > 0.003) paint();
-		const value = host === live ? motion.p : idx === 4 ? 4 - motion.entry : idx;
 		sculpture.draw({
-			value,
-			idx,
-			mobile: mobile.matches,
-			entry: host === live ? 0 : motion.entry,
+			value: inStory ? position : 4,
+			idx: inStory ? active : 4,
+			viewTop: inStory ? viewTop : 0,
+			viewHeight: inStory ? viewHeight : contactBox.height,
+			fold: inStory ? exit : 1 - arrival,
 			x,
 			y,
 			beat: motion.beat,
@@ -134,46 +133,85 @@ export function createStage(stopAudio: () => void) {
 		});
 		links.forEach((a, i) => a.setAttribute('aria-current', String(index === i)));
 		chapter.textContent = '0' + (index + 1);
-		const parts = scenes[index].querySelectorAll('.txt,.demo,.credits,.actions');
-		gsap.fromTo(
-			parts,
-			{ y: 20, opacity: 0.25 },
-			{ y: 0, opacity: 1, stagger: 0.035, duration: 0.35, ease: 'power3.out', overwrite: true }
-		);
 		if (focusTarget === scenes[index]) {
 			focusTarget.focus({ preventScroll: true });
 			focusTarget = null;
 		}
 	}
+	function pan(i: number) {
+		const stop = stops[i];
+		return Math.min(stop.overflow, Math.max(0, scrollY - stop.start));
+	}
+
 	function sync() {
 		const rect = trace.getBoundingClientRect();
 		trace.style.strokeDashoffset = String(
 			reduced.matches ? 0 : 1 - clamp((innerHeight - rect.top) / (innerHeight * 0.58))
 		);
-		if (wide) {
-			const pos = Math.min(3, Math.max(0, scrollY / (story.offsetHeight / 4)));
-			if (previous !== pos) {
-				const idx = Math.round(pos);
-				activate(idx);
-				clearTimeout(settle);
-				gsap.killTweensOf(motion, 'p');
-				if (previous < 0 || Math.abs(pos - previous) > 1.2) motion.p = pos;
-				else gsap.to(motion, { p: pos, duration: 0.21, ease: 'power2.out', onUpdate: paint });
-				// Finish the shape if scrolling pauses between scenes. Never move the scrollbar.
-				if (Math.abs(idx - pos) > 0.12)
-					settle = window.setTimeout(() => {
-						gsap.to(motion, {
-							p: idx,
-							duration: 0.32,
-							overwrite: 'auto',
-							onUpdate: paint,
-							ease: 'power2.out'
-						});
-					}, 140);
-				previous = pos;
+		if (pinned) {
+			// Use one reversible timeline for the content, palette and geometry.
+			// A pause in the middle of a transition must keep the very same pose.
+			lastScroll = scrollY;
+			position = 0;
+			for (let i = 0; i < stops.length - 1; i++) {
+				const stop = stops[i];
+				position += clamp((lastScroll - stop.start - stop.overflow) / step);
 			}
+			const index = Math.round(position);
+			activate(index);
+			const distance = position - index;
+			const reveal = clamp((Math.abs(distance) - 0.34) / 0.16);
+			scenes[index].style.transform = `translateY(${-pan(index)}px)`;
+			scenes[index].style.setProperty('--shift', `${-Math.sign(distance) * reveal * 18}px`);
+			scenes[index].style.opacity = String(1 - reveal * 0.72);
 		}
 		paint();
+	}
+	function measure() {
+		if (!pinned) return;
+		// Preserve the chapter on rotation, even if the new viewport is much shorter.
+		const previousStep = step;
+		const last = stops[stops.length - 1];
+		const inStory = active >= 0 && lastScroll <= last.start + last.overflow;
+		const index = Math.floor(position);
+		const previous = stops[index];
+		const read = clamp((lastScroll - previous.start) / Math.max(1, previous.overflow));
+		let extra = 0;
+		for (const [i, scene] of scenes.entries()) {
+			const stop = stops[i];
+			stop.overflow = Math.max(0, scene.offsetHeight - frame.clientHeight);
+			stop.top = art[i].offsetTop;
+			stop.height = art[i].clientHeight - parseFloat(getComputedStyle(art[i]).paddingBottom);
+			extra += stop.overflow;
+		}
+		story.style.setProperty('--overflow', extra + 'px');
+		step = (story.offsetHeight - extra) / stops.length;
+		let start = 0;
+		for (const stop of stops) {
+			stop.start = start;
+			start += stop.overflow + step;
+		}
+		if (inStory && previousStep !== step) {
+			const stop = stops[index];
+			const top = stop.start + read * stop.overflow + (position - index) * step;
+			window.scrollTo({ top, behavior: 'instant' });
+		}
+		sync();
+	}
+	function revealFocus(event: FocusEvent) {
+		const target = event.target;
+		if (
+			!pinned ||
+			!(target instanceof HTMLElement) ||
+			!target.matches(':focus-visible') ||
+			!stops[active]?.overflow
+		)
+			return;
+		const bounds = frame.getBoundingClientRect();
+		const control = target.getBoundingClientRect();
+		const offset =
+			Math.max(0, control.bottom - bounds.bottom + 6) + Math.min(0, control.top - bounds.top - 6);
+		if (offset) window.scrollBy({ top: offset, behavior: 'instant' });
 	}
 	function fallback() {
 		root.classList.remove('rendering');
@@ -202,29 +240,26 @@ export function createStage(stopAudio: () => void) {
 			loading = false;
 		}
 	}
-	function layout() {
-		const next = !mobile.matches && innerHeight >= 690 && !reduced.matches;
-		if (wide !== next) {
-			wide = next;
-			root.classList.toggle('wide', wide);
-			clearTimeout(settle);
-			gsap.killTweensOf(motion);
-			active = -1;
-			previous = -1;
-			if (!wide) {
-				scenes.forEach((s) => (s.inert = false));
-				const parts = story.querySelectorAll('.txt,.demo,.credits,.actions');
-				gsap.killTweensOf(parts);
-				gsap.set(parts, { clearProps: 'transform,opacity' });
-				frame.style.removeProperty('background-color');
-			}
-		}
-		sync();
-	}
 	function preferences() {
-		layout();
-		if (reduced.matches) fallback();
-		else void enhance();
+		pinned = !reduced.matches;
+		root.classList.toggle('pinned', pinned);
+		if (pinned) {
+			measure();
+			void enhance();
+		} else {
+			gsap.killTweensOf(motion);
+			for (const scene of scenes) {
+				scene.inert = false;
+				scene.style.removeProperty('transform');
+				scene.style.removeProperty('--shift');
+				scene.style.removeProperty('opacity');
+			}
+			active = -1;
+			frame.style.removeProperty('background-color');
+			story.style.removeProperty('--overflow');
+			fallback();
+			sync();
+		}
 	}
 	function move(e: PointerEvent) {
 		if (
@@ -250,8 +285,8 @@ export function createStage(stopAudio: () => void) {
 		if (!el) return;
 		const i = scenes.indexOf(el);
 		const top =
-			wide && i >= 0
-				? (i * story.offsetHeight) / 4
+			pinned && i >= 0
+				? stops[i].start
 				: el.getBoundingClientRect().top + scrollY - header.offsetHeight;
 		const smooth = animate && !reduced.matches && Math.abs(top - scrollY) < innerHeight * 1.6;
 		focusTarget = null;
@@ -268,7 +303,10 @@ export function createStage(stopAudio: () => void) {
 	const events = new AbortController();
 	const { signal } = events;
 	window.addEventListener('scroll', sync, { passive: true, signal });
-	window.addEventListener('resize', layout, { signal });
+	frame.addEventListener('focusin', revealFocus, { signal });
+	const sizes = new ResizeObserver(measure);
+	for (const node of [frame, ...scenes, ...art]) sizes.observe(node);
+	window.addEventListener('resize', measure, { signal });
 	window.addEventListener('pointermove', move, { passive: true, signal });
 	root.addEventListener('pointerleave', reset, { signal });
 	reduced.addEventListener('change', preferences, { signal });
@@ -306,12 +344,12 @@ export function createStage(stopAudio: () => void) {
 		destroy() {
 			disposed = true;
 			events.abort();
-			clearTimeout(settle);
+			sizes.disconnect();
 			cancelAnimationFrame(raf);
 			gsap.killTweensOf(motion);
-			gsap.killTweensOf(story.querySelectorAll('.txt,.demo,.credits,.actions'));
+
 			fallback();
-			root.classList.remove('wide');
+			root.classList.remove('pinned');
 		}
 	};
 }
