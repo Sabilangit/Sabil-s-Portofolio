@@ -2,8 +2,7 @@
 	import { onMount } from 'svelte';
 	import type { LayoutProps } from './$types';
 	import { asset } from '$app/paths';
-	import { initUi } from '#lib/ui.svelte';
-	import display from '../styles/fonts/inter-tight.woff2?url';
+	import { ui, initUi } from '#lib/ui.svelte';
 	import body from '../styles/fonts/geist.woff2?url';
 	import '../styles/global.css';
 
@@ -15,9 +14,8 @@
 </script>
 
 <svelte:head>
-	<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href={display} />
 	<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href={body} />
-	<meta name="theme-color" content="#f0f1fa" />
+	<meta name="theme-color" content={ui.theme === 'dark' ? '#101119' : '#eff0f7'} />
 	<title>Sabil Ahmad — Web &amp; Android Developer</title>
 	<link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
 	<link rel="canonical" href="https://sabilangit.github.io/Sabil-s-Portofolio/" />

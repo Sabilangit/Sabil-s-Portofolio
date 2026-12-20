@@ -1,15 +1,22 @@
-# Satu Ketukan — Sabil Ahmad
+# Satu Ketukan — Resonansi
 
-The SA–03 console connects three actions that visitors can try. A banknote plays its Indonesian pronunciation, a picture card produces a sentence, and changing a team member recomputes a weighted contribution score. The hero keys and project selector share labels, icons and order.
+The S is a portrait of MUSA’s Rp5.000 recording. Its 60 blue slices open into a waveform, group into six KOMPAK cards, then stack into the three weights from KontribusiQ. The contact section brings the slices together in a ring.
 
-## Maintaining the design
+## Keeping the interactions in sync
 
-- Keep project content and both languages in `src/lib/data.ts`. Preserve each legacy index even when presentation order changes. New links use `#musa`, `#kompak` and `#kontribusiq`. The numeric links `#project-01`, `#project-02` and `#project-03` still resolve to KontribusiQ, MUSA and KOMPAK respectively.
-- Keep the console and demos consistent via `src/lib/showcase.ts`. Each array in `src/lib/peaks.json` contains 240 normalized waveform peaks from the corresponding MUSA recording, in banknote order. Audio only loads on user request. Keep the simulation label and distinguish sample scores from actual project outcomes.
-- Use the local Inter Tight face for names and section titles, Geist for text, Caveat for short gesture hints, and Fredoka inside the children's apps. Font licenses are in `static/fonts`.
-- The main column is 88% wide up to 1320 px. The hero uses 49/51 columns and the reading sections use 40/60. Mobile stacks the content, with a separate score breakdown. Keep the console cable clipped at the viewport edge.
-- Theme and responsive rules live in `src/styles/global.css`. Console and project styles live in the adjacent CSS files. Preserve the warm paper and charcoal color pair, with orange, yellow and charcoal keys. Use native scrolling and keep the reduced-motion path free of decorative transitions.
-- Run `npm run check` and `npm run build`, then test the static site at `/Sabil-s-Portofolio/`. Check both languages and themes at 320, 390, 768, 1024 and 1440 px. Include keyboard focus restoration, browser history, audio failure, and offline-friendly local assets.
+- `src/lib/data.ts` is the bilingual source for the work, personal contributions, links, case studies and toolkit. The project order in `ProjectRail.svelte` matches the three middle poses in `src/lib/webgl/sculpture.ts`. Retain the legacy indices when editing projects.
+- `src/lib/showcase.ts` holds the banknote order, needs and scoring weights. Each row in `peaks.json` contains 240 amplitude peaks. Each slice takes the maximum of four consecutive peaks. Recording playback starts on request and stops when the demo leaves view or a dialog opens.
+- KOMPAK simulates six of the eight app cards. The DOM buttons supply the icon paths and keyboard interaction. The renderer projects their hit targets onto the front faces and keeps the camera still while selecting cards.
+- KontribusiQ uses sample data. The column heights represent fixed weights, 24, 12 and 24 slices. Switching people changes the weighted values in the report. Alya, Dika and Rani should score 94, 80 and 86.
+- `src/lib/stage.ts` coordinates native scrolling and reversible GSAP tweens. In wide view, the sticky stage follows scroll progress and settles at rest without moving the scrollbar. Narrow or short screens stack the scenes. A single canvas moves to the nearest visible artwork. Pointer movement, playback and transitions request frames. The contact ring forms on entry.
+- Reduced motion skips the 3D module and uses the stacked layout. Without WebGL, the images in `static/resonance` and DOM buttons keep every demo usable. The numbering skips scene 2 because its fallback is the six functional HTML buttons.
+- `src/styles/global.css` defines the fluid layout and uses local Geist throughout. The reading surface follows the saved theme. The project backgrounds retain their own palettes.
+
+## Release checks
+
+Run `npm run check` and `npm run build`, then use `npm run preview` at `/Sabil-s-Portofolio/`. Test ID and EN, both themes, touch and keyboard, reduced motion, disabled WebGL, audio failures, and closing a case study with Escape. Verify widths 320, 390, 768, 1024 and 1440 px.
+
+Check the named project anchors, browser history and the legacy links. `#project-01` goes to KontribusiQ, `#project-02` to MUSA and `#project-03` to KOMPAK. `#projects` and `#works` open the first project.
 
 <details>
 <summary>Archived design notes from the previous version</summary>

@@ -1,19 +1,7 @@
-import {
-	Bath,
-	BookOpen,
-	CupSoda,
-	Gamepad2,
-	ShoppingBag,
-	Utensils,
-	Volume2,
-	MessageCircleHeart,
-	ChartNoAxesColumn
-} from '@lucide/svelte';
+import { Bath, BookOpen, CupSoda, Gamepad2, ShoppingBag, Utensils } from '@lucide/svelte';
 import { projects, type Project } from '#lib/data';
 
 export type Scene = Project['showcase']['scene'];
-export type ProjectLink = (event: MouseEvent, scene: Scene) => void;
-export const icons = { musa: Volume2, kompak: MessageCircleHeart, kontribusiq: ChartNoAxesColumn };
 export const bills = [
 	{ amount: 5000, spoken: 'Lima ribu rupiah' },
 	{ amount: 10000, spoken: 'Sepuluh ribu rupiah' },

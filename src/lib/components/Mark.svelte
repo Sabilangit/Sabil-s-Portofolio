@@ -1,8 +1,6 @@
-<svg viewBox="0 0 52 38" class="symbol" aria-hidden="true">
+<svg aria-hidden="true" viewBox="0 0 44 36" fill="currentColor">
 	<path
-		stroke="currentColor"
-		stroke-width="6.7"
-		stroke-linecap="round"
-		d="M5 17v5M15 10v18M25 4v30M35 10v18M45 16v6"
+		d="M1 13h5v12H1zM9 6h5v24H9zM17 0h5v36h-5zM25 8h5v20h-5zM33 13h5v10h-5z"
+		transform="skewX(-9) translate(3 0)"
 	/>
-</svg>
+</svg>Sabil.
