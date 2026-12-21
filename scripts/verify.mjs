@@ -35,6 +35,33 @@ async function check(width, height, reducedMotion) {
     await fits()
     await hit('.dial')
     await wait(() => Math.abs(document.querySelector('#musa').getBoundingClientRect().top) < 3)
+    const covers = await page.locator('.cover').evaluateAll(async (links) => {
+      return Promise.all(
+        links.map(async (link) => {
+          const layers = [...link.querySelectorAll('.project-art img')]
+          await Promise.all(
+            layers.map((img) => {
+              img.loading = 'eager'
+              return img.decode()
+            }),
+          )
+          const title = link.querySelector('.cover-name').getBoundingClientRect()
+          const rect = link.getBoundingClientRect()
+          return {
+            files: layers.map((img) => img.currentSrc.split('/').pop()),
+            overlay: getComputedStyle(link.querySelector('.ink')).visibility,
+            fits: title.left >= rect.left - 8 && title.right <= rect.right + 8,
+          }
+        }),
+      )
+    })
+    assert.equal(covers.length, 3)
+    for (const [i, name] of ['musa', 'kompak', 'kontribusiq'].entries()) {
+      const file = name + (width / height <= 0.9 ? '-sm' : '')
+      assert.deepEqual(covers[i].files, [file + '.webp', file + '-ink.webp'])
+      assert.equal(covers[i].overlay, reducedMotion === 'reduce' ? 'hidden' : 'visible')
+      assert(covers[i].fits, 'Clipped project title: ' + name)
+    }
     await page.focus('.notes button:first-child')
     await page.keyboard.press('ArrowRight')
     await wait(() => document.querySelector('audio')?.src.endsWith('/10000.mp3'))

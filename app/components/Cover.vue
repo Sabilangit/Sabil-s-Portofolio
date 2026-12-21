@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const { project, index } = defineProps<{ project: Project; index: number }>()
 const { lang } = storeToRefs(usePortfolio())
-const media = useMedia()
 const slug = project.showcase.scene
 // Carry the clicked artwork over the page change. Navigation never waits for the image.
 const nuxt = useNuxtApp()
@@ -73,23 +72,15 @@ function expand(event: MouseEvent) {
 </script>
 <template>
   <NuxtLink :to="'/work/' + slug" class="cover" data-action="↗" @click="expand">
-    <picture
-      ><source media="(max-width: 600px)" :srcset="media('art/' + slug + '-sm.webp')" />
-      <img
-        :src="media('art/' + slug + '.webp')"
-        alt=""
-        width="1760"
-        height="1214"
-        :loading="index ? 'lazy' : 'eager'"
-      />
-    </picture>
-    <div class="cover-name" :class="slug">
-      <i>{{ project.name[0] }}</i
-      >{{ project.name.slice(1) }}
-    </div>
-    <div class="cover-meta meta">
-      <span>0{{ index + 1 }} &nbsp; / &nbsp; {{ project.showcase.category[lang] }}</span
-      ><span>{{ project.showcase.role[lang] }} <span class="arrow ne" aria-hidden="true"></span></span>
+    <ProjectArt :scene="slug" :eager="index === 0" />
+    <div class="cover-copy">
+      <div class="cover-name" :class="slug">
+        <i>{{ project.name[0] }}</i>{{ project.name.slice(1) }}
+      </div>
+      <div class="cover-meta meta">
+        <span>0{{ index + 1 }} &nbsp; / &nbsp; {{ project.showcase.category[lang] }}</span
+        ><span>{{ project.showcase.role[lang] }} <span class="arrow ne" aria-hidden="true"></span></span>
+      </div>
     </div>
   </NuxtLink>
 </template>

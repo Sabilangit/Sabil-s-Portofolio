@@ -413,8 +413,8 @@ html:has(dialog[open]) {
   background: var(--white);
 }
 .plate {
-  height: 100svh;
-  min-height: 430px;
+  height: min(100svh, 73vw);
+  min-height: 355px;
   perspective: 115vw;
   padding: 0 var(--edge);
   overflow: clip;
@@ -430,20 +430,35 @@ html:has(dialog[open]) {
   color: white;
   background: #17171a;
 }
-.cover img,
-.cover:after,
-.case-image img {
+.project-art,
+.project-art img,
+.cover:after {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  inset: 0;
-  object-fit: cover;
-  position: absolute;
+}
+.project-art {
   z-index: -2;
+}
+.project-art img {
+  object-fit: cover;
+}
+.project-art .ink {
+  visibility: hidden;
+}
+.cover {
+  container-type: size;
 }
 .cover:after {
   content: '';
   z-index: -1;
-  background: linear-gradient(transparent, #0004 45%, #0004 58%, #0001 75%, #0009);
+  background: linear-gradient(0deg, #050715dc, #050715a6 16%, #05071500 40%);
+}
+.cover-copy {
+  position: absolute;
+  inset-inline: var(--edge);
+  bottom: var(--edge);
 }
 .cover-name,
 .title-row h1,
@@ -467,21 +482,21 @@ html:has(dialog[open]) {
   letter-spacing: -0.08em;
 }
 .cover-name {
+  font-size: min(12cqw, 18cqh);
+  margin: 0 0 1.9cqh -0.035em;
   transition: letter-spacing 0.5s var(--ease);
   white-space: nowrap;
 }
 .cover-name.kontribusiq {
-  font-size: 10vw;
+  font-size: min(10cqw, 16cqh);
 }
 .cover:hover .cover-name {
   letter-spacing: -0.055em;
 }
 .cover-meta {
-  position: absolute;
   display: flex;
   justify-content: space-between;
-  bottom: var(--edge);
-  inset-inline: var(--edge);
+  align-items: end;
   gap: 1.4em;
 }
 .cover-meta span:last-child {
@@ -785,11 +800,14 @@ footer {
   color: white;
 }
 .gallery article {
-  height: 100svh;
+  height: min(100svh, 75vw);
   min-height: 375px;
 }
-.gallery .cover-meta {
+.gallery .cover-copy {
   bottom: calc(var(--edge) + 55px);
+}
+.gallery .cover:after {
+  background: linear-gradient(0deg, #050715ee, #050715a8 21%, #05071500 49%);
 }
 .gallery-nav {
   height: 64px;
@@ -815,7 +833,7 @@ footer {
 }
 .case-image {
   margin-inline: var(--edge);
-  height: 80svh;
+  height: min(80svh, 67vw);
 }
 .showcase {
   width: calc(100% - var(--edge) * 2);
@@ -1048,7 +1066,7 @@ details p,
   .plate {
     padding: 0 10px;
     perspective: 190vw;
-    height: 83svh;
+    height: min(83svh, 82vw);
   }
   .cover-meta {
     display: grid;
@@ -1058,13 +1076,13 @@ details p,
     text-align: left;
   }
   .cover-name {
-    font-size: 17.5vw;
+    font-size: min(17.5vw, 16cqh);
   }
   .cover-name.kompak {
-    font-size: 16vw;
+    font-size: min(16vw, 15cqh);
   }
   .cover-name.kontribusiq {
-    font-size: 12vw;
+    font-size: min(12vw, 15cqh);
   }
   .demo,
   .story,
@@ -1147,7 +1165,7 @@ details p,
     grid-area: 1/2;
   }
   .case-image {
-    height: 63svh;
+    height: min(63svh, 69vw);
   }
   .next {
     padding: 10vw 0;
@@ -1242,9 +1260,30 @@ details p,
   height: 0;
   overflow: hidden;
 }
-.cover picture,
-.case-image picture {
-  display: contents;
+@media (max-aspect-ratio: 9/10) {
+  .project-art[data-scene='musa'] img {
+    object-position: 50% 32%;
+  }
+  .plate {
+    height: min(86svh, 196vw);
+  }
+  .gallery article {
+    height: 100svh;
+  }
+  .case-image {
+    height: 73svh;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .gallery .cover-copy {
+    bottom: 68px;
+  }
+  .cover-meta {
+    display: flex;
+  }
+  .cover-meta span:last-child {
+    text-align: right;
+  }
 }
 @media (scripting: none) {
   .opening {

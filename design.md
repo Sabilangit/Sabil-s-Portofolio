@@ -4,7 +4,15 @@ Beranda dimulai dari tombol audio dan lettering SABIL. Audio MUSA, kartu KOMPAK,
 
 ## Bahasa visual
 
-Ritme tampilan memakai referensi [Clay Boan](https://www.clayboan.com/). Nama besar di depan objek gelap beralih ke karya berwarna, lalu bidang baca yang tenang. Semua huruf pada logotipe SABIL digambar sebagai path SVG. Label, paragraf dan kontrol memakai Geist. Inter Tight mengisi judul besar. Model tombol, sampul uang, tombol kebutuhan dan balok skor dibuat untuk portfolio ini. Teks, gambar produk, suara nominal dan tautan berasal dari proyek Sabil.
+Ritme tampilan memakai referensi [Clay Boan](https://www.clayboan.com/). Nama besar di depan objek gelap beralih ke karya berwarna, lalu bidang baca yang tenang. Semua huruf pada logotipe SABIL digambar sebagai path SVG. Label, paragraf dan kontrol memakai Geist. Inter Tight mengisi judul besar. Model tombol dan tiga sampul dibuat di Blender untuk portfolio ini. Teks, gambar produk, suara nominal dan tautan berasal dari proyek Sabil.
+
+## Sampul Jejak Benda
+
+- MUSA menampilkan pita nominal Rp5.000. Gelombang pada kertas memakai 60 sampel yang sama dengan demo audio.
+- KOMPAK mempertemukan kartu Minum, gelas air dan balon percakapan. Tiga titik muncul saat halaman digulir.
+- KontribusiQ menyandingkan tiga pensil yang meninggalkan jejak dengan satu pensil bersegel. Panjang garis mengilustrasikan perbedaan kontribusi, terpisah dari bobot skor di demo.
+- `ProjectArt.vue` memilih komposisi vertikal saat rasio lebar terhadap tinggi layar paling besar 9/10. Untuk setiap scene di `static/art/`, simpan foto lengkap sebagai `slug.webp` dan `slug-sm.webp`. Pasangkan masing-masing dengan versi transparan bersufiks `-ink` yang hanya menutupi bagian yang akan muncul. Pertahankan sudut kamera dan rasio kedua lapisan. Halaman detail dan mode gerak terbatas menampilkan foto lengkap.
+- Periksa kecocokan lapisan saat menggulir maju, berhenti, mundur dan memutar perangkat. Setelah mengubah sampul, perbarui juga rekaman `static/art/reel.mp4`.
 
 ## Gerakan
 

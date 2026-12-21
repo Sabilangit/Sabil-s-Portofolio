@@ -11,19 +11,7 @@ const media = useMedia()
 useSeoMeta({
   title: project.name,
   description: () => project.description[ui.lang],
-  ogImage: useRuntimeConfig().public.siteUrl + '/' + project.image.src,
-})
-const photo = useTemplateRef('photo')
-useMotion((gsap) => {
-  gsap.fromTo(
-    photo.value,
-    { scale: 1.16 },
-    {
-      scale: 1,
-      ease: 'none',
-      scrollTrigger: { trigger: photo.value, start: 'top 55%', end: 'bottom 30%', scrub: true },
-    },
-  )
+  ogImage: useRuntimeConfig().public.siteUrl + '/art/' + project.showcase.scene + '.webp',
 })
 </script>
 <template>
@@ -34,14 +22,12 @@ useMotion((gsap) => {
       <span>0{{ index + 1 }}</span>
     </section>
     <NuxtLink class="case-image" :to="'#' + project.showcase.scene + '-demo'" data-action="↓">
-      <picture
-        ><source media="(max-width:600px)" :srcset="media('art/' + project.showcase.scene + '-sm.webp')" />
-        <img
-          ref="photo"
-          :src="media('art/' + project.showcase.scene + '.webp')"
-          :alt="tr('Coba demo', 'Try demo') + ' ' + project.name"
-        />
-      </picture>
+      <ProjectArt
+        detail
+        :scene="project.showcase.scene"
+        :alt="tr('Coba demo', 'Try demo') + ' ' + project.name"
+        eager
+      />
     </NuxtLink>
     <div class="story">
       <div class="story-lead">
