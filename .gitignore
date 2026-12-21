@@ -26,3 +26,9 @@ vite.config.ts.timestamp-*
 # Local tooling / verification
 .pixel-perfect/
 .github/skills/
+
+.nuxt
+.data
+legacy/.svelte-kit
+legacy/build
+/dist

@@ -1,4 +1,4 @@
-name: Deploy SvelteKit to GitHub Pages
+name: Deploy Nuxt to GitHub Pages
 
 on:
   push:
@@ -25,17 +25,19 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Typecheck & Svelte check
+      - name: Typecheck
         run: npm run check
 
       - name: Build
-        run: npm run build
+        env:
+          NUXT_APP_BASE_URL: /Sabil-s-Portofolio/
+        run: npm run generate
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -45,7 +47,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build
+          path: .output/public
 
   deploy:
     environment:

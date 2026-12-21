@@ -1,34 +1,36 @@
 {
-	"name": "sabil-portfolio",
-	"version": "0.0.1",
-	"private": true,
-	"type": "module",
-	"imports": {
-		"#lib": "./src/lib/index.js",
-		"#lib/*": "./src/lib/*"
-	},
-	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
-		"preview": "vite preview",
-		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
-	},
-	"devDependencies": {
-		"@sveltejs/adapter-static": "^4.0.1",
-		"@sveltejs/kit": "^3.2.0",
-		"@sveltejs/vite-plugin-svelte": "^7.3.1",
-		"@types/three": "^0.187.0",
-		"svelte": "^5.57.3",
-		"svelte-check": "^4.7.8",
-		"typescript": "^6.0.3",
-		"vite": "^8.3.8"
-	},
-	"dependencies": {
-		"@lucide/svelte": "^1.84.0",
-		"@number-flow/svelte": "^0.4.2",
-		"gsap": "^3.15.1",
-		"three": "^0.187.0"
-	}
+  "name": "sabil-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "check": "nuxt typecheck",
+    "postinstall": "nuxt prepare",
+    "test": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=22.22.3"
+  },
+  "dependencies": {
+    "@lucide/vue": "^1.94.0",
+    "@pinia/nuxt": "^1.0.4",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "nuxt": "^4.7.1",
+    "pinia": "^4.1.1",
+    "three": "^0.188.0",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.4.4"
+  }
 }
