@@ -1,5 +1,6 @@
-import { WebGLRenderer, OrthographicCamera, Scene, Group, Mesh, ShaderMaterial } from 'three'
+import { WebGLRenderer, OrthographicCamera, Scene, TextureLoader, Group, Mesh, ShaderMaterial } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { createDuo } from './duo'
 
 // Softbox reflections in view space, without a full environment-map convolution.
 function brushedMetal(tone: number, blue: boolean) {
@@ -38,7 +39,7 @@ function brushedMetal(tone: number, blue: boolean) {
   })
 }
 
-export function mountObject(host: HTMLElement, url: string, inside = false) {
+export function mountObject(host: HTMLElement, root: string, inside = false) {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
   if (!context) return
@@ -48,33 +49,65 @@ export function mountObject(host: HTMLElement, url: string, inside = false) {
   camera.position.set(0, 7.2, 10)
   camera.lookAt(0, 0, 0)
   const pivot = new Group()
-  scene.add(pivot)
+  scene.add(pivot, camera)
+  const area = host.closest('section')!
+  const stage = inside ? host : host.closest<HTMLElement>('.hero-art')!
+  const dial = host.closest('.dial')
+  let duo: ReturnType<typeof createDuo> | undefined
   let x = 0,
     y = 0,
     scroll = 0,
+    progress = 0,
     frame = 0,
-    visible = false,
-    ready = false,
+    paused = true,
     disposed = false
-  const area = host.closest('section')!
+  let idleTimer = 0
+  let pulseAt = -Infinity
+  let units = 1
   function schedule() {
-    if (visible && ready && !frame && !document.hidden && !disposed) frame = requestAnimationFrame(draw)
+    if (!paused && !frame && !document.hidden && !disposed) frame = requestAnimationFrame(draw)
   }
-  function draw() {
+  function draw(now: number) {
     frame = 0
-    if (!visible || disposed) return
+    if (paused || disposed || document.hidden) return
     const rx = (inside ? 2.88 : 0) + y * 0.26 + scroll * 0.62
     const ry = x * 0.42 - scroll * 0.8
     pivot.rotation.x += (rx - pivot.rotation.x) * 0.125
     pivot.rotation.y += (ry - pivot.rotation.y) * 0.125
+    const moving = Math.abs(rx - pivot.rotation.x) + Math.abs(ry - pivot.rotation.y) > 0.001
+    const pulse = Math.max(0, Math.min(1, (now - pulseAt) / 900))
+    if (duo) {
+      // Project the existing GSAP-transformed link into the full hero canvas.
+      const button = host.getBoundingClientRect()
+      const bounds = stage.getBoundingClientRect()
+      pivot.position
+        .set(0, (bounds.top + bounds.height / 2 - button.top - button.height / 2) * units, 0)
+        .applyQuaternion(camera.quaternion)
+      pivot.scale.setScalar((button.width * units) / 4.9)
+      duo.draw(now / 1000, x, y, progress, pulse)
+    }
     renderer.render(scene, camera)
-    host.classList.add('ready')
-    if (Math.abs(rx - pivot.rotation.x) + Math.abs(ry - pivot.rotation.y) > 0.001) schedule()
+    stage.classList.add('ready')
+    if (moving || pulse < 1) schedule()
+    else if (duo && progress === 0) {
+      // Only the floating stars need new frames while the pointer is still.
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(schedule, 34)
+    }
   }
   function resize() {
-    const size = Math.max(1, Math.round(Math.min(host.clientWidth * devicePixelRatio, 1160)))
-    renderer.setSize(size, size, false)
-    schedule()
+    const w = Math.max(1, stage.clientWidth),
+      h = Math.max(1, stage.clientHeight)
+    units = 4.9 / Math.max(1, host.clientWidth)
+    camera.right = (w * units) / 2
+    camera.left = -camera.right
+    camera.top = (h * units) / 2
+    camera.bottom = -camera.top
+    camera.updateProjectionMatrix()
+    duo?.resize(w * units, h * units)
+    const density = Math.min(devicePixelRatio, 1160 / host.clientWidth, Math.sqrt(2200000 / (w * h)))
+    renderer.setSize(Math.round(w * density), Math.round(h * density), false)
+    update()
   }
   function move(e: PointerEvent) {
     if (e.pointerType === 'touch') return
@@ -86,21 +119,18 @@ export function mountObject(host: HTMLElement, url: string, inside = false) {
     x = y = 0
     schedule()
   }
-  function update() {
-    if (!visible) return
-    const next = Math.max(0, -area.getBoundingClientRect().top / innerHeight)
-    if (!inside && next > 0.53) {
-      cancelAnimationFrame(frame)
-      frame = 0
-      return
-    }
-    scroll = next
+  function pulse() {
+    pulseAt = performance.now()
     schedule()
   }
-  const view = new IntersectionObserver(([entry]) => {
-    visible = !!entry?.isIntersecting
-    update()
-  })
+  function update() {
+    const rect = area.getBoundingClientRect()
+    scroll = Math.max(0, -rect.top / innerHeight)
+    progress = Math.min(1, Math.max(0, -rect.top) / Math.max(1, rect.height - stage.clientHeight) / 0.63)
+    paused = rect.bottom <= 0 || rect.top >= innerHeight || (!inside && progress >= 1)
+    schedule()
+  }
+  const view = new IntersectionObserver(update)
   const resizeObserver = new ResizeObserver(resize)
   function release(model: Group) {
     model.traverse((obj) => {
@@ -112,44 +142,68 @@ export function mountObject(host: HTMLElement, url: string, inside = false) {
   function destroy() {
     if (disposed) return
     disposed = true
+    window.clearTimeout(idleTimer)
     cancelAnimationFrame(frame)
     view.disconnect()
     resizeObserver.disconnect()
     area.removeEventListener('pointermove', move)
     area.removeEventListener('pointerleave', reset)
+    dial?.removeEventListener('pointerenter', pulse)
+    dial?.removeEventListener('focus', pulse)
     document.removeEventListener('visibilitychange', update)
     window.removeEventListener('scroll', update)
     canvas.removeEventListener('webglcontextlost', destroy)
-    host.classList.remove('ready')
+    stage.classList.remove('ready')
     canvas.remove()
     release(pivot)
+    duo?.dispose()
     renderer.dispose()
   }
-  new GLTFLoader().load(
-    url,
-    ({ scene: model }) => {
-      if (disposed) return release(model)
-      model.traverse((mesh) => {
-        if (mesh instanceof Mesh) {
-          const old = mesh.material
-          mesh.material = brushedMetal(Math.sqrt(old.color.r), old.color.b > 0.5 && old.color.r < 0.05)
-          old.dispose()
-        }
-      })
-      pivot.add(model)
-      if (inside) pivot.rotation.x = 2.88
-      host.append(canvas)
-      ready = true
-      resizeObserver.observe(host)
-      view.observe(host)
-      area.addEventListener('pointermove', move)
-      area.addEventListener('pointerleave', reset)
-      window.addEventListener('scroll', update, { passive: true })
-      document.addEventListener('visibilitychange', update)
-      canvas.addEventListener('webglcontextlost', destroy)
-    },
-    undefined,
-    destroy,
-  )
+  const loader = new GLTFLoader()
+  async function load() {
+    const [button, model, studio] = await Promise.allSettled([
+      loader.loadAsync(root + 'button.glb'),
+      inside ? undefined : loader.loadAsync(root + 'duo.glb'),
+      inside ? undefined : new TextureLoader().loadAsync(root + 'studio.webp'),
+    ])
+    if (
+      disposed ||
+      button.status === 'rejected' ||
+      model.status === 'rejected' ||
+      studio.status === 'rejected'
+    ) {
+      if (button.status === 'fulfilled') release(button.value.scene)
+      if (model.status === 'fulfilled' && model.value) release(model.value.scene)
+      if (studio.status === 'fulfilled') studio.value?.dispose()
+      destroy()
+      return
+    }
+    if (model.value && studio.value) {
+      duo = createDuo(model.value.scene, studio.value)
+      camera.add(duo.group)
+    }
+    button.value.scene.traverse((mesh) => {
+      if (mesh instanceof Mesh) {
+        const old = mesh.material
+        mesh.material = brushedMetal(Math.sqrt(old.color.r), old.color.b > 0.5 && old.color.r < 0.05)
+        old.dispose()
+      }
+    })
+    pivot.add(button.value.scene)
+    if (inside) pivot.rotation.x = 2.88
+    stage.append(canvas)
+    resizeObserver.observe(stage)
+    resizeObserver.observe(host)
+    view.observe(host)
+    area.addEventListener('pointermove', move)
+    area.addEventListener('pointerleave', reset)
+    dial?.addEventListener('pointerenter', pulse)
+    dial?.addEventListener('focus', pulse)
+    document.addEventListener('visibilitychange', update)
+    window.addEventListener('scroll', update, { passive: true })
+    canvas.addEventListener('webglcontextlost', destroy)
+    resize()
+  }
+  load().catch(destroy)
   return destroy
 }

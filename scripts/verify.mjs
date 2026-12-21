@@ -33,6 +33,13 @@ async function check(width, height, reducedMotion) {
   try {
     await goto('')
     await fits()
+    // The full hero remains visible without WebGL and with reduced motion.
+    const poster = await page.locator('.duo-poster img').evaluate(async (img) => {
+      await img.decode()
+      return [img.currentSrc.split('/').pop(), getComputedStyle(img).opacity]
+    })
+    assert.deepEqual(poster, [width / height <= 0.8 ? 'duo-sm.webp' : 'duo.webp', '1'])
+    assert.equal(await page.locator('.hero-art canvas').count(), 0)
     await hit('.dial')
     await wait(() => Math.abs(document.querySelector('#musa').getBoundingClientRect().top) < 3)
     const covers = await page.locator('.cover').evaluateAll(async (links) => {

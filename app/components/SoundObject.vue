@@ -10,7 +10,7 @@ useMotion(() => {
     if (!window.WebGL2RenderingContext) return
     try {
       const { mountObject } = await import('../graphics/object')
-      if (!dead) cleanup = mountObject(node, media('art/button.glb'), props.inside)
+      if (!dead) cleanup = mountObject(node, media('art/'), props.inside)
     } catch {
       /* The rendered poster remains usable. */
     }
