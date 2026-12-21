@@ -5,6 +5,7 @@
 	import { uiAudio } from '#lib/audio';
 	import { projects } from '#lib/data';
 	import Mark from './Mark.svelte';
+	import { magnetic } from '#lib/actions/magnetic';
 	let open = $state(false);
 	let sound = $state(uiAudio.enabled);
 	let bar: HTMLElement;
@@ -72,7 +73,7 @@
 		>
 			{#if ui.theme === 'dark'}<Sun />{:else}<Moon />{/if}
 		</button>
-		<a class="pill" href="#contact" onclick={() => (open = false)}>
+		<a class="pill" href="#contact" onclick={() => (open = false)} use:magnetic={{ strength: 6 }}>
 			{t('Contact', 'Kontak')}
 			<ArrowUpRight />
 		</a>

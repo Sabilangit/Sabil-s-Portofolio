@@ -327,6 +327,10 @@ h2 {
 .art {
 	z-index: 2;
 }
+/* Only the hero art takes pointer input (for the tilt); the rest stay pass-through. */
+.art0 {
+	pointer-events: auto;
+}
 .poster {
 	position: absolute;
 	inset: 0;
@@ -1471,6 +1475,141 @@ summary {
 	}
 }
 
+/* ---- Motion layer: tactile interactions (Fase B) ---- */
+:root {
+	--ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--dur-quick: 0.18s;
+	--dur-base: 0.32s;
+	--dur-slow: 0.6s;
+}
+.pill,
+.outline,
+.util button,
+.util a,
+nav a,
+.caselink,
+.cards button,
+details summary {
+	transition:
+		color var(--dur-quick),
+		background var(--dur-quick),
+		transform var(--dur-base) var(--ease-spring),
+		box-shadow var(--dur-base) var(--ease-expo);
+}
+.pill:active,
+.outline:active,
+.util button:active,
+.cards button:active {
+	transform: scale(0.96);
+}
+/* Text stretch on hover: Geist is a variable font (100-900). */
+h1,
+h2,
+.work h2,
+.logo {
+	font-variation-settings: 'wght' 490, 'wdth' 100;
+	transition: font-variation-settings var(--dur-slow) var(--ease-expo);
+}
+@media (hover: hover) {
+	h1:hover,
+	h2:hover {
+		font-variation-settings: 'wght' 620, 'wdth' 94;
+	}
+	.logo:hover {
+		font-variation-settings: 'wght' 800, 'wdth' 96;
+	}
+}
+/* 3D tilt: the action writes --tilt-x/--tilt-y, CSS composes them. */
+.can-tilt {
+	transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+	transform-style: preserve-3d;
+	will-change: transform;
+}
+.can-tilt::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	background: radial-gradient(
+		circle at var(--glint-x, 50%) var(--glint-y, 50%),
+		#ffffff38,
+		transparent 62%
+	);
+	opacity: 0;
+	transition: opacity var(--dur-base);
+}
+.can-tilt[data-tilting]::after {
+	opacity: 1;
+}
+/* Magnetic pull: JS moves the element, CSS only keeps it snappy. */
+.can-magnet {
+	will-change: transform;
+}
+/* Decorative trailing cursor ring (native cursor stays visible). */
+.cursor-dot,
+.cursor-ring {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 999;
+	pointer-events: none;
+	border-radius: 50%;
+	opacity: 0;
+	transition:
+		opacity var(--dur-quick),
+		width var(--dur-base) var(--ease-spring),
+		height var(--dur-base) var(--ease-spring),
+		background var(--dur-quick),
+		border-color var(--dur-quick);
+}
+.cursor-dot {
+	width: 6px;
+	height: 6px;
+	background: var(--ink);
+}
+.cursor-ring {
+	width: 30px;
+	height: 30px;
+	border: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.cursor-dot.visible,
+.cursor-ring.visible {
+	opacity: 1;
+}
+.cursor-ring.action {
+	width: 52px;
+	height: 52px;
+	border-color: transparent;
+	background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.cursor-ring.drag {
+	width: 64px;
+	height: 64px;
+	border-color: color-mix(in srgb, var(--ink) 40%, transparent);
+	background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+/* Film grain, very subtle, purely decorative. */
+.grain {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 998;
+	pointer-events: none;
+	opacity: 0.035;
+	mix-blend-mode: soft-light;
+}
+@media (prefers-reduced-motion: reduce) {
+	.can-tilt,
+	.cursor-dot,
+	.cursor-ring,
+	.grain {
+		display: none;
+	}
+}
+
 @media (max-height: 690px) {
 	.pinned {
 		--rail: 48px;
@@ -1789,5 +1928,103 @@ summary svg {
 		font-size: clamp(10px, 1.66vw, 13px);
 		gap: 1.15em;
 		bottom: 3%;
+	}
+}
+
+/*
+ * Phase A: chapter mask + text reveal.
+ * Both ride on numbers stage.ts already computes (--reveal, --accent), so a
+ * paused scroll keeps the exact same pose. Everything degrades to no effect
+ * when the custom properties are absent (reduced motion, no JS pinning).
+ * The mask is scoped to .revealing only: a permanent mask forces a compositing
+ * layer and blurs text in Safari, and at rest there is nothing to mask.
+ */
+.pinned .frame .scene.revealing > :not(.art) {
+	-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--reveal, 0) * 34%), transparent);
+	mask-image: linear-gradient(to bottom, #000 calc(100% - var(--reveal, 0) * 34%), transparent);
+}
+.pinned .frame .scene.revealing h2 {
+	translate: 0 calc(var(--reveal, 0) * -8px);
+	opacity: calc(1 - var(--reveal, 0) * 0.35);
+}
+.pinned .frame .scene.revealing .work .micro,
+.pinned .frame .scene.revealing .work p {
+	opacity: calc(1 - var(--reveal, 0) * 0.5);
+}
+/* Accent follows the project palette; the theme still owns text colours. */
+.pinned .frame .scene .dash {
+	background: var(--accent, currentColor);
+	transition: background-color var(--dur-slow) var(--ease-expo);
+}
+/* Safari without mask support falls back to a plain fade. */
+@supports not ((mask-image: linear-gradient(#000, transparent)) or (-webkit-mask-image: linear-gradient(#000, transparent))) {
+	.pinned .frame .scene.revealing > :not(.art) {
+		opacity: calc(1 - var(--reveal, 0) * 0.45);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.pinned .frame .scene.revealing > :not(.art) {
+		-webkit-mask-image: none;
+		mask-image: none;
+		opacity: 1;
+	}
+	.pinned .frame .scene h2 {
+		translate: none;
+		opacity: 1;
+	}
+}
+
+/* Phase C: editorial marquee above the footer */
+.marquee {
+	overflow: hidden;
+	display: flex;
+	padding: 0.9rem 0;
+	border-top: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+	mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee .track {
+	display: flex;
+	flex: none;
+	animation: marquee-slide 38s linear infinite;
+}
+.marquee span {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.7rem;
+	padding-right: 0.7rem;
+	white-space: nowrap;
+	font-size: clamp(1.6rem, 5vw, 3.4rem);
+	font-weight: 490;
+	letter-spacing: -0.06em;
+	line-height: 1;
+}
+.marquee:hover .track {
+	animation-play-state: paused;
+}
+@keyframes marquee-slide {
+	to {
+		translate: -50% 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.marquee .track {
+		animation: none;
+	}
+}
+
+/* Phase C: image wipe as a chapter comes into view */
+.work .demo {
+	clip-path: inset(0 100% 0 0);
+	transition: clip-path 0.9s var(--ease-expo);
+}
+.pinned .frame .scene:not([inert]) .demo,
+:not(.pinned) .work .demo {
+	clip-path: inset(0 0 0 0);
+}
+@media (prefers-reduced-motion: reduce) {
+	.work .demo {
+		clip-path: none;
+		transition: none;
 	}
 }

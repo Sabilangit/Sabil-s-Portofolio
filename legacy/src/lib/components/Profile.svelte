@@ -166,6 +166,14 @@
 		<a href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<ArrowUpRight /></a>
 	</div>
 </section>
+<div class="marquee" aria-hidden="true">
+	<div class="track">
+		{#each Array(2) as _, copy (copy)}<span>
+				{t('One Tap', 'Satu ketukan')}<span class="dash"></span>SA–03<span class="dash"></span>
+				{t('Resonance', 'Resonansi')}<span class="dash"></span>Banjarbaru<span class="dash"></span>
+			</span>{/each}
+	</div>
+</div>
 <footer>
 	<a class="logo" href="#top"><Mark /></a><span class="micro">
 		{t('One Tap', 'Satu ketukan')}<span class="dash"></span>SA–03

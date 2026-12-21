@@ -2,16 +2,40 @@
 	import { asset } from '$app/paths';
 	import { ArrowDown, ArrowUpRight, Plus, AudioLines } from '@lucide/svelte';
 	import { ui, t } from '#lib/ui.svelte';
+	import { onMount } from 'svelte';
+	import NumberFlow, { NumberFlowGroup } from '@number-flow/svelte';
 	import { contact, projects } from '#lib/data';
 	import { arrowNavigation, metrics, needs } from '#lib/showcase';
 	import { cardColors } from '#lib/signature';
 	import type { Stage } from '#lib/stage';
+	import { tilt } from '#lib/actions/tilt';
 	import ContributionReport from './ContributionReport.svelte';
 	import Banknotes from './Banknotes.svelte';
-	let { stage, showCase }: { stage: Stage | undefined; showCase: (i: number) => void } = $props();
+	let { stage, showCase }: {
+		stage: Stage | undefined;
+		showCase: (i: number, from?: HTMLElement) => void;
+	} = $props();
 	let bank = $state<Banknotes>();
 	let chosen = $state(-1);
 	let choice = $derived(needs[chosen]);
+	let chapter = $state(1);
+	let mounted = $state(false);
+
+	onMount(() => {
+		mounted = true;
+		const source = document.querySelector('#story .rail .chapter');
+		if (!source) return;
+		const read = () => (chapter = Number(source.textContent) || 1);
+		read();
+		const observer = new MutationObserver(read);
+		observer.observe(source, { childList: true, characterData: true, subtree: true });
+		return () => observer.disconnect();
+	});
+	function openCase(i: number, event: MouseEvent) {
+		const button = event.currentTarget as HTMLElement;
+		showCase(i, button.closest<HTMLElement>('article.work') ?? undefined);
+	}
+
 	export function stop() {
 		bank?.stop();
 	}
@@ -45,7 +69,7 @@
 						)}
 					</p>
 				</div>
-				<div class="art art0">
+				<div class="art art0" use:tilt={{ max: 7 }}>
 					<img class="poster" src={asset('resonance/0.webp')} fetchpriority="high" alt="" />
 					<button class="pulse micro" onclick={() => stage?.pulse()}>
 						<span class="legend">
@@ -108,7 +132,7 @@
 							{/if}
 						{/if}
 					</div>
-					<div class="demo">
+					<div class="demo" use:tilt={{ max: 4 }}>
 						{#if id === 'musa'}
 							<Banknotes bind:this={bank} playback={(i, audio) => stage?.playback(i, audio)} />
 						{:else if id === 'kompak'}
@@ -128,7 +152,11 @@
 					</div>
 					<div class="credits">{p.showcase.role[ui.lang]}</div>
 					<div class="actions">
-						<button class="pill caselink" data-case={i} onclick={() => showCase(i)}>
+						<button
+							class="pill caselink"
+							data-case={i}
+							onclick={(event) => openCase(i, event)}
+						>
 							{t('Case study', 'Studi kasus')}<Plus />
 						</button>
 						<a href={p.source} target="_blank" rel="noopener noreferrer">GitHub<ArrowUpRight /></a>
@@ -141,7 +169,7 @@
 			<div id="live" aria-hidden="true"></div>
 		</div>
 		<div class="rail">
-			<span class="micro"><span class="chapter">01</span><span class="dash"></span>04</span>
+			<span class="micro"><span class="chapter">{mounted ? '' : '01'}</span>{#if mounted}<NumberFlow value={chapter} format={{ minimumIntegerDigits: 2 }} />{/if}<span class="dash"></span>04</span>
 			<nav aria-label={t('Projects', 'Proyek')}>
 				<a href="#top">{t('Intro', 'Pembuka')}</a>
 				{#each projects as p (p.name)}<a href={'#' + p.showcase.scene}>{p.name}</a>{/each}

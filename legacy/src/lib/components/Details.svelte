@@ -5,21 +5,57 @@
 	import { ui, t } from '#lib/ui.svelte';
 	import { tick } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
+	import { gsap } from 'gsap';
+	import { Flip } from 'gsap/Flip';
+	gsap.registerPlugin(Flip);
 	let dialog: HTMLDialogElement;
+	let article: HTMLElement;
 	let index = $state(-1);
 	let preview = $state<HTMLImageElement>();
 	let project = $derived(projects[index]);
-	export function dismiss() {
-		dialog?.close();
+	// The element we flew out of, restored with a reverse Flip on close.
+	let origin: HTMLElement | null = null;
+
+	function flipIn() {
+		if (prefersReducedMotion.current || !article) return;
+		const state = Flip.getState(article);
+		// The dialog is already laid out; Flip animates from the card's rect.
+		if (origin) {
+			const from = origin.getBoundingClientRect();
+			const to = article.getBoundingClientRect();
+			if (to.width && from.width) {
+				gsap.fromTo(
+					article,
+					{
+						x: from.left - to.left,
+						y: from.top - to.top,
+						scaleX: from.width / to.width,
+						scaleY: from.height / to.height,
+						opacity: 0.35,
+						transformOrigin: 'top left'
+					},
+					{ x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1, duration: 0.5, ease: 'expo.out', clearProps: 'transform' }
+				);
+			}
+		}
+		return state;
 	}
-	export async function show(i = -1) {
+
+	export function dismiss() {
+		if (!dialog?.open) return;
+		dialog.close();
+	}
+	export async function show(i = -1, from?: HTMLElement) {
 		const art = document.querySelector('.art' + (i + 1))?.getBoundingClientRect();
 		index = i;
+		origin = from ?? null;
 		await tick();
-		dialog.showModal();
+		if (!dialog.open) dialog.showModal();
 		dialog.scrollTop = 0;
 		if (prefersReducedMotion.current) return;
-		if (i >= 0 && art && preview) {
+		if (origin) {
+			flipIn();
+		} else if (i >= 0 && art && preview) {
 			// Open the product at the centre of the interactive demo. Keep the dialog native
 			// so Escape, focus restoration and keyboard navigation work throughout.
 			const box = dialog.getBoundingClientRect();
@@ -69,7 +105,7 @@
 		</span>
 		<button class="close" aria-label={t('Close', 'Tutup')} onclick={dismiss}><X /></button>
 	</div>
-	<div class="inside">
+	<div class="inside" bind:this={article}>
 		{#if project}
 			{@const study = project.caseStudy}
 			{@const next = projects[(index + 1) % projects.length]}
