@@ -1,77 +1,74 @@
-# Sabil Ahmad — Portofolio
+# Sabil Ahmad — Satu Ketukan
 
-Website portofolio pribadi sebagai full-stack developer dari Banjarbaru, Indonesia. Berisi project, keahlian, dan cara menghubungi saya.
+Portfolio web dan Android dengan versi bahasa Indonesia dan Inggris. Nuxt 4 menghasilkan HTML untuk setiap halaman. Vue 3 dan Pinia menjaga pilihan pengguna saat berganti halaman. Three.js memuat model tombol setelah teks muncul. GSAP mengatur huruf, gelombang, sampul, dan tanda tangan. Lenis hanya aktif untuk pointer presisi ketika pengguna mengizinkan animasi.
 
-🔗 **Live:** [sabilangit.github.io/Sabil-s-Portofolio](https://sabilangit.github.io/Sabil-s-Portofolio/)
+## Menjalankan situs
 
----
+Gunakan Node 24.15 atau lebih baru dalam seri 24, sesuai workflow GitHub Actions.
 
-## Tentang
-
-Saya Sabil, mahasiswa Teknologi Informasi dari UIN Antasari Banjarmasin yang mengerjakan aplikasi mobile dan web. Website ini adalah tempat saya menampilkan karya dan proses belajar saya.
-
-## Project yang Ditampilkan
-
-| Project | Jenis | Deskripsi |
-| --- | --- | --- |
-| [MUSA](https://github.com/Sabilangit/MUSA) | Aplikasi mobile (Flutter) | Aplikasi mobile yang dibuat untuk sebuah kelompok mahasiswa di Banjarbaru. |
-| [KOMPAK](https://github.com/Sabilangit/Kompak) | Aplikasi mobile | Aplikasi mobile yang dibuat untuk kelompok mahasiswa yang sama. |
-| [KontribusiQ](https://github.com/Sabilangit/KontribusiQ) | Web app | Aplikasi manajemen tugas kelompok yang membantu mencegah free-rider. *(masih dalam pengembangan)* |
-
-## Tech Stack
-
-- **Framework:** [SvelteKit](https://svelte.dev/docs/kit) (Svelte)
-- **Bahasa:** TypeScript
-- **Build tool:** [Vite](https://vite.dev/)
-- **Deploy:** GitHub Pages (via GitHub Actions)
-
-## Menjalankan Secara Lokal
-
-Pastikan Node.js sudah terpasang.
-
-```bash
-# clone repo
-git clone https://github.com/Sabilangit/Sabil-s-Portofolio.git
-cd Sabil-s-Portofolio
-
-# install dependensi
-npm install
-
-# jalankan development server
+```sh
+npm ci
 npm run dev
-
-# atau langsung buka di browser
-npm run dev -- --open
 ```
 
-## Build
+Periksa tipe dan buat situs statis untuk root domain.
 
-```bash
-# build versi production
-npm run build
-
-# preview hasil build
+```sh
+npm run check
+npm run generate
 npm run preview
 ```
 
-## Struktur Folder
+`npm run build` menghasilkan server Nitro untuk lingkungan SSR. Untuk hosting statis, gunakan hasil `npm run generate` di `.output/public`. Semua opsi layanan di bawah bersifat opsional.
 
+## Peta konten
+
+| URL | Isi |
+| --- | --- |
+| `/` | Pembuka 3D, tiga karya, demo, showreel dan kontak |
+| `/work` | Galeri layar penuh dan indeks |
+| `/work/musa` | Demo audio tiga pecahan dan studi kasus MUSA |
+| `/work/kompak` | Simulasi enam kartu kebutuhan dan studi kasus KOMPAK |
+| `/work/kontribusiq` | Tiga contoh perhitungan bobot kontribusi dan studi kasus web |
+| `/about` | Profil, proses, toolkit dan tautan karya |
+| `/lab` | Tiga eksperimen visual yang dapat dicoba |
+
+Edit profil dan proyek di `app/utils/data.ts`. `app/utils/showcase.ts` menyimpan nominal, kebutuhan dan bobot. `app/utils/signature.ts` mengolah rekaman dan pilihan demo menjadi 60 bilah di bagian kontak. `static/projects` menyimpan materi proyek asli. `static/art` memuat model GLB, render WebP dan showreel lokal.
+
+Tautan lama di beranda tetap dipetakan. `#project-01` membuka KontribusiQ, `#project-02` membuka MUSA, `#project-03` membuka KOMPAK. `#works` dan `#projects` membuka karya pertama.
+
+## Konfigurasi saat build
+
+| Variabel | Fungsi |
+| --- | --- |
+| `NUXT_APP_BASE_URL` | Jalur aplikasi dengan garis miring di awal dan akhir. Default `/`. |
+| `NUXT_PUBLIC_SITE_URL` | URL lengkap situs produksi termasuk jalur, tanpa garis miring terakhir. Digunakan untuk canonical, Open Graph, robots dan sitemap. Default memakai domain produksi Vercel jika tersedia, lalu alamat GitHub Pages. |
+| `STORYBLOK_TOKEN` | Token baca dari ruang Storyblok milik Sabil. Hanya digunakan saat konfigurasi build. |
+| `NUXT_PUBLIC_VIMEO_ID` | ID numerik video Vimeo publik yang boleh disematkan. Tanpa ID, player memuat `static/art/reel.mp4` setelah tombol ditekan. |
+
+Untuk Storyblok, gunakan entri terbit dengan slug `portfolio` di CDN Eropa. Isi kolom teks `musa_id`, `musa_en`, `kompak_id`, `kompak_en`, `kontribusiq_id`, `kontribusiq_en`. Build mengambil pasangan deskripsi demo yang lengkap. Kolom tidak lengkap atau jaringan gagal memakai data lokal. Perubahan CMS memerlukan build ulang. Simpan token di pengaturan build atau `.env` yang diabaikan Git.
+
+## Hosting
+
+Workflow `.github/workflows/deploy.yml` membangun situs statis untuk `/Sabil-s-Portofolio/` saat ada push ke `main` atau ketika dijalankan manual. `vercel.json` menyediakan konfigurasi build untuk root domain. Atur `NUXT_PUBLIC_SITE_URL` jika memakai domain sendiri. Untuk mencoba jalur lama secara lokal di shell POSIX, jalankan perintah berikut.
+
+```sh
+NUXT_APP_BASE_URL=/Sabil-s-Portofolio/ npm run generate
 ```
-.
-├── .github/workflows   # workflow deploy GitHub Pages
-├── .vscode             # pengaturan editor
-├── src                 # source code (komponen & halaman)
-├── static              # aset statis (gambar, ikon, dll.)
-├── vite.config.ts
-└── package.json
+
+Sajikan isi `.output/public` di jalur tersebut. Setiap halaman memiliki berkas `index.html` sendiri.
+
+## Pengujian
+
+Jalankan situs atau preview terlebih dahulu. Gunakan Chromium bawaan Playwright atau tentukan lokasi Chrome lewat `CHROMIUM`.
+
+```sh
+npx playwright install chromium
+PORTFOLIO_URL=http://localhost:3000/ npm test
 ```
 
-## Kontak
+`npm test` menguji alur tanpa WebGL di desktop, layar sentuh, dan mode gerak terbatas. Untuk ukuran tertentu, gunakan misalnya `npm test -- 768x1024 320x568r`. Akhiran `r` mengaktifkan reduced motion. Periksa gerak WebGL secara terpisah seperti dijelaskan di [design.md](design.md).
 
-- 📧 Email: [sabilahmaddd@gmail.com](mailto:sabilahmaddd@gmail.com)
-- 💼 LinkedIn: [linkedin.com/in/sabil-ahmad-9a8113451](https://linkedin.com/in/sabil-ahmad-9a8113451)
-- 🐙 GitHub: [@Sabilangit](https://github.com/Sabilangit)
+## Versi sebelumnya
 
----
-
-© 2026 Sabil Ahmad
+`legacy/` menyimpan proyek SvelteKit sebelum migrasi beserta catatan desain dan lockfile-nya. Aset publik berasal dari `../static`. Jalankan `npm ci` dan `npm run dev` dari dalam `legacy/` untuk membandingkan. Folder ini tidak dipakai dalam build Nuxt.
