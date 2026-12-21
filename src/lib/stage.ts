@@ -1,9 +1,11 @@
 import { gsap } from 'gsap';
 import { projectForHash } from './showcase';
+import { projects } from './data';
 import type { Lang } from './ui.svelte';
 import type { createSculpture } from './webgl/sculpture';
 
 const colors = ['#0b0e18', '#1635ce', '#ffb4ce', '#161a25'];
+const accents = ['#92aeff', '#92aeff', '#ffa8c6', '#7fd8e0'];
 const aliases: Record<string, string> = {
 	projects: 'musa',
 	works: 'musa',
@@ -52,6 +54,26 @@ export function createStage(stopAudio: () => void) {
 		mx = 0,
 		my = 0;
 	let focusTarget: HTMLElement | null = null;
+	let velocity = 0;
+	let lastHeading: HTMLElement | null = null;
+	let idle = 0;
+
+/**
+ * Frame tint and accent for the current theme. Only the story frame and small
+ * accents are graded; the page background and text colours stay with the theme,
+ * so contrast and the theme toggle keep working.
+ */
+function palette() {
+	const dark = document.documentElement.dataset.theme === 'dark';
+	const pick = (i: number) => {
+		const p = projects[i - 1]?.showcase.palette;
+		return {
+			frame: p ? p[dark ? 'dark' : 'light'].frame : colors[i],
+			accent: p ? p[dark ? 'dark' : 'light'].accent : accents[i]
+		};
+	};
+	return pick;
+}
 
 	function paint() {
 		if (!disposed && !raf) raf = requestAnimationFrame(render);
@@ -77,7 +99,20 @@ export function createStage(stopAudio: () => void) {
 		const i = Math.min(2, Math.floor(position));
 		const fraction = position - i;
 		const mix = clamp((fraction - 0.28) / 0.44);
-		frame.style.backgroundColor = gsap.utils.interpolate(colors[i], colors[i + 1], mix);
+		const tone = palette();
+		const tintA = tone(i),
+			tintB = tone(i + 1);
+		frame.style.backgroundColor = gsap.utils.interpolate(tintA.frame, tintB.frame, mix);
+		frame.style.setProperty('--accent', gsap.utils.interpolate(tintA.accent, tintB.accent, mix));
+		// Title skew follows scroll velocity, then settles back to upright.
+		const skew = Math.max(-4, Math.min(4, velocity * 0.06));
+		velocity *= 0.82;
+		const heading = scenes[Math.round(position)]?.querySelector('h2');
+		if (heading !== lastHeading) {
+			if (lastHeading) lastHeading.style.transform = '';
+			lastHeading = heading;
+		}
+		if (heading) heading.style.transform = Math.abs(skew) > 0.05 ? `skewY(${skew.toFixed(2)}deg)` : '';
 
 		if (!sculpture) return;
 		const frameBox = frame.getBoundingClientRect();
@@ -151,6 +186,7 @@ export function createStage(stopAudio: () => void) {
 		if (pinned) {
 			// Use one reversible timeline for the content, palette and geometry.
 			// A pause in the middle of a transition must keep the very same pose.
+			velocity = scrollY - lastScroll;
 			lastScroll = scrollY;
 			position = 0;
 			for (let i = 0; i < stops.length - 1; i++) {
@@ -163,7 +199,18 @@ export function createStage(stopAudio: () => void) {
 			const reveal = clamp((Math.abs(distance) - 0.34) / 0.16);
 			scenes[index].style.transform = `translateY(${-pan(index)}px)`;
 			scenes[index].style.setProperty('--shift', `${-Math.sign(distance) * reveal * 18}px`);
+			scenes[index].style.setProperty('--reveal', String(reveal));
+			scenes[index].classList.toggle('revealing', reveal > 0.001);
 			scenes[index].style.opacity = String(1 - reveal * 0.72);
+			// Mask and skew are motion cues: once scrolling settles, drop them so
+			// a reader who stops mid-transition still gets crisp, upright text.
+			clearTimeout(idle);
+			idle = window.setTimeout(() => {
+				for (const scene of scenes) scene.classList.remove('revealing');
+				if (lastHeading) lastHeading.style.transform = '';
+				velocity = 0;
+				lastHeading = null;
+			}, 140);
 		}
 		paint();
 	}
@@ -252,6 +299,8 @@ export function createStage(stopAudio: () => void) {
 				scene.inert = false;
 				scene.style.removeProperty('transform');
 				scene.style.removeProperty('--shift');
+				scene.style.removeProperty('--reveal');
+				scene.classList.remove('revealing');
 				scene.style.removeProperty('opacity');
 			}
 			active = -1;
@@ -310,6 +359,11 @@ export function createStage(stopAudio: () => void) {
 	window.addEventListener('pointermove', move, { passive: true, signal });
 	root.addEventListener('pointerleave', reset, { signal });
 	reduced.addEventListener('change', preferences, { signal });
+	// The palette is read per frame, so a theme switch only needs a repaint.
+	new MutationObserver(() => paint()).observe(document.documentElement, {
+		attributes: true,
+		attributeFilter: ['data-theme']
+	});
 	return {
 		navigate,
 		language(next: Lang) {

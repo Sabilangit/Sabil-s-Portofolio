@@ -5,25 +5,52 @@
 	import { ui, t } from '#lib/ui.svelte';
 	import { tick } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
+	import { gsap } from 'gsap';
+	import { Flip } from 'gsap/Flip';
+	gsap.registerPlugin(Flip);
 	let dialog: HTMLDialogElement;
+	let article: HTMLElement;
 	let index = $state(-1);
 	let project = $derived(projects[index]);
-	export function dismiss() {
-		dialog?.close();
+	// The element we flew out of, restored with a reverse Flip on close.
+	let origin: HTMLElement | null = null;
+
+	function flipIn() {
+		if (prefersReducedMotion.current || !article) return;
+		const state = Flip.getState(article);
+		// The dialog is already laid out; Flip animates from the card's rect.
+		if (origin) {
+			const from = origin.getBoundingClientRect();
+			const to = article.getBoundingClientRect();
+			if (to.width && from.width) {
+				gsap.fromTo(
+					article,
+					{
+						x: from.left - to.left,
+						y: from.top - to.top,
+						scaleX: from.width / to.width,
+						scaleY: from.height / to.height,
+						opacity: 0.35,
+						transformOrigin: 'top left'
+					},
+					{ x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1, duration: 0.5, ease: 'expo.out', clearProps: 'transform' }
+				);
+			}
+		}
+		return state;
 	}
-	export async function show(i = -1) {
+
+	export function dismiss() {
+		if (!dialog?.open) return;
+		dialog.close();
+	}
+	export async function show(i = -1, from?: HTMLElement) {
 		index = i;
+		origin = from ?? null;
 		await tick();
-		dialog.showModal();
+		if (!dialog.open) dialog.showModal();
 		dialog.scrollTop = 0;
-		if (!prefersReducedMotion.current)
-			dialog.animate(
-				[
-					{ translate: '56px 0', opacity: 0.4 },
-					{ translate: '0 0', opacity: 1 }
-				],
-				{ duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }
-			);
+		flipIn();
 	}
 </script>
 
@@ -42,7 +69,7 @@
 		</span>
 		<button class="close" aria-label={t('Close', 'Tutup')} onclick={dismiss}><X /></button>
 	</div>
-	<div class="inside">
+	<div class="inside" bind:this={article}>
 		{#if project}
 			{@const study = project.caseStudy}
 			{@const next = projects[(index + 1) % projects.length]}

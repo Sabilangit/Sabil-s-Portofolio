@@ -3,6 +3,8 @@
 	import type { LayoutProps } from './$types';
 	import { asset } from '$app/paths';
 	import { ui, initUi } from '#lib/ui.svelte';
+	import Cursor from '#lib/components/Cursor.svelte';
+	import Grain from '#lib/components/Grain.svelte';
 	import body from '../styles/fonts/geist.woff2?url';
 	import '../styles/global.css';
 
@@ -45,3 +47,5 @@
 </svelte:head>
 
 {@render children()}
+<Cursor />
+<Grain />

@@ -14,9 +14,43 @@
 	let stage = $state.raw<Stage>();
 	$effect(() => stage?.language(ui.lang));
 
-	function show(index = -1) {
+	// Overlay state is mirrored in the URL hash so back/dismiss/deep links agree.
+	// (history.state alone is unsafe: SvelteKit rewrites it with its own metadata.)
+	let openCase = $state<number | null>(null);
+
+	function caseFromHash(): number | null {
+		const hash = location.hash;
+		if (/^#case-\d$/.test(hash)) return Number(hash.slice(-1));
+		if (hash === '#process') return -1;
+		return null;
+	}
+
+	function show(index = -1, from?: HTMLElement) {
 		rail.stop();
-		void details.show(index);
+		const hash = index < 0 ? '#process' : '#case-' + index;
+		if (location.hash !== hash) history.pushState({ caseStudy: index }, '', hash);
+		openCase = index;
+		void details.show(index, from);
+	}
+	function closeCase() {
+		if (openCase === null) return;
+		details.dismiss();
+		openCase = null;
+		history.back();
+	}
+	function syncCase() {
+		const wanted = caseFromHash();
+		if (wanted !== null) {
+			openCase = wanted;
+			void details.show(wanted);
+		} else {
+			openCase = null;
+			details.dismiss();
+		}
+	}
+	function initialCase() {
+		const deep = caseFromHash();
+		return deep === null ? undefined : deep;
 	}
 	function follow(event: MouseEvent) {
 		if (event.button !== 0 || event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) return;
@@ -33,15 +67,33 @@
 		stage?.navigate(hash, true);
 	}
 	function restore() {
-		details.dismiss();
+		const wanted = caseFromHash();
+		if (wanted !== null) {
+			syncCase();
+			return;
+		}
+		if (openCase !== null) {
+			openCase = null;
+			details.dismiss();
+		}
 		stage?.navigate(location.hash, false);
 	}
 	onMount(() => {
 		const controller = createStage(() => rail.stop());
 		stage = controller;
-		if (location.hash) void tick().then(() => stage?.navigate(location.hash, false));
+		const deep = initialCase();
+		if (deep !== undefined) {
+			openCase = deep;
+			history.replaceState({ caseStudy: deep }, '', location.hash);
+			void details.show(deep);
+		} else if (location.hash) void tick().then(() => stage?.navigate(location.hash, false));
+		const closed = () => {
+			if (openCase !== null) closeCase();
+		};
+		document.addEventListener('close', closed, true);
 		document.addEventListener('click', follow, true);
 		return () => {
+			document.removeEventListener('close', closed, true);
 			document.removeEventListener('click', follow, true);
 			controller.destroy();
 			stage = undefined;

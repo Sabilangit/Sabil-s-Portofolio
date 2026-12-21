@@ -26,6 +26,15 @@ export type Project = {
 		description: L;
 		role: L;
 		technologies: string[];
+		/**
+		 * Story frame tint and its accent per theme. `frame` is the chapter
+		 * background, `accent` the project colour used on small details.
+		 * The page background stays with the theme.
+		 */
+		palette?: {
+			light: { frame: string; accent: string };
+			dark: { frame: string; accent: string };
+		};
 	};
 	status: 'Shipped' | 'In progress';
 	kind: L;
@@ -45,6 +54,10 @@ export const projects: Project[] = [
 		name: 'MUSA',
 		showcase: {
 			scene: 'musa',
+			palette: {
+				light: { frame: '#101a3d', accent: '#2040e5' },
+				dark: { frame: '#0b0e18', accent: '#92aeff' }
+			},
 			category: { en: 'Education', id: 'Edukasi' },
 			description: {
 				en: 'Children learn to recognize Rupiah through pictures and sound. Tap a banknote to hear its value in Indonesian.',
@@ -108,6 +121,12 @@ export const projects: Project[] = [
 		name: 'KOMPAK',
 		showcase: {
 			scene: 'kompak',
+			// KOMPAK is a light card with dark text in both themes (#28131e),
+			// so its frame must stay light or the text disappears.
+			palette: {
+				light: { frame: '#ffb1cc', accent: '#d82b6e' },
+				dark: { frame: '#f7c2d6', accent: '#c2104f' }
+			},
 			category: { en: 'Communication', id: 'Komunikasi' },
 			description: {
 				en: 'Children can express everyday needs with picture cards and a parent’s recorded voice, even offline.',
@@ -177,6 +196,10 @@ export const projects: Project[] = [
 		name: 'KontribusiQ',
 		showcase: {
 			scene: 'kontribusiq',
+			palette: {
+				light: { frame: '#0d2430', accent: '#0f7f8c' },
+				dark: { frame: '#0b161a', accent: '#7fd8e0' }
+			},
 			category: { en: 'Collaboration', id: 'Kolaborasi' },
 			description: {
 				en: 'How much did each teammate contribute? Pick a name to see their task scores, timeliness and peer reviews.',
