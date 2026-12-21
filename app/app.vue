@@ -19,12 +19,13 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
 })
 const pointer = useTemplateRef('pointer')
+const pointerAction = ref('')
 function point(event: PointerEvent) {
   const el = pointer.value!
   const action = (event.target as Element).closest<HTMLElement>('[data-action]')?.dataset.action
   el.hidden = !action || event.pointerType !== 'mouse'
   if (!el.hidden) {
-    el.textContent = action!
+    pointerAction.value = action!
     el.style.translate = event.clientX + 'px ' + event.clientY + 'px'
   }
 }
@@ -67,5 +68,8 @@ watch(
   <a class="skip" href="#content">{{ ui.tr('Ke konten', 'Skip to content') }}</a>
   <SiteHeader />
   <NuxtPage />
-  <div ref="pointer" hidden class="follow" aria-hidden="true"></div>
+  <div ref="pointer" hidden class="follow" aria-hidden="true">
+    <span v-if="pointerAction === '↘'" class="arrow se"></span>
+    <template v-else>{{ pointerAction }}</template>
+  </div>
 </template>

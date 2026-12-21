@@ -6,6 +6,13 @@ Beranda dimulai dari tombol audio dan lettering SABIL. Audio MUSA, kartu KOMPAK,
 
 Ritme tampilan memakai referensi [Clay Boan](https://www.clayboan.com/). Nama besar di depan objek gelap beralih ke karya berwarna, lalu bidang baca yang tenang. Semua huruf pada logotipe SABIL digambar sebagai path SVG. Label, paragraf dan kontrol memakai Geist. Inter Tight mengisi judul besar. Model tombol dan tiga sampul dibuat di Blender untuk portfolio ini. Teks, gambar produk, suara nominal dan tautan berasal dari proyek Sabil.
 
+## Hero Gelombang dan Bintang
+
+- Tombol audio dan lettering SABIL tetap menjadi pusat komposisi. Di belakang tombol, dua jalur masing-masing berisi 48 bilah. Bentuk bintang mengikuti simbol ✦ pada logo SA. Komposisi vertikal memakai tiga bintang, komposisi lebar memakai empat.
+- `static/art/duo.glb` berisi mesh Blender `Fin` dan `Star`. Pertahankan sumbu Z ke atas saat ekspor. `duo.ts` memakai instancing dan tiga sampel material dari `studio.webp` (krom, biru, jingga). Tombol dan dekorasi berbagi satu kanvas. Halaman Tentang hanya memakai tombol.
+- Hover atau fokus pada tombol memicu riak dari luar ke pusat. Scroll memutar bilah berurutan dan menggeser bintang ke luar. Saat kembali ke atas, bintang melayang pelan. Render berhenti ketika hero tidak terlihat.
+- Sebelum model siap, saat WebGL gagal, atau saat gerak dibatasi, tampilkan `duo.webp` dan `button.webp`. Untuk layar dengan rasio lebar terhadap tinggi hingga 4/5, gunakan `duo-sm.webp`. Periksa ambang yang sama di `Opening.vue` dan `duo.ts` saat mengubah tata letak.
+
 ## Sampul Jejak Benda
 
 - MUSA menampilkan pita nominal Rp5.000. Gelombang pada kertas memakai 60 sampel yang sama dengan demo audio.
@@ -17,7 +24,7 @@ Ritme tampilan memakai referensi [Clay Boan](https://www.clayboan.com/). Nama be
 ## Gerakan
 
 - `Opening.vue` menyelaraskan 60 bilah dengan posisi scroll. Jarak antarbilah tetap saat busur membuka. Gerakan harus berhenti ketika scroll berhenti dan bisa dibalik.
-- `SoundObject.vue` menampilkan gambar WebP dahulu. Modul Three.js dan GLB dimuat terpisah. Render berhenti saat objek diam atau tidak terlihat. Jangan membuat ulang renderer ketika bahasa berubah.
+- `SoundObject.vue` menampilkan gambar WebP dahulu. Modul Three.js dan GLB dimuat terpisah. Pada halaman Tentang, render berhenti saat objek diam atau tidak terlihat. Jangan membuat ulang renderer ketika bahasa berubah.
 - `Cover.vue` memperbesar gambar saat masuk ke studi kasus. Tautan proyek tetap dapat diakses lewat keyboard. Detail dan beranda memakai komponen `Demo.vue` yang sama.
 - Pemutar MUSA menentukan sumber audio saat pengguna mengetuk. Jangan menulis ke atribut sumber yang sama lewat binding reaktif. Ini bisa membatalkan pemutaran pertama. Hentikan audio saat pengguna meninggalkan demo.
 - Kontak menggabungkan nominal, warna kartu, dan nilai contoh. Kembali dari detail memulihkan posisi dan pilihan selama sesi aplikasi.

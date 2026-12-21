@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const media = useMedia()
 const ui = usePortfolio()
 const { tr } = ui
 const hero = useTemplateRef('hero')
@@ -39,7 +40,8 @@ useMotion((gsap) => {
   tl.to(el.querySelectorAll('.intro-caption,.hero-foot'), { opacity: 0, duration: 0.23 }, 0)
     .to(title, { yPercent: -120, scale: 1.22, opacity: 0, duration: 0.44 }, 0)
     .to(body, { scale: 0.56, yPercent: -54, duration: 0.61 }, 0)
-    .to(body, { opacity: 0, duration: 0.34 }, 0.29)
+    .to(el.querySelector('.duo-poster'), { scale: 1.22, opacity: 0, duration: 0.34 }, 0.1)
+    .to(el.querySelector('.hero-art'), { opacity: 0, duration: 0.34 }, 0.29)
     .fromTo(ring, { opacity: 0 }, { opacity: 1, duration: 0.22 }, 0.27)
     .to(el.querySelector('.hero-frame'), { backgroundColor: '#f7f7f5', duration: 0.42 }, 0.51)
     .to(
@@ -63,9 +65,15 @@ useMotion((gsap) => {
 <template>
   <section ref="hero" class="opening" id="top">
     <div class="hero-frame">
-      <NuxtLink to="#musa" class="dial" :aria-label="tr('Lihat karya', 'Explore work')" data-action="↘">
-        <SoundObject />
-      </NuxtLink>
+      <div class="hero-art">
+        <picture class="duo-poster" aria-hidden="true">
+          <source media="(max-aspect-ratio: 4/5)" :srcset="media('art/duo-sm.webp')" />
+          <img :src="media('art/duo.webp')" alt="" width="1536" height="960" />
+        </picture>
+        <NuxtLink to="#musa" class="dial" :aria-label="tr('Lihat karya', 'Explore work')" data-action="↘">
+          <SoundObject />
+        </NuxtLink>
+      </div>
       <h1 class="nameplate"><span class="sr">Sabil Ahmad</span><Lettering /></h1>
       <div class="intro-caption meta">
         Sabil Ahmad &nbsp; / &nbsp; Software Developer
