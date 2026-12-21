@@ -16,19 +16,6 @@ onMounted(() => {
   gallery.value!.querySelectorAll('article').forEach((item) => observer.observe(item))
 })
 onBeforeUnmount(() => observer?.disconnect())
-useMotion((gsap) => {
-  for (const article of gallery.value!.querySelectorAll('article')) {
-    gsap.fromTo(
-      article.querySelector('img'),
-      { scale: 1.26, yPercent: -8 },
-      {
-        yPercent: 8,
-        ease: 'none',
-        scrollTrigger: { trigger: article, start: 'top bottom', end: 'bottom top', scrub: true },
-      },
-    )
-  }
-})
 </script>
 <template>
   <main id="content">

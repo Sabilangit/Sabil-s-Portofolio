@@ -17,15 +17,6 @@ useMotion((gsap) => {
         scrollTrigger: { trigger, start: 'top bottom', end: 'top 9%', scrub: true },
       },
     )
-    gsap.fromTo(
-      cover.querySelector('img'),
-      { yPercent: -6, scale: 1.18 },
-      {
-        yPercent: 6,
-        ease: 'none',
-        scrollTrigger: { trigger, start: 'top bottom', end: 'bottom top', scrub: true },
-      },
-    )
     gsap.from(cover.querySelector('.cover-name'), {
       clipPath: 'inset(0 0 100% 0)',
       y: 48,
