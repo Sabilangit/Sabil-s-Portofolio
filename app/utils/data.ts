@@ -370,6 +370,8 @@ export const processSteps = [
 
 export const contact = {
   email: 'sabilahmaddd@gmail.com',
+  whatsapp: 'https://wa.me/6285137010239',
+  instagram: 'https://www.instagram.com/sabilangit/',
   github: 'https://github.com/Sabilangit',
   linkedin: 'https://www.linkedin.com/in/sabil-ahmad-9a8113451',
 }

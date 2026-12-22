@@ -800,6 +800,14 @@ footer {
   gap: 0.2em;
   position: relative;
 }
+.contact-links {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 0;
+}
+.contact-links a {
+  white-space: nowrap;
+}
 .reach button {
   width: 44px;
 }
@@ -1153,6 +1161,9 @@ details p,
   .reach {
     flex-direction: column;
     gap: 0;
+  }
+  .contact-links {
+    justify-content: center;
   }
   .connection {
     min-height: 56svh;
