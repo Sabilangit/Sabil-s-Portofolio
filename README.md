@@ -42,7 +42,7 @@ Tautan lama di beranda tetap dipetakan. `#project-01` membuka KontribusiQ, `#pro
 | Variabel | Fungsi |
 | --- | --- |
 | `NUXT_APP_BASE_URL` | Jalur aplikasi dengan garis miring di awal dan akhir. Default `/`. |
-| `NUXT_PUBLIC_SITE_URL` | URL lengkap situs produksi termasuk jalur, tanpa garis miring terakhir. Digunakan untuk canonical, Open Graph, robots dan sitemap. Default memakai domain produksi Vercel jika tersedia, lalu alamat GitHub Pages. |
+| `NUXT_PUBLIC_SITE_URL` | URL lengkap situs produksi termasuk jalur, tanpa garis miring terakhir. Digunakan untuk canonical, Open Graph, robots dan sitemap. Default memakai domain produksi Vercel jika tersedia, lalu `https://sabilahmad.my.id`. |
 | `STORYBLOK_TOKEN` | Token baca dari ruang Storyblok milik Sabil. Hanya digunakan saat konfigurasi build. |
 | `NUXT_PUBLIC_VIMEO_ID` | ID numerik video Vimeo publik yang boleh disematkan. Tanpa ID, player memuat `static/art/reel.mp4` setelah tombol ditekan. |
 
@@ -50,10 +50,12 @@ Untuk Storyblok, gunakan entri terbit dengan slug `portfolio` di CDN Eropa. Isi 
 
 ## Hosting
 
-Workflow `.github/workflows/deploy.yml` membangun situs statis untuk `/Sabil-s-Portofolio/` saat ada push ke `main` atau ketika dijalankan manual. `vercel.json` menyediakan konfigurasi build untuk root domain. Atur `NUXT_PUBLIC_SITE_URL` jika memakai domain sendiri. Untuk mencoba jalur lama secara lokal di shell POSIX, jalankan perintah berikut.
+Workflow `.github/workflows/deploy.yml` membaca URL dan jalur situs dari GitHub Pages sebelum menjalankan Nuxt. Domain `https://sabilahmad.my.id` memakai jalur `/`. Setelah mengganti domain di Settings → Pages, jalankan ulang workflow dari `main` agar URL aset dan metadata mengikuti pengaturan baru. Push ke `main` juga memicu build otomatis.
+
+Untuk menguji domain saat ini, jalankan `npm run generate` dan sajikan isi `.output/public` di `/`. Untuk mencoba jalur lama GitHub Pages secara lokal, gunakan perintah berikut.
 
 ```sh
-NUXT_APP_BASE_URL=/Sabil-s-Portofolio/ npm run generate
+NUXT_APP_BASE_URL=/Sabil-s-Portofolio/ NUXT_PUBLIC_SITE_URL=https://sabilangit.github.io/Sabil-s-Portofolio npm run generate
 ```
 
 Sajikan isi `.output/public` di jalur tersebut. Setiap halaman memiliki berkas `index.html` sendiri.

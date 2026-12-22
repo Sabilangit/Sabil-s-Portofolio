@@ -34,15 +34,17 @@ jobs:
       - name: Typecheck
         run: npm run check
 
-      - name: Build
-        env:
-          NUXT_APP_BASE_URL: /Sabil-s-Portofolio/
-        run: npm run generate
-
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
+
+      - name: Build
+        env:
+          NUXT_APP_BASE_URL: ${{ steps.pages.outputs.base_path }}/
+          NUXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: npm run generate
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
