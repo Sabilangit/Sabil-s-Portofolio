@@ -26,6 +26,7 @@ export default defineNuxtConfig({
     },
   },
   modules: ['@pinia/nuxt'],
+  features: { inlineStyles: true },
   dir: { public: 'static' },
   css: ['~/assets/site.css'],
   app: {

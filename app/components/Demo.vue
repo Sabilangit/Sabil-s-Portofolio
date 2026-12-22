@@ -61,7 +61,6 @@ useMotion((gsap) => {
   gsap.from(el.querySelectorAll('.reactive > *'), {
     y: 30,
     stagger: 0.065,
-    opacity: 0.1,
     duration: 0.6,
     ease: 'power3.out',
     scrollTrigger: { trigger: el, start: 'top 88%' },
@@ -78,7 +77,11 @@ useMotion((gsap) => {
         {{ tr('Peran saya', 'My role') }} &nbsp; / &nbsp; {{ project.showcase.role[ui.lang] }}
       </p>
       <div class="action-row">
-        <NuxtLink v-if="!detail" class="link" :to="'/work/' + slug"
+        <NuxtLink
+          v-if="!detail"
+          class="link"
+          :to="'/work/' + slug"
+          :aria-label="tr('Studi kasus ', 'Case study ') + project.name"
           >{{ tr('Studi kasus', 'Case study') }} <ArrowUpRight
         /></NuxtLink>
         <a class="link" target="_blank" rel="noopener" :href="project.source">GitHub <ArrowUpRight /></a>

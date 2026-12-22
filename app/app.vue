@@ -1,11 +1,17 @@
 <script setup lang="ts">
+import geistFont from '~/assets/geist.woff2?url'
+import tightFont from '~/assets/inter-tight.woff2?url'
 const ui = usePortfolio()
 const route = useRoute()
 const site = useRuntimeConfig().public.siteUrl
 const canonical = computed(() => site + route.path)
 useHead({
   htmlAttrs: { lang: () => ui.lang, 'data-theme': () => ui.theme },
-  link: [{ rel: 'canonical', href: canonical }],
+  link: [
+    { rel: 'canonical', href: canonical },
+    { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: geistFont },
+    { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: 'anonymous', href: tightFont },
+  ],
   titleTemplate: (title) => (title ? title + ' — Sabil Ahmad' : 'Sabil Ahmad — Web & Android Developer'),
 })
 useSeoMeta({

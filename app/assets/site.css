@@ -358,6 +358,9 @@ html:has(dialog[open]) {
   width: 100%;
   height: 100%;
 }
+.duo-poster img {
+  object-fit: cover;
+}
 .hero-art canvas,
 .duo-poster {
   pointer-events: none;

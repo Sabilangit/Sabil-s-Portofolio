@@ -20,6 +20,8 @@ function start() {
         v-for="p in projects"
         :src="media('art/' + p.showcase.scene + '-sm.webp')"
         :key="p.index"
+        width="1080"
+        height="1814"
         alt=""
         loading="lazy"
     /></span>

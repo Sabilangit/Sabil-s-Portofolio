@@ -43,6 +43,15 @@ export function mountObject(host: HTMLElement, root: string, inside = false) {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
   if (!context) return
+  // Keep the full-resolution posters on software WebGL (e.g. SwiftShader) to avoid blocking the main thread.
+  const debugInfo = context.getExtension('WEBGL_debug_renderer_info')
+  if (debugInfo) {
+    const rendererName = String(context.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || '')
+    if (/swiftshader|llvmpipe|software|subzero/i.test(rendererName)) {
+      context.getExtension('WEBGL_lose_context')?.loseContext()
+      return
+    }
+  }
   const renderer = new WebGLRenderer({ canvas, context })
   const scene = new Scene()
   const camera = new OrthographicCamera(-2.45, 2.45, 2.45, -2.45, 0.1, 40)
