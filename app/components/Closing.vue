@@ -2,6 +2,13 @@
 import { ArrowUpRight, Copy } from '@lucide/vue'
 const ui = usePortfolio()
 const { tr } = ui
+const whatsapp = computed(() => {
+  const greeting = tr(
+    'Halo Sabil! Gue lihat portfolio lo dan mau ngobrol.',
+    'Hi Sabil! I saw your portfolio and would love to chat.',
+  )
+  return contact.whatsapp + '?text=' + encodeURIComponent(greeting)
+})
 const time = ref('')
 const email = useTemplateRef('email')
 const message = ref('')
@@ -73,9 +80,11 @@ useMotion((gsap) => {
         <button @click="copy" :aria-label="tr('Salin email', 'Copy email')"><Copy :size="17" /></button>
         <span role="status">{{ message }}</span>
       </div>
-      <div>
-        <a :href="contact.github">GitHub <ArrowUpRight /></a
-        ><a :href="contact.linkedin">LinkedIn <ArrowUpRight /></a>
+      <div class="contact-links">
+        <a :href="whatsapp">WhatsApp <ArrowUpRight /></a>
+        <a :href="contact.instagram">Instagram <ArrowUpRight /></a>
+        <a :href="contact.github">GitHub <ArrowUpRight /></a>
+        <a :href="contact.linkedin">LinkedIn <ArrowUpRight /></a>
       </div>
     </div>
   </footer>
