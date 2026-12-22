@@ -4,7 +4,7 @@ const root = process.env.NUXT_APP_BASE_URL || '/'
 const site = (
   process.env.NUXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL && 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL) ||
-  'https://sabilangit.github.io/Sabil-s-Portofolio'
+  'https://sabilahmad.my.id'
 ).replace(/\/$/, '')
 const routes = ['/', '/work', '/work/musa', '/work/kompak', '/work/kontribusiq', '/lab', '/about']
 
